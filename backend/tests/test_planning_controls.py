@@ -19,6 +19,7 @@ from uas_planner.core.grid import build_grid
 from uas_planner.core.planning import plan_saved_route
 from uas_planner.core.routing import plan_route, route_geojson
 from uas_planner.route_demo import create_route_demo
+from uas_planner.storage.logbook import RouteLogbook
 
 native = pytest.mark.skipif(find_spec("ompl") is None, reason="Optional native OMPL absent")
 
@@ -139,6 +140,9 @@ def test_unavailable_comparison_and_budget_limits(demo, monkeypatch):
     )
     assert response.status_code == 200
     assert all(r["result"]["status"] == "invalid_endpoint" for r in response.json()["runs"])
+    recorded = RouteLogbook(directory.parent).records()
+    assert [row["result"] for row in recorded] == [run["result"] for run in response.json()["runs"]]
+    assert len({row["request"]["comparison_id"] for row in recorded}) == 1
 
 
 def test_comparison_rejects_corrupted_costs_and_wrong_endpoints(demo, monkeypatch):
