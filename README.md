@@ -333,6 +333,9 @@ sharing them.
 uv run --project backend --locked uas-planner logbook-export --experiment-id my-batch --output my-export
 ```
 
+The [Iteration 018 benchmark](doc/iteration/iteration-018/outcome.md) uses this
+logbook for a reproducible Hannover route comparison.
+
 ### What loads automatically?
 
 Source acquisition is done beforehand by CLI or by copying complete snapshots.
