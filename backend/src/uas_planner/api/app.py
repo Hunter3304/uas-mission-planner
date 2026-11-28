@@ -16,19 +16,17 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from uas_planner import __version__
 from uas_planner.core.area import dataset_area
 from uas_planner.core.costs import analyze_all_layers, analyze_collection
-from uas_planner.core.experiment import (
-    checksum,
+from uas_planner.core.geodata import checksum, read_json, safe_file
+from uas_planner.core.osm_display import MAX_BYTES, MAX_FEATURES, DisplayStore, context, encode
+from uas_planner.core.routing import route_geojson
+from uas_planner.legacy.experiment import (
     inspect_location,
     load_experiment,
     population_layer,
-    read_json,
-    safe_file,
     zone_layer,
 )
-from uas_planner.core.grid import build_grid
-from uas_planner.core.osm_display import MAX_BYTES, MAX_FEATURES, DisplayStore, context, encode
-from uas_planner.core.planning import plan_saved_route
-from uas_planner.core.routing import route_geojson
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.planning import plan_saved_route
 from uas_planner.storage.dataset import load_dataset
 from uas_planner.storage.logbook import IDENTIFIER_PATTERN, LogbookError, RouteLogbook, data_root
 
@@ -606,7 +604,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         end_lon: float | None = None,
         end_lat: float | None = None,
     ):
-        from uas_planner.core.comparison import compare_routes
+        from uas_planner.legacy.comparison import compare_routes
 
         path, manifest = external(dataset_id)
         try:

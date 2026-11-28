@@ -4,7 +4,7 @@ from shapely.geometry import box, mapping
 from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian import product_path, write_product
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 from uas_planner.core.mid_profiles import departure_window
 from uas_planner.core.pedestrian_exposure import MODEL_VERSION
 from uas_planner.core.pedestrian_routing import EXPOSURE_FIELD, PedestrianRouteCost

@@ -11,9 +11,10 @@ from shapely.geometry import LineString, Point, box, shape
 from shapely.strtree import STRtree
 
 from uas_planner.core.costs import RULES, classify_layer
+from uas_planner.core.geodata import signature
 from uas_planner.core.population_costs import check_deadline
-from uas_planner.core.population_routing import CONTACT_M, PopulationEvaluator
-from uas_planner.core.risk import nonnegative, signature
+from uas_planner.core.validation import nonnegative
+from uas_planner.legacy.population_routing import CONTACT_M, PopulationEvaluator
 
 VERSION = "ramke-fused-risk-150m-v1"
 COMPONENTS = ("building", "landuse", "highway", "population")

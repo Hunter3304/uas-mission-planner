@@ -2,6 +2,20 @@
 
 ## Current status
 
+### Iteration 019 implementation verified (2026-11-28)
+
+- [Milestone 17](https://github.com/Hunter3304/uas-mission-planner/milestone/17)
+  tracks the two issues in the [plan](doc/plan/iteration-019.md).
+  [Refactor PR #147](https://github.com/Hunter3304/uas-mission-planner/pull/147)
+  merged into `iteration/019` at `a44c256`. The old implementations moved
+  out of `core` and their browser, API, and CLI entry points remain available.
+- The [Hannover data release](https://github.com/Hunter3304/uas-mission-planner/releases/tag/hannover-data-v1)
+  provides the study with its prepared exposure grid and the terrain bundle.
+  The new [README](README.md) was verified from clean checkouts on Windows
+  and Ubuntu. The [outcome](doc/iteration/iteration-019/outcome.md) records
+  the six compatibility comparisons, the three-algorithm smoke rerun, and
+  the browser route, export, and logbook checks for the quickstart.
+
 ### Iteration 018 benchmark completed and verified (2026-11-27)
 
 - [Milestone 16](https://github.com/Hunter3304/uas-mission-planner/milestone/16)

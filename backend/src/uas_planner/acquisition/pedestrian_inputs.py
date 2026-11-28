@@ -10,7 +10,7 @@ from shapely import STRtree, segmentize, union_all
 from shapely.geometry import shape
 from shapely.ops import transform
 
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 from uas_planner.core.population_costs import aggregate_native
 
 SAE_SHEET = "SAE-Ergebnisse-Gem. > 10.000 EW"

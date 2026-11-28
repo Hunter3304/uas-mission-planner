@@ -8,10 +8,11 @@ from statistics import mean, median
 from time import perf_counter
 from uuid import uuid4
 
-from uas_planner.core.grid import build_grid
-from uas_planner.core.planning import plan_saved_route
-from uas_planner.core.risk import nonnegative, prepare_risk_model
 from uas_planner.core.routing import constraint_checker
+from uas_planner.core.validation import nonnegative
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.planning import plan_saved_route
+from uas_planner.legacy.risk import prepare_risk_model
 
 
 def compare_routes(
@@ -40,7 +41,7 @@ def compare_routes(
         raise ValueError("Comparison ABIT* solve budgets must total at most 60 seconds.")
     started = perf_counter()
     grid = build_grid(directory, manifest, cell_m)
-    from uas_planner.core.research import planning_grid
+    from uas_planner.legacy.research import planning_grid
 
     selected = endpoints or {name: manifest["config"][name] for name in ("start", "end")}
     grid = planning_grid(grid, planning_mode, selected, safety_distance_m)

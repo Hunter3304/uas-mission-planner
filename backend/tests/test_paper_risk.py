@@ -8,9 +8,9 @@ import pytest
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from test_regional_routing import planner as planner
 
-from uas_planner.core.paper_risk import VERSION, FusedSurface, PaperRiskModel
+from uas_planner.core.geodata import signature
 from uas_planner.core.population_costs import prepare_population_surface
-from uas_planner.core.risk import signature
+from uas_planner.legacy.paper_risk import VERSION, FusedSurface, PaperRiskModel
 
 X, Y = 500000, 5800000
 

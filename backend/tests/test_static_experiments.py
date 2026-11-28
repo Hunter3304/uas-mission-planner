@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from uas_planner.core.static_experiments import (
+from uas_planner.legacy.static_experiments import (
     independent_synthetic_check,
     planner_at_speed,
     run_matrix,

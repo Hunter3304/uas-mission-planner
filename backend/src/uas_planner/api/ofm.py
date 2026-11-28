@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 
-from uas_planner.core.ofm import ID, load_snapshot, read
+from uas_planner.ofm.snapshot import ID, load_snapshot, read
 
 
 def router(root):
@@ -97,7 +97,7 @@ def router(root):
 
     @api.get("/api/ofm/snapshots/{ident}/preview")
     def offline_preview(ident: str):
-        from uas_planner.core.ofm_preview import preview_html
+        from uas_planner.ofm.preview import preview_html
 
         path, _ = snapshot(ident)
         return HTMLResponse(

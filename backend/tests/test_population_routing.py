@@ -15,10 +15,11 @@ from shapely.geometry import box, mapping
 
 from uas_planner.api.app import create_app
 from uas_planner.core import regional_routing as routing
+from uas_planner.core.geodata import signature
 from uas_planner.core.population_costs import PopulationResourceLimit, prepare_population_surface
-from uas_planner.core.population_routing import PopulationEvaluator, PopulationRiskModel
-from uas_planner.core.risk import RiskModel, signature
 from uas_planner.core.routing import plan_route, route_geojson
+from uas_planner.legacy.population_routing import PopulationEvaluator, PopulationRiskModel
+from uas_planner.legacy.risk import RiskModel
 
 X, Y = 500000, 5800000
 
