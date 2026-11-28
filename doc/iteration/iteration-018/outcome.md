@@ -48,9 +48,34 @@ CSV rows and GeoJSON features by run ID.
 
 Use the full baseline exports for conclusions across windows and weights.
 
-## Baseline status
+## Baseline results
 
-The native Windows baseline was started on 26 November 2026 with
-`experiment_id=iteration-018-baseline`. The local logbook retains progress
-throughout the run. The export verifies the finished batch and records the
-final case counts and results in `experiment.json`.
+The `iteration-018-baseline` batch ran from 22:24:41 on 26 November 2026 to
+02:59:46 on 27 November 2026 in Europe/Berlin. All 231 cases succeeded in
+4 h 35 min. The logbook contains one attempt per case, with 33 successful
+cases per exposure window and 77 per algorithm.
+
+| Planner | Successful cases | Median distance (m) | Median exposure E (m) | Median cruise (s) | Median search (s) | Median backend total (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A* | 77/77 | 15,281.83 | 3,343.98 | 509.39 | 0.350 | 54.78 |
+| Dijkstra | 77/77 | 15,281.83 | 3,343.98 | 509.39 | 0.349 | 54.60 |
+| ABIT* | 77/77 | 13,835.19 | 2,113.94 | 461.17 | 60.044 | 102.88 |
+
+A* and Dijkstra matched objective cost in all 77 comparisons on the same
+graph. ABIT* achieved a lower objective in all 77 paired comparisons with
+A*, with a median relative reduction of 11.17%. Each pair used the same
+departure window and weight combination. The comparison covers the selected
+route and search budgets. ABIT* supplied one finite-budget result per case
+in the continuous search space.
+
+The runner recalculated exposure from the route segments for 21 successful
+samples, one per algorithm and exposure window. The final audit verified
+the case matrix, effective weights, budgets, selected exposure windows,
+flight checks, cruise estimates and objective formula for all 231 cases.
+It reconciled all 231 CSV rows and 231 GeoJSON features against the SQLite
+logbook by run ID, including geometry and the required numeric fields.
+
+`D:\Aostfalia\praxis\78\Experiment` contains `runs.csv`, `routes.geojson`
+and `experiment.json`. The CSV and GeoJSON checksums match the values in
+`experiment.json`, which also records the full configuration, source
+checksums, environment and benchmark summary.
