@@ -1,10 +1,12 @@
 """Bounded offline comparisons; all returned exact routes are independently checked."""
 
 import platform
+from contextlib import nullcontext
 from importlib.metadata import PackageNotFoundError, version
 from math import isclose
 from statistics import mean, median
 from time import perf_counter
+from uuid import uuid4
 
 from uas_planner.core.grid import build_grid
 from uas_planner.core.planning import plan_saved_route
@@ -25,6 +27,7 @@ def compare_routes(
     repetitions=3,
     endpoints=None,
     planning_mode="strict",
+    record_run=None,
 ):
     if (
         isinstance(repetitions, bool)
@@ -60,22 +63,39 @@ def compare_routes(
         ("weighted Dijkstra", "dijkstra", "risk"),
     ]
     specs += [(f"ABIT* run {i + 1}", "abitstar", "risk") for i in range(repetitions)]
+    comparison_id = uuid4().hex if record_run is not None else None
     for label, algorithm, objective in specs:
-        result = plan_saved_route(
-            directory,
-            manifest,
-            grid=grid,
-            cell_m=cell_m,
-            algorithm=algorithm,
-            objective=objective,
-            background_cost=background_cost,
-            risk_weight=risk_weight,
-            distance_weight=distance_weight,
-            safety_distance_m=safety_distance_m,
-            time_budget_s=time_budget_s,
-            endpoints=selected,
-            planning_mode=planning_mode,
+        controls = {
+            "cell_m": cell_m,
+            "algorithm": algorithm,
+            "objective": objective,
+            "background_cost": background_cost,
+            "risk_weight": risk_weight,
+            "distance_weight": distance_weight,
+            "safety_distance_m": safety_distance_m,
+            "time_budget_s": time_budget_s,
+            "planning_mode": planning_mode,
+        }
+        attempt = (
+            record_run(
+                {
+                    **controls,
+                    "dataset_id": directory.name,
+                    "comparison_id": comparison_id,
+                    "comparison_label": label,
+                    "start_coordinate": selected["start"],
+                    "end_coordinate": selected["end"],
+                }
+            )
+            if record_run is not None
+            else nullcontext()
         )
+        with attempt as finish:
+            result = plan_saved_route(
+                directory, manifest, grid=grid, endpoints=selected, **controls
+            )
+            if finish is not None:
+                finish(result)
         verification = {"status": "no_exact_route"}
         if result["exact"]:
             points = result["geometry"]["coordinates"]
