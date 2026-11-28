@@ -2,17 +2,16 @@
 
 import json
 import logging
-import os
 import re
 from datetime import datetime
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from threading import BoundedSemaphore
 from time import perf_counter
 from typing import Literal
 
-from fastapi import Body, FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response
+from fastapi import Body, FastAPI, Header, HTTPException, Query
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from uas_planner import __version__
 from uas_planner.core.area import dataset_area
@@ -31,6 +30,7 @@ from uas_planner.core.osm_display import MAX_BYTES, MAX_FEATURES, DisplayStore, 
 from uas_planner.core.planning import plan_saved_route
 from uas_planner.core.routing import route_geojson
 from uas_planner.storage.dataset import load_dataset
+from uas_planner.storage.logbook import IDENTIFIER_PATTERN, LogbookError, RouteLogbook, data_root
 
 LAYER_NAMES = ("building", "highway", "landuse", "natural")
 DATASET_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}\Z")
@@ -44,12 +44,17 @@ def prepared_grid(directory: str, manifest_signature: str, cell_m: float):
 
 
 def create_app(data_dir: Path | None = None) -> FastAPI:
-    default = Path(__file__).resolve().parents[4] / "data"
-    root = Path(data_dir or os.environ.get("UAS_DATA_DIR", default)).resolve()
+    root = data_root(data_dir)
+    logbook = RouteLogbook(root)
     api = FastAPI(title="UAS Mission Planner", version=__version__)
     from uas_planner.api.ofm import router as ofm_router
 
     api.include_router(ofm_router(root))
+
+    @api.exception_handler(LogbookError)
+    async def logbook_error(_request, exc):
+        logger.error("%s", exc)
+        return JSONResponse(status_code=503, content={"detail": str(exc)})
 
     def dataset_path(dataset_id: str) -> Path:
         if not DATASET_ID.fullmatch(dataset_id):
@@ -344,7 +349,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             scenario_layer_slot.release()
 
     @api.post("/api/datasets/{dataset_id}/study/route")
-    def regional_route(dataset_id: str, request: dict = Body(...)):
+    def regional_route(
+        dataset_id: str,
+        request: dict = Body(...),
+        x_uas_experiment_id: str | None = Header(default=None, pattern=IDENTIFIER_PATTERN),
+        x_uas_case_id: str | None = Header(default=None, pattern=IDENTIFIER_PATTERN),
+    ):
         from uas_planner.core.regional_routing import plan_regional_route
 
         allowed = {
@@ -370,28 +380,50 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "profile_id",
             "duration_mode",
         }
-        try:
-            if set(request) - allowed:
-                raise ValueError("Unknown regional route controls.")
-            terrain_id = request.get("terrain_id")
-            if terrain_id is not None and not isinstance(terrain_id, str):
-                raise ValueError("terrain_id must be a dataset identifier.")
-            result = plan_regional_route(
-                dataset_path(dataset_id),
-                restriction_scenario(dataset_id, request),
-                request["start_id"],
-                request["end_id"],
-                terrain_directory=dataset_path(terrain_id) if terrain_id else None,
-                **{
-                    k: v
-                    for k, v in request.items()
-                    if k
-                    not in {"scenario", "start_id", "end_id", "terrain_id", "export", "profile_id"}
-                },
-            )
-            return route_geojson(result) if request.get("export", False) else result
-        except (ValueError, KeyError, OSError, TypeError) as exc:
-            raise HTTPException(422, str(exc)) from exc
+        if (x_uas_experiment_id is None) != (x_uas_case_id is None):
+            raise HTTPException(422, "Supply both experiment and case identifiers.")
+        recorded_request = {**request, "dataset_id": dataset_id}
+        with logbook.record(
+            "regional_api",
+            recorded_request,
+            experiment_id=x_uas_experiment_id,
+            case_id=x_uas_case_id,
+        ) as finish:
+            try:
+                if set(request) - allowed:
+                    raise ValueError("Unknown regional route controls.")
+                terrain_id = request.get("terrain_id")
+                if terrain_id is not None and not isinstance(terrain_id, str):
+                    raise ValueError("terrain_id must be a dataset identifier.")
+                path = dataset_path(dataset_id)
+                scenario = restriction_scenario(dataset_id, request)
+                recorded_request["effective_scenario"] = scenario
+                result = plan_regional_route(
+                    path,
+                    scenario,
+                    request["start_id"],
+                    request["end_id"],
+                    terrain_directory=dataset_path(terrain_id) if terrain_id else None,
+                    **{
+                        key: request[key]
+                        for key in request.keys()
+                        & (
+                            allowed
+                            - {
+                                "scenario",
+                                "start_id",
+                                "end_id",
+                                "terrain_id",
+                                "export",
+                                "profile_id",
+                            }
+                        )
+                    },
+                )
+            except (ValueError, KeyError, OSError, TypeError) as exc:
+                raise HTTPException(422, str(exc)) from exc
+            finish(result)
+        return route_geojson(result) if request.get("export", False) else result
 
     @api.get("/api/datasets/{dataset_id}/study/population")
     def regional_population(
@@ -512,42 +544,51 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         safety_distance_m: float = Query(0, ge=0, allow_inf_nan=False),
         time_budget_s: float = Query(3, ge=0, le=60, allow_inf_nan=False),
     ):
-        path, manifest = external(dataset_id)
-        started = perf_counter()
-        try:
-            selected = {}
-            for name, lon, lat in (("start", start_lon, start_lat), ("end", end_lon, end_lat)):
-                if (lon is None) != (lat is None):
-                    raise ValueError("Supply both longitude and latitude for each endpoint.")
-                selected[name] = manifest["config"][name] if lon is None else [lon, lat]
-            grid = prepared_grid(str(path), json.dumps(manifest, sort_keys=True), cell_m)
-            result = plan_saved_route(
-                path,
-                manifest,
-                grid=grid,
-                cell_m=cell_m,
-                endpoints=selected,
-                planning_mode=planning_mode,
-                algorithm=algorithm,
-                objective=objective,
-                risk_weight=risk_weight,
-                distance_weight=distance_weight,
-                background_cost=background_cost,
-                safety_distance_m=safety_distance_m,
-                time_budget_s=time_budget_s,
-                started_at=started,
-            )
-            if export:
-                return Response(
-                    json.dumps(route_geojson(result), allow_nan=False),
-                    media_type="application/geo+json",
-                    headers={
-                        "Content-Disposition": f'attachment; filename="{dataset_id}-route.geojson"'
-                    },
+        controls = {
+            "cell_m": cell_m,
+            "planning_mode": planning_mode,
+            "algorithm": algorithm,
+            "objective": objective,
+            "risk_weight": risk_weight,
+            "distance_weight": distance_weight,
+            "background_cost": background_cost,
+            "safety_distance_m": safety_distance_m,
+            "time_budget_s": time_budget_s,
+        }
+        recorded_request = {
+            **controls,
+            "dataset_id": dataset_id,
+            "start_coordinate": [start_lon, start_lat],
+            "end_coordinate": [end_lon, end_lat],
+        }
+        with logbook.record("experiment_api", recorded_request) as finish:
+            path, manifest = external(dataset_id)
+            started = perf_counter()
+            try:
+                selected = {}
+                for name, lon, lat in (("start", start_lon, start_lat), ("end", end_lon, end_lat)):
+                    if (lon is None) != (lat is None):
+                        raise ValueError("Supply both longitude and latitude for each endpoint.")
+                    selected[name] = manifest["config"][name] if lon is None else [lon, lat]
+                recorded_request["start_coordinate"] = selected["start"]
+                recorded_request["end_coordinate"] = selected["end"]
+                recorded_request["dataset_manifest_sha256"] = checksum(path / "experiment.json")
+                grid = prepared_grid(str(path), json.dumps(manifest, sort_keys=True), cell_m)
+                result = plan_saved_route(
+                    path, manifest, grid=grid, endpoints=selected, started_at=started, **controls
                 )
-            return result
-        except (ValueError, KeyError, OSError) as exc:
-            raise HTTPException(422, str(exc)) from exc
+            except (ValueError, KeyError, OSError) as exc:
+                raise HTTPException(422, str(exc)) from exc
+            finish(result)
+        if export:
+            return Response(
+                json.dumps(route_geojson(result), allow_nan=False),
+                media_type="application/geo+json",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{dataset_id}-route.geojson"'
+                },
+            )
+        return result
 
     @api.get("/api/datasets/{dataset_id}/experiment/compare")
     def experiment_compare(
@@ -586,6 +627,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 planning_mode=planning_mode,
                 repetitions=repetitions,
                 endpoints=selected,
+                record_run=partial(logbook.record, "comparison_api"),
             )
         except (ValueError, KeyError, OSError) as exc:
             raise HTTPException(422, str(exc)) from exc

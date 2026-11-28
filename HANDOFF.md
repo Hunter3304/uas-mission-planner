@@ -2,6 +2,28 @@
 
 ## Current status
 
+### Iteration 018 benchmark completed and verified (2026-11-27)
+
+- [Milestone 16](https://github.com/Hunter3304/uas-mission-planner/milestone/16)
+  tracks [Issue #140](https://github.com/Hunter3304/uas-mission-planner/issues/140)
+  for the logbook and
+  [Issue #141](https://github.com/Hunter3304/uas-mission-planner/issues/141)
+  for the [benchmark](doc/plan/iteration-018.md). Both issues were assigned to
+  the milestone before their local feature branches were created.
+- The logbook implementation is at `df95c39`, and the benchmark ran from
+  commit `78b307e`. The backend passed 425 tests with one skip, the final
+  focused suite passed five, and all 69
+  Chrome tests passed. The three real-input smoke routes and their exports
+  reconciled. See the [verification record](doc/iteration/iteration-018/outcome.md).
+- All 231 `iteration-018-baseline` cases succeeded in 4 h 35 min, with 77
+  per algorithm and 33 per exposure window. The 231 CSV rows and 231 GeoJSON
+  features matched the SQLite logbook by run ID. The output checksums matched
+  `experiment.json`. All three exports are in
+  `D:\Aostfalia\praxis\78\Experiment`.
+- A* and Dijkstra objectives matched for all 77 paired configurations.
+  ABIT* returned a lower objective in all 77 matches against A*, with a
+  median paired reduction of 11.17%.
+
 ### Iteration 016 release approved (2026-11-20)
 
 - The user authorized publishing the verified public-data pedestrian exposure

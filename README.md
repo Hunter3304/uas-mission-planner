@@ -313,6 +313,29 @@ request limit cannot remove that cap. Coarser grids can miss narrow passages.
 The fixed fusion surface and population preparation also have bounded work;
 300 s is an outer ceiling, not a promise that every stage receives 300 s.
 
+### Route logbook
+
+The regional and saved-experiment planners record each solve automatically,
+including unsuccessful attempts, in `.logbuch/route-plans.sqlite3` under the
+backend data directory. The web/API and offline route commands share this file
+when they use the same `UAS_DATA_DIR`. It stores inputs, outputs, status and
+timings. A storage failure appears as an error in the route workflow.
+
+Regional API submissions can set both `X-UAS-Experiment-ID` and
+`X-UAS-Case-ID` to group a benchmark and distinguish cases. Repeated
+submissions keep separate run IDs and attempt numbers. Export a batch with
+the following command. `runs.csv` includes failures, while `routes.geojson`
+contains successful route geometries. Both files use `run_id` to join records.
+Treat the local SQLite file and exports as planning data when backing up or
+sharing them.
+
+```sh
+uv run --project backend --locked uas-planner logbook-export --experiment-id my-batch --output my-export
+```
+
+The [Iteration 018 benchmark](doc/iteration/iteration-018/outcome.md) uses this
+logbook for a reproducible Hannover route comparison.
+
 ### What loads automatically?
 
 Source acquisition is done beforehand by CLI or by copying complete snapshots.

@@ -4,11 +4,13 @@ import argparse
 import json
 import sys
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 from uas_planner import __version__
 from uas_planner.core.area import BoundingBox
 from uas_planner.storage.dataset import load_dataset, save_dataset
+from uas_planner.storage.logbook import RouteLogbook, export_batch
 
 
 def _quiet_native_logs():
@@ -213,12 +215,20 @@ def parser():
     compare.add_argument("--repetitions", type=int, default=3)
     compare.add_argument("--output", type=Path, help="New comparison JSON; never overwrite")
     route.add_argument("--output", type=Path, help="New route GeoJSON file; never overwrite")
+    logbook = commands.add_parser("logbook-export", help="Export a saved experiment batch")
+    logbook.add_argument("--experiment-id", required=True)
+    logbook.add_argument("--output", type=Path, required=True, help="Directory for CSV and GeoJSON")
     return result
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "logbook-export":
+            print(
+                json.dumps(export_batch(RouteLogbook(), args.experiment_id, args.output), indent=2)
+            )
+            return 0
         if args.command == "study-osm-prepare":
             from uas_planner.core.osm_display import DisplayStore
 
@@ -276,29 +286,42 @@ def main(argv=None):
             from uas_planner.core.routing import route_geojson
 
             _quiet_native_logs()
-            result = plan_regional_route(
-                args.directory,
-                read_json(args.scenario),
-                args.start_id,
-                args.end_id,
-                terrain_directory=args.terrain,
-                **{
-                    name: getattr(args, name)
-                    for name in (
-                        "cell_m",
-                        "algorithm",
-                        "objective",
-                        "planning_mode",
-                        "background_cost",
-                        "risk_weight",
-                        "distance_weight",
-                        "exposure_weight",
-                        "include_population",
-                        "population_weight",
-                        "time_budget_s",
-                    )
-                },
-            )
+            controls = {
+                name: getattr(args, name)
+                for name in (
+                    "cell_m",
+                    "algorithm",
+                    "objective",
+                    "planning_mode",
+                    "background_cost",
+                    "risk_weight",
+                    "distance_weight",
+                    "exposure_weight",
+                    "include_population",
+                    "population_weight",
+                    "time_budget_s",
+                )
+            }
+            recorded_request = {
+                **controls,
+                "dataset_id": args.directory.name,
+                "terrain_id": args.terrain.name if args.terrain else None,
+                "start_id": args.start_id,
+                "end_id": args.end_id,
+                "scenario_file": str(args.scenario),
+            }
+            with RouteLogbook().record("regional_cli", recorded_request) as finish:
+                scenario = read_json(args.scenario)
+                recorded_request["scenario"] = scenario
+                result = plan_regional_route(
+                    args.directory,
+                    scenario,
+                    args.start_id,
+                    args.end_id,
+                    terrain_directory=args.terrain,
+                    **controls,
+                )
+                finish(result)
             if args.output:
                 with args.output.open("x", encoding="utf-8") as stream:
                     json.dump(route_geojson(result), stream, indent=2, allow_nan=False)
@@ -442,6 +465,7 @@ def main(argv=None):
                     name: getattr(args, name) or manifest["config"][name]
                     for name in ("start", "end")
                 },
+                record_run=partial(RouteLogbook().record, "comparison_cli"),
             )
             if args.output:
                 with args.output.open("x", encoding="utf-8") as stream:
@@ -456,24 +480,34 @@ def main(argv=None):
 
             if args.algorithm == "abitstar":
                 _quiet_native_logs()
-            manifest = load_experiment(args.directory)
-            endpoints = {
-                name: getattr(args, name) or manifest["config"][name] for name in ("start", "end")
+            controls = {
+                name: getattr(args, name)
+                for name in (
+                    "cell_m",
+                    "planning_mode",
+                    "algorithm",
+                    "objective",
+                    "risk_weight",
+                    "distance_weight",
+                    "background_cost",
+                    "safety_distance_m",
+                    "time_budget_s",
+                )
             }
-            result = plan_saved_route(
-                args.directory,
-                manifest,
-                endpoints=endpoints,
-                cell_m=args.cell_m,
-                planning_mode=args.planning_mode,
-                algorithm=args.algorithm,
-                objective=args.objective,
-                risk_weight=args.risk_weight,
-                distance_weight=args.distance_weight,
-                background_cost=args.background_cost,
-                safety_distance_m=args.safety_distance_m,
-                time_budget_s=args.time_budget_s,
-            )
+            recorded_request = {
+                **controls,
+                "dataset_id": args.directory.name,
+                "start_coordinate": args.start,
+                "end_coordinate": args.end,
+            }
+            with RouteLogbook().record("experiment_cli", recorded_request) as finish:
+                manifest = load_experiment(args.directory)
+                endpoints = {
+                    name: getattr(args, name) or manifest["config"][name]
+                    for name in ("start", "end")
+                }
+                result = plan_saved_route(args.directory, manifest, endpoints=endpoints, **controls)
+                finish(result)
             if args.output:
                 with args.output.open("x", encoding="utf-8") as stream:
                     json.dump(route_geojson(result), stream, indent=2, allow_nan=False)
