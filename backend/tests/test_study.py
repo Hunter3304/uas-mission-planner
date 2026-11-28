@@ -17,7 +17,7 @@ from shapely.ops import unary_union
 from uas_planner.acquisition import study
 from uas_planner.cli import main
 from uas_planner.core.area import BoundingBox
-from uas_planner.core.experiment import read_json
+from uas_planner.core.geodata import read_json
 from uas_planner.storage.dataset import load_dataset
 
 

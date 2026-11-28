@@ -12,7 +12,7 @@ from pyproj import Transformer
 from shapely.geometry import LineString, Point, box, mapping
 from shapely.ops import transform
 
-from uas_planner.core.risk import RiskModel
+from uas_planner.legacy.risk import RiskModel
 from uas_planner.core.routing import constraint_checker
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from time import perf_counter
 
 import requests
-from uas_planner.core.experiment import read_json
+from uas_planner.core.geodata import read_json
 from uas_planner.core.regional_routing import RegionalPlanner
 
 

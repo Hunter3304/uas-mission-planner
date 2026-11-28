@@ -13,8 +13,8 @@ from shapely.ops import transform
 
 from uas_planner.core import pedestrian_routing
 from uas_planner.core import regional_routing as routing
-from uas_planner.core.risk import RiskModel
 from uas_planner.core.routing import route_geojson
+from uas_planner.legacy.risk import RiskModel
 
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def planner(monkeypatch):
     def population(*args, **kwargs):
         from math import ceil, floor
 
-        from uas_planner.core.risk import signature
+        from uas_planner.core.geodata import signature
 
         boundary = result.constraints.boundary
         x0, y0, x1, y1 = boundary.bounds

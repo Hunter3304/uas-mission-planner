@@ -12,8 +12,8 @@ from time import perf_counter
 
 from shapely.geometry import LineString
 from shapely.ops import transform
-from uas_planner.core.experiment import checksum
-from uas_planner.core.paper_risk import FIELDS
+from uas_planner.core.geodata import checksum
+from uas_planner.legacy.paper_risk import FIELDS
 from uas_planner.core.regional_routing import (
     REQUEST_SECONDS,
     RegionalPlanner,

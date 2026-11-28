@@ -7,16 +7,18 @@ from fastapi.testclient import TestClient
 
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
-from uas_planner.core.experiment import (
-    inspect_location,
-    load_experiment,
-    population_layer,
+from uas_planner.core.geodata import (
     raster_metadata,
     read_json,
     safe_file,
-    validate_config,
     validate_zones,
     write_json,
+)
+from uas_planner.legacy.experiment import (
+    inspect_location,
+    load_experiment,
+    population_layer,
+    validate_config,
     zone_layer,
 )
 

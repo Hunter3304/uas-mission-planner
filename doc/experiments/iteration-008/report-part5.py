@@ -6,8 +6,8 @@ from collections import Counter
 from math import isclose
 from pathlib import Path
 
-from uas_planner.core.experiment import checksum, read_json
-from uas_planner.core.static_experiments import summarize
+from uas_planner.core.geodata import checksum, read_json
+from uas_planner.legacy.static_experiments import summarize
 
 
 def verify_records(records):

@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 from uas_planner.acquisition.study import PayloadStore, fetch_dipul
 from uas_planner.core.area import StudyRegion
-from uas_planner.core.experiment import read_json
+from uas_planner.core.geodata import read_json
 from uas_planner.core.restrictions import OFFICIAL_HOSTS
 
 

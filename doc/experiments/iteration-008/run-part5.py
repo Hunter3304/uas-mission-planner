@@ -14,15 +14,9 @@ import requests
 from pyproj import Transformer
 from shapely.geometry import box
 from uas_planner.acquisition.study import region_for_locations
-from uas_planner.core.experiment import checksum, read_json
+from uas_planner.core.geodata import checksum, read_json
 from uas_planner.core.regional_routing import RegionalPlanner
-from uas_planner.core.static_experiments import (
-    PAIRS,
-    planner_at_speed,
-    run_matrix,
-    summarize,
-    synthetic_planner,
-)
+from uas_planner.legacy.static_experiments import PAIRS, planner_at_speed, run_matrix, summarize, synthetic_planner
 
 
 def write_json(path, value):

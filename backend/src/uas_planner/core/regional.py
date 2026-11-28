@@ -22,7 +22,7 @@ from shapely.strtree import STRtree
 
 from uas_planner.acquisition.study import finite_number, inspect_study
 from uas_planner.core.costs import RULES, classify_layer
-from uas_planner.core.experiment import checksum, read_json, safe_file
+from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.restrictions import (
     RULES_VERSION,
     coverage_report,
@@ -35,7 +35,6 @@ from uas_planner.core.restrictions import (
 from uas_planner.core.restrictions import (
     decision as zone_decision,
 )
-from uas_planner.core.risk import RiskModel, signature
 from uas_planner.storage.dataset import load_dataset
 
 VERSION = "regional-constraints-v3"
@@ -941,48 +940,16 @@ class RegionalConstraints:
         search_boundary=None,
         _allow_zero_weights=False,
     ):
-        """Reuse approved soft semantics; unsafe source support remains explicit."""
-        if mode not in ("strict", "research", "conservative"):
-            raise ValueError("Unknown planning mode.")
-        derived = (
-            mode in {"research", "conservative"}
-            and self.scenario.get("research_geometry") == "derived"
-        )
-        if not derived and any(
-            d["building"] and (mode == "strict" or d["status"] != "non_polygon_building")
-            for d in self.diagnostics
-        ):
-            raise ValueError(
-                "Building risk support unresolved; invalid buildings cannot be omitted."
-            )
-        reverse = Transformer.from_crs(25832, 4326, always_xy=True).transform
-        boundary = transform(reverse, self.boundary if search_boundary is None else search_boundary)
-        selected = [
-            self.research_risk_records[int(i)]
-            for i in self.risk_tree.query(boundary, predicate="intersects")
-        ]
-        if not derived:
-            original_ids = {(r[2], r[3]) for r in self.risk_records}
-            selected = [r for r in selected if (r[2], r[3]) in original_ids]
-        return RiskModel(
-            {
-                "type": "FeatureCollection",
-                "features": [
-                    {
-                        "type": "Feature",
-                        "geometry": mapping(g),
-                        "properties": {**tags, "element_type": element, "osm_id": ident},
-                    }
-                    for g, tags, element, ident in selected
-                ],
-            },
-            mapping(boundary),
+        from uas_planner.legacy.regional_costs import building_risk_cost
+
+        return building_risk_cost(
+            self,
             background_cost=background_cost,
-            source=self.provenance,
+            mode=mode,
             risk_weight=risk_weight,
             distance_weight=distance_weight,
+            search_boundary=search_boundary,
             _allow_zero_weights=_allow_zero_weights,
-            safety_distance_m=self.scenario.get("clearance_m", 0),
         )
 
     def restriction_report(self, mode="strict"):

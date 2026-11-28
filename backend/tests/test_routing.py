@@ -13,9 +13,9 @@ from shapely.ops import transform
 
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
-from uas_planner.core.experiment import checksum, read_json, write_json
-from uas_planner.core.grid import build_grid
+from uas_planner.core.geodata import checksum, read_json, write_json
 from uas_planner.core.routing import connect_endpoints, constraint_checker, plan_route, search_graph
+from uas_planner.legacy.grid import build_grid
 from uas_planner.route_demo import create_route_demo
 
 

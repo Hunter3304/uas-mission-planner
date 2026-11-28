@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 from shapely.geometry import LineString
-from uas_planner.core.experiment import read_json, write_json
+from uas_planner.core.geodata import read_json, write_json
 from uas_planner.core.regional import RegionalConstraints, metric_geometry
 
 

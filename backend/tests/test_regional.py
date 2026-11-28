@@ -10,7 +10,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from uas_planner.acquisition import terrain
 from uas_planner.core import regional
 from uas_planner.core.area import BoundingBox
-from uas_planner.core.experiment import checksum, write_json
+from uas_planner.core.geodata import checksum, write_json
 from uas_planner.storage.dataset import save_dataset
 
 

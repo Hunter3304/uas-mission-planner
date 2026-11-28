@@ -3,7 +3,8 @@
 import pytest
 from experiment_fixture import create_experiment_fixture
 
-from uas_planner.core.grid import _zone_state, build_grid, validate_cell_size
+from uas_planner.core.grid import validate_cell_size
+from uas_planner.legacy.grid import _zone_state, build_grid
 
 
 def test_grid_validation_and_rebuild(tmp_path):

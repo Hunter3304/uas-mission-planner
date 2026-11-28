@@ -7,7 +7,7 @@ from shapely.geometry import Point, box, mapping
 
 from uas_planner.acquisition.pedestrian import product_path, write_product
 from uas_planner.api.app import create_app
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 from uas_planner.core.mid_profiles import (
     DURATION_BINS,
     WINDOWS,

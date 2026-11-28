@@ -6,7 +6,8 @@ import requests
 from experiment_fixture import create_experiment_fixture
 
 from uas_planner.acquisition import external
-from uas_planner.core.experiment import load_experiment, read_json, write_json
+from uas_planner.core.geodata import read_json, write_json
+from uas_planner.legacy.experiment import load_experiment
 
 
 def test_bounded_acquisition_and_explicit_verified_resume(tmp_path, monkeypatch):

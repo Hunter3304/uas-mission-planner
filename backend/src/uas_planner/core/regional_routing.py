@@ -6,13 +6,13 @@ from math import ceil, hypot, isclose
 from time import perf_counter
 
 from pyproj import Transformer
-from shapely.geometry import box, mapping, shape
+from shapely.geometry import box, mapping
 from shapely.ops import transform
 
 from uas_planner.core.flight_interval import REQUEST_SECONDS, timestamp_after
+from uas_planner.core.geodata import signature
 from uas_planner.core.grid import MAX_GRID_CELLS, validate_cell_size
 from uas_planner.core.mid_profiles import departure_window, window_metadata
-from uas_planner.core.paper_risk import FIELDS, WEIGHTS, prepare_paper_model
 from uas_planner.core.pedestrian_routing import (
     DEFAULT_DISTANCE_WEIGHT,
     DEFAULT_EXPOSURE_WEIGHT,
@@ -25,10 +25,11 @@ from uas_planner.core.pedestrian_routing import (
     OBJECTIVE as PEDESTRIAN_OBJECTIVE,
 )
 from uas_planner.core.population_costs import PopulationResourceLimit, prepare_population_surface
-from uas_planner.core.population_routing import PopulationEvaluator, PopulationRiskModel
 from uas_planner.core.regional import RegionalConstraints
-from uas_planner.core.risk import RiskModel, nonnegative, signature
 from uas_planner.core.routing import connect_endpoints, plan_route
+from uas_planner.core.validation import nonnegative
+from uas_planner.legacy.paper_risk import FIELDS, WEIGHTS
+from uas_planner.legacy.regional_costs import native_distance_cost, regional_cost
 
 
 def validate_search_budget(seconds, algorithm, objective):
@@ -393,7 +394,6 @@ class RegionalPlanner:
         reports.update({n: self.check([p], planning_mode) for n, p in endpoints.items()})
 
         def make_model(boundary):
-            base = None
             if pedestrian:
                 if self._pedestrian is None or (
                     self._pedestrian.distance_weight,
@@ -410,79 +410,15 @@ class RegionalPlanner:
                     self._pedestrian.provenance, assessment="unresolved"
                 )
                 return self._pedestrian
-            if objective == "risk":
-                key = (planning_mode, background_cost)
-                if self._paper is None or self._paper_key != key:
-                    phase_started = perf_counter()
-                    try:
-                        surface = self.population_surface(150)
-                    finally:
-                        result["population_preparation_ms"] += (
-                            perf_counter() - phase_started
-                        ) * 1000
-                    if not shape(surface.metadata["study_boundary_metric"]).equals_exact(
-                        self.constraints.boundary, 1e-7
-                    ):
-                        raise ValueError("Population and constraint study boundaries differ.")
-                    phase_started = perf_counter()
-                    try:
-                        self._paper = prepare_paper_model(
-                            self.constraints,
-                            surface,
-                            mode=planning_mode,
-                            background=background_cost,
-                            deadline=self._request_deadline,
-                        )
-                    finally:
-                        result["fusion_preparation_ms"] += (perf_counter() - phase_started) * 1000
-                    self._population = self._paper.population
-                    self._paper_key = key
-                self._population = self._paper.population
-                result["population_model"] = deepcopy(self._population.metadata)
-                result["provenance"].update(
-                    ghsl_routing_cost=True,
-                    population_model_identity=self._population.metadata["identity"],
-                )
-                model = copy(self._paper)
-                model.boundary = boundary
-                model.deadline = self._request_deadline
-                model.provenance = deepcopy(self._paper.provenance)
-                model.provenance["source"] = deepcopy(self.constraints.provenance)
-                model.provenance["search_boundary_sha256"] = signature(mapping(boundary))
-                model.provenance.pop("model_signature", None)
-                model.provenance["model_signature"] = signature(model.provenance)
-                return model
-            if not population_active:
-                return base
-            if self._population is None or self._population.metadata.get("cell_size_m") != 250:
-                surface = self.population_surface()
-                candidate = PopulationEvaluator(surface)
-                if not shape(candidate.metadata["study_boundary_metric"]).equals_exact(
-                    self.constraints.boundary, 1e-7
-                ):
-                    raise ValueError("Population and constraint study boundaries differ.")
-                self._population = candidate
-            result["population_model"] = deepcopy(self._population.metadata)
-            result["provenance"].update(
-                ghsl_routing_cost=True,
-                population_model_identity=self._population.metadata["identity"],
-            )
-            base = base or RiskModel(
-                {"type": "FeatureCollection", "features": []},
-                mapping(boundary),
-                input_crs="EPSG:25832",
-                background_cost=0,
-                risk_weight=0,
-                distance_weight=1,
-                safety_distance_m=self.constraints.scenario.get("clearance_m", 0),
-                source=self.constraints.provenance,
-            )
-            return PopulationRiskModel(
-                base,
-                self._population,
+            return regional_cost(
+                self,
+                boundary,
+                result,
                 objective=objective,
+                planning_mode=planning_mode,
+                background_cost=background_cost,
+                population_active=population_active,
                 population_weight=population_weight,
-                deadline=self._request_deadline,
             )
 
         model = None
@@ -552,13 +488,9 @@ class RegionalPlanner:
                             attempts.append({"scope": "initial_corridor", "candidate_cells": None})
                             from uas_planner.core.abitstar import plan_abitstar
 
-                            native_model = model or RiskModel(
-                                {"type": "FeatureCollection", "features": []},
+                            native_model = model or native_distance_cost(
                                 grid["validation"]["boundary"],
-                                background_cost=0,
-                                risk_weight=0,
-                                distance_weight=1,
-                                safety_distance_m=self.constraints.scenario.get("clearance_m", 0),
+                                self.constraints.scenario.get("clearance_m", 0),
                             )
                             if pedestrian:
                                 native_model = copy(model)

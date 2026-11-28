@@ -9,11 +9,12 @@ from shapely.geometry import Point, Polygon, box, mapping
 from shapely.ops import transform
 from test_routing import metric_graph
 
-from uas_planner.core.experiment import load_experiment, read_json, write_json
-from uas_planner.core.grid import build_grid
-from uas_planner.core.risk import RiskModel, _prepared_model, prepare_risk_model
-from uas_planner.core.risk_routing import plan_risk_route
+from uas_planner.core.geodata import read_json, write_json
 from uas_planner.core.routing import connect_endpoints, constraint_checker, plan_route, search_graph
+from uas_planner.legacy.experiment import load_experiment
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.risk import RiskModel, _prepared_model, prepare_risk_model
+from uas_planner.legacy.risk_routing import plan_risk_route
 from uas_planner.route_demo import create_route_demo
 
 

@@ -23,8 +23,8 @@ from shapely.ops import transform, unary_union
 
 from uas_planner.core import population_costs as pc
 from uas_planner.core import regional_routing as routing
-from uas_planner.core.experiment import checksum
-from uas_planner.core.population_routing import PopulationEvaluator
+from uas_planner.core.geodata import checksum
+from uas_planner.legacy.population_routing import PopulationEvaluator
 from uas_planner.core.routing import route_geojson
 
 ROOT = Path(__file__).resolve().parents[3]

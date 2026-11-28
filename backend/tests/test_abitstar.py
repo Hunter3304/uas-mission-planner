@@ -15,9 +15,9 @@ from shapely.ops import transform
 
 from uas_planner.core import abitstar
 from uas_planner.core.abitstar import AbitPlanner, plan_abitstar
-from uas_planner.core.grid import build_grid
-from uas_planner.core.risk import RiskModel
-from uas_planner.core.risk_routing import plan_risk_route
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.risk import RiskModel
+from uas_planner.legacy.risk_routing import plan_risk_route
 from uas_planner.route_demo import create_route_demo
 
 native = pytest.mark.skipif(find_spec("ompl") is None, reason="Optional native OMPL absent")

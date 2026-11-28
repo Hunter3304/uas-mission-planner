@@ -12,18 +12,16 @@ import rasterio
 import requests
 from pyproj import Transformer
 
-from uas_planner.core.experiment import (
+from uas_planner.core.geodata import (
     checksum,
-    load_experiment,
     native_window,
-    population_layer,
     raster_metadata,
     read_json,
     safe_file,
-    validate_config,
     validate_zones,
     write_json,
 )
+from uas_planner.legacy.experiment import load_experiment, population_layer, validate_config
 
 DIPUL = "https://uas-betrieb.de/geoservices/dipul/ows"
 TERRAIN = "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs"
