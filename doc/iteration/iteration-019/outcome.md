@@ -66,6 +66,6 @@ data root. It downloaded the two public assets, verified both hashes, used the
 README extraction and setup commands, built the OSM cache, and completed the
 same route in Chromium. The route was drawn on the map, its GeoJSON matched
 the route response, and the local logbook contained one successful attempt.
-[Ubuntu clean-clone check](https://github.com/Hunter3304/uas-mission-planner/actions/runs/46179452268)
+[Ubuntu clean-clone check](https://github.com/Hunter3304/uas-mission-planner/actions/runs/46180424107)
 
 See the [quickstart](../../../README.md) and [advanced setup](../../setup.md).
