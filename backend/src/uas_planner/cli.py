@@ -256,8 +256,8 @@ def main(argv=None):
             return 0
         if args.command.startswith("ofm-"):
             from uas_planner.acquisition.ofm import acquire_ofm, rebuild_ofm
-            from uas_planner.core.ofm import import_snapshot, load_snapshot, read
-            from uas_planner.core.ofm_preview import export_preview
+            from uas_planner.ofm.preview import export_preview
+            from uas_planner.ofm.snapshot import import_snapshot, load_snapshot, read
 
             if args.command == "ofm-fetch":
                 result = acquire_ofm(
@@ -281,7 +281,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-route":
-            from uas_planner.core.experiment import read_json
+            from uas_planner.core.geodata import read_json
             from uas_planner.core.regional_routing import plan_regional_route
             from uas_planner.core.routing import route_geojson
 
@@ -346,7 +346,7 @@ def main(argv=None):
             from shapely.geometry import box, shape
 
             from uas_planner.acquisition.study import finite_number, inspect_study
-            from uas_planner.core.experiment import read_json
+            from uas_planner.core.geodata import read_json
             from uas_planner.core.regional import (
                 PopulationInspector,
                 RegionalConstraints,
@@ -410,7 +410,7 @@ def main(argv=None):
                 region_for_locations,
                 validate_study,
             )
-            from uas_planner.core.experiment import read_json
+            from uas_planner.core.geodata import read_json
 
             if args.command == "study-fetch":
                 result = acquire_study(
@@ -445,8 +445,8 @@ def main(argv=None):
             )
             return 0
         if args.command == "route-compare":
-            from uas_planner.core.comparison import compare_routes
-            from uas_planner.core.experiment import load_experiment
+            from uas_planner.legacy.comparison import compare_routes
+            from uas_planner.legacy.experiment import load_experiment
 
             _quiet_native_logs()
             manifest = load_experiment(args.directory)
@@ -474,9 +474,9 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0 if result["status"] == "complete" else 2
         if args.command == "experiment-route":
-            from uas_planner.core.experiment import load_experiment
-            from uas_planner.core.planning import plan_saved_route
             from uas_planner.core.routing import route_geojson
+            from uas_planner.legacy.experiment import load_experiment
+            from uas_planner.legacy.planning import plan_saved_route
 
             if args.algorithm == "abitstar":
                 _quiet_native_logs()
@@ -515,7 +515,8 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0 if result["status"] == "success" else 2
         if args.command.startswith("experiment-"):
-            from uas_planner.core.experiment import inspect_location, load_experiment, read_json
+            from uas_planner.core.geodata import read_json
+            from uas_planner.legacy.experiment import inspect_location, load_experiment
 
             if args.command == "experiment-add-osm":
                 import shutil

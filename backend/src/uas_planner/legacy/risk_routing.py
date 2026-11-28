@@ -18,7 +18,7 @@ def plan_risk_route(
     planning_mode="strict",
 ):
     """Compatibility entry point using shared readiness, timing and research controls."""
-    from uas_planner.core.planning import plan_saved_route
+    from uas_planner.legacy.planning import plan_saved_route
 
     return plan_saved_route(
         directory,

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from uas_planner.core.ofm import load_snapshot, read
+from uas_planner.ofm.snapshot import load_snapshot, read
 
 
 def preview_html(directory):

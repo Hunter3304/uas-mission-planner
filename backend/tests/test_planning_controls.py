@@ -13,11 +13,11 @@ from fastapi.testclient import TestClient
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
 from uas_planner.core import abitstar
-from uas_planner.core.comparison import compare_routes
-from uas_planner.core.experiment import write_json
-from uas_planner.core.grid import build_grid
-from uas_planner.core.planning import plan_saved_route
+from uas_planner.core.geodata import write_json
 from uas_planner.core.routing import plan_route, route_geojson
+from uas_planner.legacy.comparison import compare_routes
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.planning import plan_saved_route
 from uas_planner.route_demo import create_route_demo
 from uas_planner.storage.logbook import RouteLogbook
 
@@ -146,7 +146,7 @@ def test_unavailable_comparison_and_budget_limits(demo, monkeypatch):
 
 
 def test_comparison_rejects_corrupted_costs_and_wrong_endpoints(demo, monkeypatch):
-    from uas_planner.core import comparison
+    from uas_planner.legacy import comparison
 
     directory, manifest = demo
     real_plan = comparison.plan_saved_route

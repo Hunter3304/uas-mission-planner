@@ -22,8 +22,7 @@ from shapely.ops import transform
 from shapely.strtree import STRtree
 
 from uas_planner.core.area import StudyRegion
-from uas_planner.core.experiment import checksum, raster_metadata, read_json, safe_file
-from uas_planner.core.risk import signature
+from uas_planner.core.geodata import checksum, raster_metadata, read_json, safe_file, signature
 
 VERSION = "ramke-population-250m-v1"
 CELL_M = 250

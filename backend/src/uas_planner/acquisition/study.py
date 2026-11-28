@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 from uas_planner.acquisition.external import MAX_DOWNLOAD_BYTES
 from uas_planner.acquisition.osm import _SETTINGS_LOCK, TAGS
 from uas_planner.core.area import BoundingBox, StudyRegion
-from uas_planner.core.experiment import (
+from uas_planner.core.geodata import (
     checksum,
     native_window,
     raster_metadata,

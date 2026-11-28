@@ -237,7 +237,7 @@ def test_invalid_and_unreviewed_notices_are_rejected():
 
 def test_official_acquisition_preserves_originals_and_requires_review(tmp_path, monkeypatch):
     from uas_planner.acquisition import restrictions
-    from uas_planner.core.experiment import checksum
+    from uas_planner.core.geodata import checksum
 
     class Store:
         def __init__(self, output, config):

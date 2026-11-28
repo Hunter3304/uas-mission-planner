@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from shapely.geometry import shape
 
-from uas_planner.core.risk import signature
+from uas_planner.core.geodata import signature
 
 RULES_VERSION = "regional-restrictions-v3"
 REVIEW_GROUPS = {

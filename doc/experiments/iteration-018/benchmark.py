@@ -15,7 +15,7 @@ from statistics import median
 from fastapi.testclient import TestClient
 from uas_planner.api.app import create_app
 from uas_planner.cli import _quiet_native_logs
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 from uas_planner.core.mid_profiles import departure_window
 from uas_planner.core.pedestrian_routing import PedestrianRouteCost
 from uas_planner.storage.logbook import (

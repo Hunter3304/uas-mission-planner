@@ -10,7 +10,8 @@ from shapely.geometry import LineString, Point, shape
 from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
-from uas_planner.core.risk import nonnegative, signature
+from uas_planner.core.geodata import signature
+from uas_planner.core.validation import nonnegative
 
 VERSION = "population-length-risk-v1"
 CONTACT_M = 1e-7

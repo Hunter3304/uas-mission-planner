@@ -1,6 +1,5 @@
 """Metric building-risk integration, independent of HTTP and route search."""
 
-import hashlib
 import json
 from functools import lru_cache
 from math import isfinite
@@ -12,24 +11,10 @@ from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 
 from uas_planner.core.costs import RULES, analyze_feature
-from uas_planner.core.experiment import safe_file
+from uas_planner.core.geodata import safe_file, signature
+from uas_planner.core.routing import RISK_VERSION
+from uas_planner.core.validation import nonnegative
 from uas_planner.storage.dataset import load_dataset
-
-RISK_VERSION = "building-length-risk-v1"
-
-
-def nonnegative(value, name):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
-        raise ValueError(f"{name} must be a finite nonnegative number.")
-    if value < 0:
-        raise ValueError(f"{name} must be a finite nonnegative number.")
-    return float(value)
-
-
-def signature(value):
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
-    ).hexdigest()
 
 
 def metric_crs(value):

@@ -5,9 +5,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from uas_planner.core.experiment import checksum, read_json, safe_file
+from uas_planner.core.geodata import checksum, read_json, safe_file
 from uas_planner.core.restrictions import RULES_VERSION, review_requirement
-from uas_planner.core.risk import signature
+from uas_planner.core.geodata import signature
 
 PRIMARY_IDS = {
     "dipul:wohngrundstuecke/wohngrundstuecke.1398": "origin",

@@ -9,9 +9,9 @@ from zoneinfo import ZoneInfo
 from pyproj import Transformer
 
 from uas_planner.acquisition.study import validate_study
+from uas_planner.core.geodata import signature
 from uas_planner.core.osm_display import contained, read_object
 from uas_planner.core.regional import query_geometry, validate_scenario
-from uas_planner.core.risk import signature
 
 MAX_PASSES = 3
 REQUEST_SECONDS = 300  # Regional browser requests allow 10 s for response/transfer overhead.

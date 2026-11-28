@@ -12,7 +12,7 @@ from shapely.geometry import box
 
 from uas_planner.acquisition.external import TERRAIN, download
 from uas_planner.acquisition.study import finite_number
-from uas_planner.core.experiment import checksum, read_json, safe_file, write_json
+from uas_planner.core.geodata import checksum, read_json, safe_file, write_json
 
 MAX_TILES = 144
 TILE_SIDE_M = 2000

@@ -11,7 +11,7 @@ from shapely.geometry import LineString
 from shapely.ops import transform, unary_union
 from shapely.strtree import STRtree
 from uas_planner.core.costs import analyze_feature
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 from uas_planner.core.regional_routing import RegionalPlanner
 from uas_planner.core.routing import route_geojson
 
