@@ -1,23 +1,16 @@
 # UAS Mission Planner
 
-A local geospatial research application for exploring Hannover/Lehrte map data
-and planning UAS routes between eight saved locations or exact coordinates.
-Python/FastAPI serves the data and planner; React/Vite provides the
-dataset explorer. OpenFlightMaps (OFM) has a separate page served by the backend.
-
-This guide sets up those **two pages**. Run commands from the repository root.
-The standard setup supports **A*/Dijkstra on macOS, Linux and Windows**. Optional
-native ABIT* is provided only for Windows x64. Shell-specific commands are marked;
-other commands can be run in PowerShell or a macOS/Linux terminal.
+Plan and inspect research routes in the Hannover–Lehrte study area. This guide
+starts with a fresh clone and uses A* to run a route scored by outdoor pedestrian
+exposure.
 
 ## 1. Install the application
 
-Install Git, [uv](https://docs.astral.sh/uv/) and Node.js 24 with npm 11.
-The backend requires Python 3.13; uv can install the pinned Python version.
-Runtime pins are in [.python-version](.python-version) and
-[.node-version](.node-version); dependencies are locked in
-[backend/uv.lock](backend/uv.lock) and
-[frontend/package-lock.json](frontend/package-lock.json).
+Install [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/),
+and [Node.js 24 with npm 11](https://nodejs.org/en/download). The repository pins
+[Python](.python-version) and [Node.js](.node-version). `uv` installs the pinned
+Python when needed. Run these commands in a terminal. The remaining commands
+in this guide assume you are at the root of the cloned repository.
 
 ```sh
 git clone https://github.com/Hunter3304/uas-mission-planner.git
@@ -27,67 +20,23 @@ uv sync --project backend --locked
 npm ci --prefix frontend
 ```
 
-For an existing clone, first run `git switch main` and `git pull --ff-only` from
-a clean working tree, then repeat dependency installation after pulling updates.
+Use `npm.cmd` in place of `npm` if Windows PowerShell blocks the npm script.
 
-**On macOS/Linux, select `astar` or `dijkstra` before planning.** The interface
-initially selects `abitstar`; leaving that selected without OMPL produces
-`planner_unavailable: No module named 'ompl'`. Do not add `--extra ompl-windows`
-on a Mac. A macOS OMPL package/build and successful macOS ABIT* run have not been
-provided or verified by this repository. A*/Dijkstra do not require OMPL; this
-does not guarantee that a particular route completes within the resource limits.
+## 2. Download the study and terrain
 
-For **Windows x64 native ABIT***, additionally run:
+| Download | What it contains |
+| --- | --- |
+| [Hannover v4](https://github.com/Hunter3304/uas-mission-planner/releases/download/hannover-data-v1/hannover-part1-v4.zip) | Hannover–Lehrte study, eight saved sites, OSM, GHSL, DIPUL, and the prepared pedestrian exposure grid |
+| [Hannover terrain v1](https://github.com/Hunter3304/uas-mission-planner/releases/download/hannover-data-v1/hannover-part2-terrain-v1.zip) | Terrain manifest and all 120 DGM1 tiles |
 
-```powershell
-uv sync --project backend --locked --extra ompl-windows
+Both ZIPs contain paths under `data/`. Extract both **into the repository root**,
+keeping all files and the hidden `.pedestrian-exposure` directory. Replace the
+archive paths in these commands with the locations of your downloaded files.
+
+```sh
+uv run --project backend --locked python -m zipfile -e "/path/to/hannover-part1-v4.zip" .
+uv run --project backend --locked python -m zipfile -e "/path/to/hannover-part2-terrain-v1.zip" .
 ```
-
-This extra installs the repository's patched CPython 3.13 Windows wheel without
-a compiler. The Microsoft Visual C++ runtime must be available. See
-[native planner requirements](backend/vendor/README.md). To retain this optional
-dependency, insert `--extra ompl-windows` after `--locked` in **every subsequent
-`uv sync` and `uv run` command** below, including backend startup. All commands
-without that extra are the standard macOS/Linux/Windows A*/Dijkstra setup.
-
-**Cloning source does not download map datasets.** Download the data archive
-from the separate link provided by the project author, then follow Option A below.
-Option B is an alternative for acquiring new source data yourself.
-
-## 2. Prepare the required datasets
-
-Prepare **three complete snapshot directories plus one generated display cache**:
-
-| Directory under `data/` | Contents and purpose | Required for |
-| --- | --- | --- |
-| `hannover-part1-v4/` | Regional OSM buildings, roads, land use and natural features; GHSL population; DIPUL zones; study bounds and eight saved sites | Hannover explorer and regional planning |
-| `hannover-part2-terrain-v1/` | Full-region LGLN DGM1 terrain: 120 native 2 km tiles and `terrain.json` | Scenario constraint preparation and route height checks |
-| `.ofm/hannover-2610-v2/` | One independent OFM snapshot: airspaces, aerodromes, original source, details and manifest | OFM page only |
-| `.osm-display/` | Indexed OSM display cache generated by `study-osm-prepare` | Saved OSM viewing in the Hannover map |
-
-OSM, GHSL and DIPUL are bundled in **one regional study directory**, not three
-separately selectable datasets. The OFM folder name above is an existing local
-example; one verified OFM snapshot is sufficient.
-
-The current local copies occupy approximately 643 MiB (study), 1,254 MiB
-(terrain), 8 MiB (one OFM snapshot) and 222 MiB (existing display caches).
-Allow additional space for download caches, environments and temporary files.
-
-You can omit `braunschweig-part1-v2`, `offline-sample`, `synthetic-risk-demo`,
-`synthetic-route-demo`, `hannover-part2-terrain-mhh` and duplicate OFM revisions
-for this setup. The MHH terrain probe covers only a small area and cannot replace
-full-region terrain. Keep existing copies if you use other demos.
-
-### Option A: use the supplied download link (recommended)
-
-Download the data archive from the link supplied by the project author and extract
-it at the **repository root**. The result must be `uas-mission-planner/data/...`,
-not `uas-mission-planner/data/data/...`. If several archives were provided, extract
-all of them into that same root and merge their `data/` directories.
-
-You can also copy the three complete snapshot directories from an existing
-installation into `data/`. Retain their contents, relative paths and hidden `.ofm`
-directory. Keep `.osm-display` if included; otherwise generate it below. Expected layout:
 
 ```text
 data/
@@ -95,363 +44,93 @@ data/
     study.json
     population.tif
     osm/
-      features.gpkg
-      metadata.json
-    raw/                         original OSM, GHSL and DIPUL responses
+    raw/
+  .pedestrian-exposure/
+    hannover-part1-v4.json
   hannover-part2-terrain-v1/
     terrain.json
-    dgm1-*.tif                   all tiles referenced by terrain.json
-    ...                          retained receipts/progress files
-  .ofm/
-    hannover-2610-v2/
-      ofm.json
-      source.zip
-      publication.xml
-      region.json
-      airspaces.geojson
-      aerodromes.geojson
-      details.json
-      diagnostics.json
-  .osm-display/                  generated in the next step
+    dgm1-*.tif
 ```
 
-Copying only a GeoPackage, population raster or manifest is insufficient:
-verification also requires the referenced original files. Datasets are distributed
-separately through the author's download link and remain excluded from Git. The explorer's
-GeoJSON/GeoPackage/metadata buttons export **OSM only**, so those downloads cannot
-transfer a complete regional study.
-
-Verify the copied study and OFM snapshot, then generate the OSM display cache:
+Verify the study and generate the local OSM display cache. Terrain tiles and
+the exposure snapshot are verified when used by the planner.
 
 ```sh
 uv run --project backend --locked uas-planner study-inspect data/hannover-part1-v4
-uv run --project backend --locked uas-planner ofm-inspect data/.ofm/hannover-2610-v2
 uv run --project backend --locked uas-planner study-osm-prepare data/hannover-part1-v4
 ```
 
-Terrain appears in its own selector; its payloads are verified when preparing a
-scenario or route. A catalog entry alone does not prove complete terrain support.
-The display cache can be rebuilt locally; it is not another external download.
-After source/rule changes, repeat `study-osm-prepare` with `--refresh`.
+Wait for `"state": "ready"` and `"verified": true` from the cache command.
+The two bundles provide the data needed for the first route. The release page
+lists the SHA-256 checksums and data attributions. [Hannover data release](https://github.com/Hunter3304/uas-mission-planner/releases/tag/hannover-data-v1)
 
-### Option B: acquire the data on a new machine
+## 3. Start the backend and frontend
 
-Internet access to the source services is required. The committed
-[Hannover configuration](doc/experiments/iteration-008/hannover-study.json)
-defines the eight sites, study bounds and source parameters. No API key is
-configured for this workflow.
-
-First acquire the regional OSM + GHSL + DIPUL study:
-
-```sh
-uv run --project backend --locked uas-planner study-fetch --config doc/experiments/iteration-008/hannover-study.json --output data/hannover-part1-v4 --cache .cache/source-downloads
-uv run --project backend --locked uas-planner study-inspect data/hannover-part1-v4
-```
-
-This uses a dated Niedersachsen Geofabrik OSM extract, GHSL GHS-POP R2023A
-(2020, native 100 m, tile R3_C19) and DIPUL WFS layers. The original PBF alone is
-about 483 MiB. Services must still offer the configured products; newly acquired
-responses may differ from the existing snapshot. For exact historical
-reproduction, use Option A.
-
-If the dated PBF is unavailable, the committed
-[Overpass configuration](doc/experiments/iteration-008/hannover-overpass.json)
-can be supplied to `--config` with a **new** output directory. This fetches a new
-OSM snapshot and does not reproduce the dated extract. See the
-[source acquisition guide](doc/experiments/iteration-008/README.md).
-
-Next acquire terrain for exactly the same study bounds and prepare OSM display.
-In **PowerShell**:
-
-```powershell
-$studyConfig = Get-Content doc/experiments/iteration-008/hannover-study.json -Raw | ConvertFrom-Json
-uv run --project backend --locked uas-planner terrain-fetch --bounds $studyConfig.bounds.west $studyConfig.bounds.south $studyConfig.bounds.east $studyConfig.bounds.north --output data/hannover-part2-terrain-v1 --workers 3
-uv run --project backend --locked uas-planner study-osm-prepare data/hannover-part1-v4
-```
-
-In **macOS/Linux bash or zsh**, use the same bounds from the configuration:
-
-```sh
-study_bounds=($(node -e 'const b=require("./doc/experiments/iteration-008/hannover-study.json").bounds; console.log([b.west,b.south,b.east,b.north].join(" "))'))
-uv run --project backend --locked uas-planner terrain-fetch --bounds "${study_bounds[@]}" --output data/hannover-part2-terrain-v1 --workers 3
-uv run --project backend --locked uas-planner study-osm-prepare data/hannover-part1-v4
-```
-
-Finally acquire one independent OFM snapshot:
-
-```sh
-uv run --project backend --locked uas-planner ofm-fetch --cycle 2610 --output data/.ofm/hannover-2610-new
-uv run --project backend --locked uas-planner ofm-inspect data/.ofm/hannover-2610-new
-```
-
-`2610` is the historical example, valid from **2026-10-01 to 2026-10-29**;
-it is not an automatically current cycle. Choose an explicitly available cycle
-and matching folder name for another period. Re-fetching the same cycle can
-return a different revision. The default OFM region is packaged with the backend,
-so OFM alone does not require study or terrain downloads. See the
-[OFM acquisition and offline import guide](doc/experiments/iteration-011.md).
-
-Acquisition commands require **new output directories**. For interrupted
-`study-fetch` or `terrain-fetch`, repeat the identical command with `--resume`.
-Completed snapshots cannot be resumed or overwritten; inspect them or choose
-new output names. Resolve missing or failed downloads before use.
-
-## 3. Start the two pages
-
-Keep two terminals open at the repository root.
-
-**Terminal 1 — backend, including OFM:**
+In the first terminal, start FastAPI and keep it running.
 
 ```sh
 uv run --project backend --locked uvicorn uas_planner.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-For the optional **Windows native ABIT*** installation, use this backend command
-instead (macOS/Linux use the command above):
+Open [the backend health check](http://127.0.0.1:8000/api/health). It should return
+`{"status":"ok"}`.
 
-```powershell
-uv run --project backend --locked --extra ompl-windows uvicorn uas_planner.api.app:app --host 127.0.0.1 --port 8000
-```
-
-**Terminal 2 — Hannover dataset explorer:**
+In a second terminal at the repository root, start the frontend.
 
 ```sh
-npm --prefix frontend run dev
+npm run dev --prefix frontend
 ```
 
-| Address | Purpose |
+Open [the dataset explorer](http://127.0.0.1:5173). The **Saved dataset** selector
+should show `hannover-part1-v4` and the map should show the study area and saved
+sites.
+
+## 4. Plan the first route
+
+In the regional route panel, enter the following settings.
+
+| Control | Value |
 | --- | --- |
-| [127.0.0.1:5173](http://127.0.0.1:5173) | Dataset explorer: select `hannover-part1-v4` |
-| [127.0.0.1:8000/ofm](http://127.0.0.1:8000/ofm) | Independent OFM page: select the acquired snapshot |
-| [127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health) | Backend check; expected `{"status":"ok"}` |
-| [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | API documentation |
+| Routing mode | Outdoor pedestrian exposure |
+| Selection method | Choose from saved sites |
+| Origin | Medizinische Hochschule Hannover (MHH) |
+| Destination | MVZ Labor Limbach Lehrte |
+| Terrain dataset | `hannover-part2-terrain-v1` |
+| Departure time | 7 October 2026 at 11:30, Europe/Berlin |
+| Algorithm | A* |
+| Distance weight / Exposure weight | 0.1 / 0.9 |
+| Altitude AGL / Cruise speed | 100 m / 30 m/s |
+| Horizontal / Vertical clearance | 0 m / 0 m |
 
-OFM needs only Terminal 1. It is not a route on port 5173 and is not included in
-the main map or route optimization. Stop each server with Ctrl+C in its terminal.
-No database server or separate GIS application is required.
+Select **A\*** explicitly. The browser initially selects **ABIT\***, which
+requires the optional Windows native runtime. The departure here is a simulated
+timestamp for reproducing a historical research case.
 
-### Check the Hannover page
+Click **Plan regional route** and allow a few minutes for the first run. A
+successful route appears on the map. The result reports the route length,
+**Pedestrian exposure E**, **Objective cost**, and an assessed **10:00–13:00**
+exposure window. Select **Export displayed result** to save the route as
+GeoJSON, including its exposure metadata.
 
-1. Open the website. When `hannover-part1-v4` is in the saved catalog, the
-   website opens it in **Outdoor pedestrian exposure** mode with **ABIT\***
-   selected. The **Saved dataset** menu lists the other local datasets.
-2. Confirm the boundary, eight saved sites and saved OSM appear. The initial
-   regional view uses an aggregate overview; zoom to level 15+ for individual
-   OSM objects. Click an object for its original attributes and category costs.
-3. Select terrain `hannover-part2-terrain-v1`. Enter a **Departure time** in
-   Europe/Berlin. Scenario constraint layers prepare automatically once required
-   inputs are valid; no manual preload button is needed.
-4. Prepare the public MiD resident-walking layer using the
-   [pedestrian exposure preparation guide](doc/experiments/iteration-016.md).
-   Enable **Outdoor pedestrians** on the map to view the route's departure
-   window. This panel sits next to **DIPUL restrictions** on wide screens.
-5. Choose origin and destination from the eight saved sites or select
-   **Enter exact coordinates** and enter two WGS84 longitude/latitude pairs.
-   The defaults are distance weight **0.1** and exposure weight **0.9**.
-   Change either field to adjust the route objective. When using ABIT*, the
-   **Search budget (s)** field starts at **30** and accepts up to **120**.
-   Choose **A\*** or **Dijkstra** if native OMPL is unavailable. Click
-   **Plan regional route** to compute a route and see the applied weights.
+## Troubleshooting
 
-Pedestrian mode uses the Berlin departure window along the route. It
-integrates exposure `E` in proportion to the distance travelled in each
-150 m cell and the cell's pedestrian density divided by 100 people/km².
-The default objective combines `0.1 × route length + 0.9 × E`. Route results
-and GeoJSON exports record both effective weights, the window and the model
-identity. [Iteration 017 plan](doc/plan/iteration-017.md)
-
-With retained historical sources, `2026-10-07 10:00` is a documented research
-departure example, not a current verified flight window. ABIT* is stochastic:
-a finite budget can produce a different route or no solution. Source preparation
-and final checks can make a request much longer than its search budget; graph
-cost preparation also consumes the A*/Dijkstra search deadline. See the separate
-limits below. Cold full-study preparation was about 98–120 s on the development
-Windows host; this is a historical observation, not a macOS timing guarantee.
-
-Switch **Routing mode** to **Existing planning** for the regional `risk` and
-`distance` objectives. In this mode, enable **GHSL — population risk (250 m)**
-to display population classes. Use **Include population** to add a separately
-weighted population term to the `distance` objective.
-
-The regional `risk` objective uses a **fixed 150 m fused cost grid**.
-
-```text
-J = 0.15 × building + 0.15 × land use + 0.15 × roads
-    + 0.45 × population + 0.10 × route length
-```
-
-Each risk component is integrated as score × travelled metres. The three OSM
-categories contribute equally to OSM risk; OSM and population each supply half
-of fused risk, then the objective combines 0.9 × fused risk + 0.1 × length.
-Population is mandatory and weights are fixed in `risk`. Background 0 is an
-explicit assumption for unscored OSM cells, not observed absence of risk.
-
-`distance` retains its optional, separately weighted 250 m population term.
-The **150 m fusion grid**, **250 m population display** and configurable
-**A*/Dijkstra search spacing** serve different purposes. Increasing search
-spacing does not change the fusion resolution. ABIT* searches continuous space
-and does not use graph spacing. See the [fused-risk rules](doc/rules/paper-risk-routing.md)
-and [population rules](doc/rules/population-costs.md).
-
-### Planning time and resource limits
-
-| Stage | Limit / behavior |
+| Symptom | What to check |
 | --- | --- |
-| Build an A*/Dijkstra graph, including an expanded corridor | At most **30 s per graph preparation**, also subject to the remaining request time and candidate-cell limit |
-| Graph cost/connector preparation and A*/Dijkstra search | Share one deadline. Pedestrian mode uses 30 s in the website. Existing planning defaults to 3 s with a 60 s maximum |
-| Native ABIT* solve | Pedestrian mode defaults to 30 s and allows up to 120 s. Existing planning defaults to 3 s and allows up to 60 s. The remaining request time also bounds native search |
-| Entire regional backend request | **300 s**, including source/cost preparation and flight-interval checks |
-| Browser wait for a regional route response | **310 s**; other API calls retain 120 s |
+| The study or terrain is missing | Check the directory tree above for an extra `data/` nesting level. Retain the complete contents of both archives, then refresh the explorer. |
+| The exposure layer is unavailable | Check `data/.pedestrian-exposure/hannover-part1-v4.json` and use the study and grid from the same archive. |
+| Saved OSM reports `not_prepared` or `stale` | Run `study-osm-prepare` for `data/hannover-part1-v4`. Add `--refresh` to rebuild a stale cache. |
+| `planner_unavailable` | Choose **A\*** or **Dijkstra** in the Algorithm selector. |
+| The frontend cannot reach the backend | Check the `/api/health` URL and keep both terminals running. See the advanced setup guide for custom ports and data paths. |
 
-These limits are independent. Setting Search budget to 60 s does **not** extend
-the 30 s graph-preparation cap. `Expanded preparation refused (preparation
-exceeded 30 seconds)` means a wider retry graph could not be prepared in time;
-it does not establish that no route exists. Increase **Grid spacing** explicitly
-(for example, 250 → 500 m) and retry. If 500 m still exceeds the cap, preparation
-needs investigation on that machine; increasing only Search budget or the total
-request limit cannot remove that cap. Coarser grids can miss narrow passages.
-The fixed fusion surface and population preparation also have bounded work;
-300 s is an outer ceiling, not a promise that every stage receives 300 s.
+## Optional workflows
 
-### Route logbook
-
-The regional and saved-experiment planners record each solve automatically,
-including unsuccessful attempts, in `.logbuch/route-plans.sqlite3` under the
-backend data directory. The web/API and offline route commands share this file
-when they use the same `UAS_DATA_DIR`. It stores inputs, outputs, status and
-timings. A storage failure appears as an error in the route workflow.
-
-Regional API submissions can set both `X-UAS-Experiment-ID` and
-`X-UAS-Case-ID` to group a benchmark and distinguish cases. Repeated
-submissions keep separate run IDs and attempt numbers. Export a batch with
-the following command. `runs.csv` includes failures, while `routes.geojson`
-contains successful route geometries. Both files use `run_id` to join records.
-Treat the local SQLite file and exports as planning data when backing up or
-sharing them.
-
-```sh
-uv run --project backend --locked uas-planner logbook-export --experiment-id my-batch --output my-export
-```
-
-The [Iteration 018 benchmark](doc/iteration/iteration-018/outcome.md) uses this
-logbook for a reproducible Hannover route comparison.
-
-### What loads automatically?
-
-Source acquisition is done beforehand by CLI or by copying complete snapshots.
-Opening a page does not download missing source datasets.
-
-| Trigger | Data loaded or prepared |
-| --- | --- |
-| Open explorer / select Hannover | Dataset metadata, terrain catalog, lightweight study bounds and eight-site catalog |
-| Regional map opens, pans or zooms with saved OSM enabled | OSM cache summary and bounded overview/object requests; the full regional OSM collection is not sent to the browser |
-| Street basemap enabled (default) | Online OpenStreetMap tiles; independent of the saved OSM snapshot |
-| Valid departure, endpoints, terrain and scenario inputs, with a scenario layer enabled | Automatically prepared OSM/DIPUL constraint layers and height checks using study + terrain; before routing, the interval is provisional |
-| Enable GHSL population display | Derived 250 m population class layer from the study's local GHSL raster |
-| Click Plan regional route | Verified source/terrain preparation, cost model, search and flight-interval reassessment; no route is computed on initial page load |
-| Open `/ofm` / select a snapshot | OFM catalog, selected snapshot metadata, airspaces, aerodromes and diagnostics; object details load on selection |
-
-After installation and acquisition, disable **Street basemap** for offline use.
-Saved vectors, terrain, planning and OFM work from local files. OFM uses no online
-street tiles. Its **Download offline preview** exports a standalone HTML view
-that also works without running the backend.
-
-## 4. Configuration and troubleshooting
-
-The backend reads `data/` by default. To use another location, set this in the
-**backend terminal before startup**; place the study, terrain, `.ofm` and
-`.osm-display` under that same root:
-
-**PowerShell:**
-
-```powershell
-$env:UAS_DATA_DIR = 'D:/uas-datasets'
-```
-
-**macOS/Linux:**
-
-```sh
-export UAS_DATA_DIR="$HOME/uas-datasets"
-```
-
-When preparing OSM there, pass the actual study path, for example
-`uas-planner study-osm-prepare D:/uas-datasets/hannover-part1-v4` with the same
-`uv run` prefix as above. The default cache location is the study's sibling
-`.osm-display` directory. Dataset names use at most 100 ASCII letters/digits,
-underscores or hyphens and must start with a letter/digit. Refresh the explorer
-after adding a dataset.
-
-Vite proxies `/api` to port 8000. For another backend port, change uvicorn's
-`--port` and set this in the **frontend terminal before starting Vite**:
-
-```powershell
-$env:UAS_API_URL = 'http://127.0.0.1:8001'
-```
-
-On macOS/Linux, use `export UAS_API_URL='http://127.0.0.1:8001'` instead.
-
-Open OFM on that backend port too. These variables are read from the process
-environment; this setup does not require an `.env` file.
-
-| Symptom | Check / action |
-| --- | --- |
-| No saved datasets / Hannover absent | Data is not included in Git. Complete section 2, check `UAS_DATA_DIR`, then Refresh. |
-| Saved OSM reports `not_prepared` or `stale` | Run `study-osm-prepare` for the selected study; use `--refresh` after source/rule changes. |
-| Terrain selector missing or awaiting catalog | Check root and `terrain.json`; retain every referenced tile. The MHH probe is not a full-region replacement. |
-| Scenario layers waiting | Enter departure, choose available terrain and valid endpoints, and leave at least one scenario layer enabled. |
-| No local OFM snapshots | Check `{data_root}/.ofm/{snapshot_id}/ofm.json`; copy the whole snapshot or run `ofm-fetch`. |
-| `planner_unavailable` / `No module named 'ompl'` for ABIT* | On macOS/Linux select `astar` / `dijkstra`; a compatible native OMPL installation is not provided or verified. On supported Windows x64 Python 3.13 install/retain `--extra ompl-windows`, then restart the backend. |
-| `Graph cost preparation exceeded the search deadline` | Increase Search budget from the 3 s default toward 60 s and/or increase graph spacing; graph cost work shares this deadline with search. |
-| `Expanded preparation refused (preparation exceeded 30 seconds)` | Increase Grid spacing; 60 s search and 300 s total limits do not override the separate 30 s graph cap. See planning limits above. |
-| Cannot reach data service | Check backend terminal and `/api/health`; verify Vite's proxy target. |
-| Backend `/` says Not Found | Open port 5173 for the explorer or backend `/ofm` for OFM. |
-| Basemap unavailable | Disable Street basemap; local saved data remains usable. |
-| Snapshot fails verification | Inspect it with the matching CLI command; restore missing/corrupt originals. Do not edit checksums to bypass verification. |
-| Port 8000 / 5173 occupied | Check for an existing project server; reuse it or stop it with Ctrl+C in its terminal. |
-
-## Development and further documentation
-
-The independent Python core is shared by CLI and API; it does not depend on React
-or FastAPI. Source is in `backend/src/uas_planner/` and `frontend/src/`.
-Run these checks after code changes:
-
-```sh
-uv run --project backend --locked pytest backend/tests -q
-uv run --project backend --locked ruff check backend/src backend/tests
-uv run --project backend --locked ruff format --check backend/src backend/tests
-npm --prefix frontend run lint
-npm --prefix frontend run build
-```
-
-For browser tests, install Chromium once, then run the suites:
-
-```powershell
-Push-Location frontend
-npx playwright install chromium
-npm run test:e2e
-npm run test:smoke
-Pop-Location
-```
-
-On macOS/Linux, use `cd frontend` and `cd ..` in place of `Push-Location` and
-`Pop-Location`. The browser suites use ports 5174 and 8011/5175. Add the Windows
-OMPL extra to the Python check commands when verifying native ABIT* there.
-
-- [Regional acquisition and CLI guide](doc/experiments/iteration-008/README.md)
-- [OFM acquisition, API and offline preview](doc/experiments/iteration-011.md)
-- [Map controls and source inspection](doc/experiments/iteration-013/README.md)
-- [Population display and routing](doc/experiments/iteration-014/README.md)
-- [Regional fused-risk objective](doc/rules/paper-risk-routing.md)
-- [Building-risk routing model](doc/rules/risk-weighted-routing.md)
-- [Planning modes and assumptions](doc/rules/planning-modes.md)
-- [Source attribution, access and methodology](doc/data-sources/README.md)
-- [Release history](CHANGELOG.md), [development handoff](HANDOFF.md) and
-  [iteration records](doc/iteration/)
-
-This is a research prototype. Saved snapshots and integrity checks do not prove
-current flight permission, complete temporary-restriction coverage or geographic
-accuracy. Research uses explicit geometry, height and vertical-reference
-assumptions; missing terrain and known obstacles remain constraints. OFM is an
-independent inspection source and does not authorize or alter planned routes.
-Preserve attribution and check recorded licenses before redistributing local
-datasets or exported previews.
+- Windows x64 native ABIT*, custom data directories and ports, and the
+  independent OFM page. [Advanced setup](doc/setup.md)
+- Older `risk` and `distance` routing via the **Existing planning** selector.
+  [Regional objectives and planning controls](doc/setup.md#regional-routing)
+- Rebuild the outdoor pedestrian exposure grid from the public inputs.
+  [Pedestrian data preparation](doc/experiments/iteration-016.md)
+- Export recorded route attempts and reproduce the benchmark.
+  [Route logbook](doc/setup.md#route-logbook) · [Benchmark](doc/iteration/iteration-018/outcome.md)
+- Run development checks and inspect the planner's rules.
+  [Development and reference](doc/setup.md#development)
