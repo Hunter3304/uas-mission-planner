@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from copy import deepcopy
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from uas_planner.core.ofm import default_region, import_snapshot
+from uas_planner.ofm.snapshot import default_region, import_snapshot
 
 
 def fixture_files(root):

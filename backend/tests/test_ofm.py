@@ -12,7 +12,8 @@ from ofm_fixture import create_ofm_fixture, fixture_files
 
 from uas_planner.acquisition.ofm import official_url, rebuild_ofm
 from uas_planner.api.app import create_app
-from uas_planner.core.ofm import (
+from uas_planner.ofm.preview import export_preview
+from uas_planner.ofm.snapshot import (
     default_region,
     import_snapshot,
     load_snapshot,
@@ -20,7 +21,6 @@ from uas_planner.core.ofm import (
     read,
     xml,
 )
-from uas_planner.core.ofm_preview import export_preview
 
 
 def test_default_region_matches_the_saved_eight_site_study():

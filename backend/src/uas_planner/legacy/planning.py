@@ -2,15 +2,16 @@
 
 from time import perf_counter
 
-from uas_planner.core.grid import build_grid
-from uas_planner.core.research import (
+from uas_planner.core.routing import plan_route, route_context
+from uas_planner.core.validation import nonnegative
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.research import (
     RESEARCH_ASSUMPTION,
     planning_grid,
     readiness,
     route_uncertainties,
 )
-from uas_planner.core.risk import RiskModel, nonnegative, prepare_risk_model
-from uas_planner.core.routing import plan_route, route_context
+from uas_planner.legacy.risk import RiskModel, prepare_risk_model
 
 
 def plan_saved_route(

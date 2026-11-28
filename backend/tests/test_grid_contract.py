@@ -10,8 +10,8 @@ from shapely.geometry import LineString, Point, box, mapping
 from shapely.ops import transform
 
 from uas_planner.api.app import create_app, prepared_grid
-from uas_planner.core.experiment import checksum, read_json, write_json
-from uas_planner.core.grid import _population, build_grid
+from uas_planner.core.geodata import checksum, read_json, write_json
+from uas_planner.legacy.grid import _population, build_grid
 
 
 def test_population_transfer_preserves_counts_and_outside_support(tmp_path):

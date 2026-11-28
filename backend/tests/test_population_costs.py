@@ -15,7 +15,7 @@ from shapely.ops import transform
 
 from uas_planner.api.app import create_app
 from uas_planner.core import population_costs as pc
-from uas_planner.core.experiment import checksum, raster_metadata, write_json
+from uas_planner.core.geodata import checksum, raster_metadata, write_json
 
 
 def raster(path, values, *, x=0, y=500):

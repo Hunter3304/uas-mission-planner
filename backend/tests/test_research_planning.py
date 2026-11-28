@@ -8,10 +8,10 @@ from fastapi.testclient import TestClient
 
 from uas_planner.api.app import create_app
 from uas_planner.core import abitstar
-from uas_planner.core.grid import build_grid
-from uas_planner.core.planning import plan_saved_route
-from uas_planner.core.research import planning_grid
 from uas_planner.core.routing import route_geojson
+from uas_planner.legacy.grid import build_grid
+from uas_planner.legacy.planning import plan_saved_route
+from uas_planner.legacy.research import planning_grid
 from uas_planner.route_demo import create_route_demo
 
 
@@ -122,7 +122,7 @@ def test_search_budget_is_not_reduced_by_preparation(snapshot, monkeypatch):
 
 def test_api_mode_validation_and_export(snapshot):
     path, manifest = snapshot
-    from uas_planner.core.experiment import write_json
+    from uas_planner.core.geodata import write_json
 
     write_json(path / "experiment.json", manifest)
     client = TestClient(create_app(path.parent))
@@ -137,7 +137,7 @@ def test_api_mode_validation_and_export(snapshot):
 def test_nonpolygon_building_policy_is_explicit_and_preserves_diagnostics():
     from shapely.geometry import box, mapping
 
-    from uas_planner.core.risk import RiskModel
+    from uas_planner.legacy.risk import RiskModel
 
     collection = {
         "type": "FeatureCollection",
@@ -165,8 +165,9 @@ def test_nonpolygon_building_policy_is_explicit_and_preserves_diagnostics():
 def test_unassessed_grid_connector_reports_local_reason_before_search(snapshot, monkeypatch):
     from shapely.geometry import box, mapping
 
-    from uas_planner.core import planning, routing
-    from uas_planner.core.risk import RiskModel
+    from uas_planner.core import routing
+    from uas_planner.legacy import planning
+    from uas_planner.legacy.risk import RiskModel
 
     path, manifest = snapshot
     grid = build_grid(path, manifest, 25)

@@ -13,7 +13,7 @@ from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian_inputs import estimate_departures
 from uas_planner.acquisition.study import pbf_tags
-from uas_planner.core.experiment import checksum, read_json, safe_file
+from uas_planner.core.geodata import checksum, read_json, safe_file
 from uas_planner.core.mid_profiles import (
     DURATION_WEIGHTED_BASE,
     START_WEIGHTED_BASE,

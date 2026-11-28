@@ -9,9 +9,10 @@ from pyproj import Transformer
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import transform
 
-from uas_planner.core.risk import RISK_VERSION, nonnegative
+from uas_planner.core.validation import nonnegative
 
 RULES_VERSION = "distance-grid-v2"
+RISK_VERSION = "building-length-risk-v1"
 MAX_EXPANSIONS = 10002
 GEOMETRY_TOLERANCE_M = 1e-7
 

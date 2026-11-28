@@ -14,8 +14,8 @@ from uas_planner.api.app import create_app
 from uas_planner.core import flight_interval as flight
 from uas_planner.core import regional
 from uas_planner.core import regional_routing as routing
+from uas_planner.core.geodata import signature
 from uas_planner.core.regional import validate_scenario
-from uas_planner.core.risk import signature
 from uas_planner.core.routing import route_geojson
 
 

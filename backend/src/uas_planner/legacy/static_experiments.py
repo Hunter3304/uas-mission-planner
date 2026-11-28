@@ -12,9 +12,10 @@ from shapely.geometry import LineString, Point, box, mapping
 from shapely.ops import transform, unary_union
 
 from uas_planner.core.costs import classify_tag
+from uas_planner.core.geodata import signature
 from uas_planner.core.regional import validate_scenario
 from uas_planner.core.regional_routing import RegionalPlanner
-from uas_planner.core.risk import RiskModel, signature
+from uas_planner.legacy.risk import RiskModel
 
 PAIRS = (
     ("rheuma-podbi", "mhh"),

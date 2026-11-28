@@ -8,7 +8,7 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 
-from uas_planner.core.ofm import import_snapshot, load_snapshot, publication
+from uas_planner.ofm.snapshot import import_snapshot, load_snapshot, publication
 
 
 def official_url(url):

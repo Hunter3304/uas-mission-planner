@@ -15,7 +15,7 @@ from shapely.geometry import Point, Polygon, box, mapping
 from shapely.validation import explain_validity
 
 from uas_planner.core.area import StudyRegion
-from uas_planner.core.experiment import checksum
+from uas_planner.core.geodata import checksum
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}\Z")
 MAX_XML = 60 * 1024 * 1024

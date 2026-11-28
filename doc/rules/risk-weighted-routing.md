@@ -114,8 +114,8 @@ From a Python session in the project environment:
 
 ```python
 from pathlib import Path
-from uas_planner.core.experiment import load_experiment
-from uas_planner.core.risk_routing import plan_risk_route
+from uas_planner.legacy.experiment import load_experiment
+from uas_planner.legacy.risk_routing import plan_risk_route
 from uas_planner.core.routing import route_geojson
 
 directory = Path("data/synthetic-route-demo")

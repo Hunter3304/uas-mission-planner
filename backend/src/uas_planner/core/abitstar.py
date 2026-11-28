@@ -7,8 +7,8 @@ from weakref import proxy
 
 from pyproj import Transformer
 
-from uas_planner.core.risk import nonnegative
 from uas_planner.core.routing import constraint_checker
+from uas_planner.core.validation import nonnegative
 
 
 class _Stopped(Exception):
