@@ -1,0 +1,47 @@
+name: Hannover quickstart verification
+on:
+  push:
+    branches: [feature/146-hannover-quickstart]
+permissions:
+  contents: read
+jobs:
+  ubuntu-first-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.11.6'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+      - name: Install the standard environment
+        run: |
+          npm install --global npm@11.11.0
+          uv python install
+          uv sync --project backend --locked
+          npm ci --prefix frontend
+          (cd frontend && npx playwright install --with-deps chromium)
+      - name: Download the two published bundles and extract them
+        run: |
+          assets=https://github.com/Hunter3304/uas-mission-planner/releases/download/hannover-data-v1
+          for asset in hannover-part1-v4.zip hannover-part2-terrain-v1.zip; do
+            curl -fsSL --retry 4 "$assets/$asset" -o "$RUNNER_TEMP/$asset"
+          done
+          printf '%s  %s\n' 1e372e0246428ed8842fd7496784572d007808232159bbce9d8a3d12f64aec61 "$RUNNER_TEMP/hannover-part1-v4.zip" \
+            1298507e9b455a10e1c002d0ae6fb367ec005d586f579c65172019e4b020dfba "$RUNNER_TEMP/hannover-part2-terrain-v1.zip" | sha256sum --check --strict
+          uv run --project backend --locked python -m zipfile -e "$RUNNER_TEMP/hannover-part1-v4.zip" .
+          uv run --project backend --locked python -m zipfile -e "$RUNNER_TEMP/hannover-part2-terrain-v1.zip" .
+          uv run --project backend --locked uas-planner study-inspect data/hannover-part1-v4 > "$RUNNER_TEMP/study.json"
+          uv run --project backend --locked uas-planner study-osm-prepare data/hannover-part1-v4 > "$RUNNER_TEMP/osm-cache.log"
+          grep -A1 '"state": "ready"' "$RUNNER_TEMP/osm-cache.log"
+      - name: Verify the browser route and route logbook
+        run: |
+          uv run --project backend --locked uvicorn uas_planner.api.app:app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/backend.log" 2>&1 &
+          npm run dev --prefix frontend > "$RUNNER_TEMP/frontend.log" 2>&1 &
+          trap 'cat "$RUNNER_TEMP/backend.log" "$RUNNER_TEMP/frontend.log"' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health | grep '"status":"ok"'
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/ > /dev/null
+          node .github/quickstart-browser.mjs
+          uv run --project backend --locked python -c "from uas_planner.storage.logbook import RouteLogbook; rows=RouteLogbook('data').records(); assert len(rows)==1 and rows[0]['status']=='success', rows; print('One successful route in the local logbook.')"
