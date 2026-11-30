@@ -377,6 +377,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "end_coordinate",
             "profile_id",
             "duration_mode",
+            "random_seed",
         }
         if (x_uas_experiment_id is None) != (x_uas_case_id is None):
             raise HTTPException(422, "Supply both experiment and case identifiers.")
@@ -541,6 +542,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         background_cost: float | None = Query(None, ge=0, allow_inf_nan=False),
         safety_distance_m: float = Query(0, ge=0, allow_inf_nan=False),
         time_budget_s: float = Query(3, ge=0, le=60, allow_inf_nan=False),
+        random_seed: int | None = None,
     ):
         controls = {
             "cell_m": cell_m,
@@ -552,6 +554,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "background_cost": background_cost,
             "safety_distance_m": safety_distance_m,
             "time_budget_s": time_budget_s,
+            "random_seed": random_seed,
         }
         recorded_request = {
             **controls,

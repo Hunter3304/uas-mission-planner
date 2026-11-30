@@ -213,6 +213,8 @@ def test_native_cli_stdout_is_json(demo):
             "abitstar",
             "--time-budget-s",
             "0.5",
+            "--random-seed",
+            "12345",
         ],
         capture_output=True,
         text=True,
@@ -220,5 +222,7 @@ def test_native_cli_stdout_is_json(demo):
         timeout=15,
     )
     assert process.returncode == 0, process.stderr
-    assert json.loads(process.stdout)["exact"]
+    result = json.loads(process.stdout)
+    assert result["exact"]
+    assert result["randomness"]["applied_seed"] == 12345
     assert "leaked" not in process.stderr
