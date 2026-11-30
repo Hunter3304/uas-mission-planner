@@ -18,6 +18,13 @@ def validate_seed(seed, algorithm):
         raise ValueError(f"Random seed must be an integer from 1 to {MAX_SEED}.")
 
 
+def uses_seeded_worker(algorithm, seed):
+    from uas_planner.storage.logbook import active_run
+
+    validate_seed(seed, algorithm)
+    return algorithm == "abitstar" and (seed is not None or active_run() is not None)
+
+
 def _worker(connection, acknowledged, stop, target, args, kwargs, seed, supports_cancel):
     try:
         try:

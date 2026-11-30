@@ -763,9 +763,8 @@ def plan_regional_route(
     from uas_planner.core import abitstar_seed
 
     algorithm = controls.get("algorithm", "astar")
-    abitstar_seed.validate_seed(random_seed, algorithm)
     controls.update(terrain_directory=terrain_directory, duration_mode=duration_mode)
-    if algorithm == "abitstar":
+    if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
         return abitstar_seed.seeded_call(
             _plan_regional_route,
             (directory, scenario, start_id, end_id),

@@ -18,8 +18,7 @@ def plan_saved_route(directory, manifest, *, random_seed=None, **controls):
     from uas_planner.core import abitstar_seed
 
     algorithm = controls.get("algorithm", "astar")
-    abitstar_seed.validate_seed(random_seed, algorithm)
-    if algorithm == "abitstar":
+    if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
         cancel = controls.pop("cancel", None)
         if cancel is not None and not callable(cancel):
             raise ValueError("Cancellation must be a callable returning a boolean.")
