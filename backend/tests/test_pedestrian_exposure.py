@@ -66,6 +66,37 @@ def test_spatial_allocation_reconciles_outdoor_covered_outside_and_unavailable()
     )
 
 
+def test_capture_keeps_repeated_covered_and_outside_walking_segments():
+    graph = nx.Graph()
+    nodes = [(1, 0, "0"), (12, 0, "1"), (12, 2, "1"), (3, 2, "0")]
+    for (a, b), length, shelter in zip(
+        zip(nodes, nodes[1:]), [11, 2, 9], ["covered", "uncertain", "outdoor"], strict=True
+    ):
+        graph.add_edge(a, b, length=length, shelter=shelter)
+    cells = [(box(0, -1, 2, 1), "origin", 10), (box(2, -1, 10, 3), "walk", 0)]
+    recorded = []
+    allocate(
+        cells,
+        [12, 0],
+        graph,
+        [(Point(3, 2), ("work", "leisure"))],
+        capture=lambda path, pieces: recorded.append((path, list(pieces))),
+    )
+    ((path, pieces),) = recorded
+    assert path["destination_type"] == ["leisure", "work"]
+    assert path["daily_trips"] == 12
+    assert path["path_length_m"] == 22
+    assert fsum(piece["segment_length_m"] for piece in pieces) == pytest.approx(22)
+    assert [piece["segment_status"] for piece in pieces if piece["cell_id"] == "walk"] == [
+        "covered",
+        "outdoor",
+    ]
+    assert any(
+        piece["segment_status"] == "outside" and piece["shelter_status"] == "uncertain"
+        for piece in pieces
+    )
+
+
 def test_precomputed_api_uses_common_scale_and_reports_stale_or_missing_product(tmp_path):
     study = tmp_path / "hannover"
     study.mkdir()

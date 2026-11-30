@@ -9,6 +9,7 @@ from shapely.geometry import LineString, Point, shape
 from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian import read_pedestrian_product
+from uas_planner.core.geodata import signature
 from uas_planner.core.mid_profiles import window_metadata
 
 OBJECTIVE = "pedestrian_exposure"
@@ -63,6 +64,7 @@ class PedestrianRouteCost:
             "rules_version": "pedestrian-distance-v2",
             "window": window_metadata(window),
             "layer_identity": f"{identity}:{window}",
+            "product_key": signature(product),
             "model_version": product["version"],
             "study_sha256": product["study_sha256"],
             "reference_density_people_per_km2": REFERENCE_DENSITY,
