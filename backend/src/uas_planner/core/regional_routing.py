@@ -184,6 +184,11 @@ class RegionalPlanner:
             "analysis_crs": "EPSG:25832",
             "policy": "block_unresolved",
             "assumptions": self.constraints.scenario,
+            "effective_scenario": self.constraints.scenario,
+            "evidence_sources": {
+                key: self.constraints.provenance.get(key)
+                for key in ("study_signature", "terrain_signature", "restrictions_rules_version")
+            },
             "validation": {
                 "boundary": mapping(transform(self.reverse, self.constraints.boundary)),
                 "blocked": [],

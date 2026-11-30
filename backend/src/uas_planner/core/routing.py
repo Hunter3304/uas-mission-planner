@@ -193,6 +193,8 @@ def plan_route(
     safety_distance_m=None,
     deadline=None,
 ):
+    from uas_planner.storage.logbook import active_run
+
     if algorithm not in ("astar", "dijkstra"):
         raise ValueError("Unknown routing algorithm.")
     started = perf_counter()
@@ -289,7 +291,8 @@ def plan_route(
         }
         by_position = {(c["row"], c["col"]): c["id"] for c in grid["cells"]}
         cells = {c["id"]: c for c in grid["cells"]}
-        edges, risk_unresolved = [], False
+        edges, excluded, risk_unresolved = [], [], False
+        capture = active_run()
 
         def add_edge(u, v):
             nonlocal risk_unresolved
@@ -300,6 +303,8 @@ def plan_route(
                 assessment = risk_model.evaluate([coordinates[u], coordinates[v]])
                 if assessment["assessment"] == "unresolved":
                     risk_unresolved = True
+                    if capture is not None and hasattr(risk_model, "coverage_pieces"):
+                        excluded.append((u, v))
                 else:
                     edges.append((u, v, assessment["length_m"], assessment["objective_cost"]))
 
@@ -349,6 +354,15 @@ def plan_route(
             deadline=deadline,
         )
         result.update(found)
+        if capture is not None:
+            from uas_planner.storage.flight_artifacts import edge_id
+
+            result["graph_search_order"] = capture.searched_graph(
+                (positions, edges, excluded, coordinates, grid, risk_model)
+            )
+            if found["status"] == "success":
+                nodes = found["nodes"]
+                result["edge_ids"] = [edge_id(u, v) for u, v in zip(nodes, nodes[1:])]
         if found["status"] == "success":
             path = [coordinates[n] for n in found["nodes"]]
             if any(check([a, b]) != "permitted" for a, b in zip(path, path[1:])):

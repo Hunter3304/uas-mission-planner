@@ -127,6 +127,36 @@ class RouteCapture:
         self.run_id = run_id
         self.request = request
         self.directory = logbook.path.parent
+        self.graphs = []
+
+    def searched_graph(self, graph):
+        order = len(self.graphs)
+        self.graphs.append(graph)
+        return order
+
+    def flight_graphs(self, result):
+        algorithm = result.get("algorithm") or self.request.get("algorithm")
+        if algorithm in ("astar", "dijkstra") and self.request.get("random_seed") is None:
+            self.request.setdefault("seed_record", {"status": "inapplicable"})
+        if not self.graphs:
+            if algorithm == "abitstar":
+                self.artifact("flight_graph", "inapplicable", detail="Continuous-space search.")
+            elif algorithm in ("astar", "dijkstra"):
+                self.artifact("flight_graph", "unavailable", detail="No graph search ran.")
+            return
+
+        from uas_planner.storage.flight_artifacts import record_graph
+
+        selected = result.get("graph_search_order")
+        for order, graph in enumerate(self.graphs):
+            try:
+                reference = record_graph(self.directory, graph, self.request)
+            except LogbookError as error:
+                self.artifact("flight_graph", "unavailable", search_order=order, detail=str(error))
+                raise
+            self.artifact("flight_graph", "ready", search_order=order, **reference)
+            if order == selected:
+                result["graph_version"] = reference["version"]
 
     def artifact(
         self,
@@ -271,6 +301,7 @@ class RouteLogbook:
     def _finish(self, run_id, status, detail, request, result=None):
         capture = active_run()
         if capture is not None and capture.run_id == run_id and status != "storage_error":
+            capture.flight_graphs(result if result is not None else {})
             capture.pedestrian(result or {})
         with self._connection() as connection:
             connection.execute(
