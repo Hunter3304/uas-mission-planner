@@ -30,6 +30,7 @@ interface RegionalResult {
   timing?: FlightTiming
   status: string
   message?: string
+  randomness?: { applied_seed?: number | null }
   length_m: number | null
   risk_length_cost: number | null
   building_length_cost?: number | null
@@ -64,6 +65,7 @@ interface RegionalResult {
 }
 
 export default function RegionalRouting({ datasetId }: { datasetId: string }) {
+  const [randomSeed, setRandomSeed] = useState('')
   const [routeMode, setRouteMode] = useState<'existing' | 'pedestrian'>(datasetId === hannoverDatasetId ? 'pedestrian' : 'existing')
   const pedestrian = routeMode === 'pedestrian'
   const [exposureControls, setExposureControls] = useState({
@@ -182,6 +184,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
         algorithm: controls.algorithm, objective: controls.objective, planning_mode: controls.planning_mode,
         profile_id: controls.profile_id || undefined,
         cell_m: controls.cell_m, time_budget_s: controls.time_budget_s, corridor_margin_m: controls.corridor_margin_m,
+        ...(controls.algorithm === 'abitstar' && randomSeed ? { random_seed: Number(randomSeed) } : {}),
         ...(pedestrian ? exposureWeights : {}),
         ...(controls.objective === 'distance' ? { include_population: controls.include_population,
           ...(controls.include_population ? { population_weight: Number(controls.population_weight) } : {}) } : {}),
@@ -286,6 +289,10 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
         }}>
           {algorithmOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
         </select></label>
+        {controls.algorithm === 'abitstar' && <label>Random seed<input type="number" min="1" max="4294967295" step="1" placeholder="Automatic" value={randomSeed} onChange={event => {
+          clearResult()
+          setRandomSeed(event.target.value)
+        }} /></label>}
         {pedestrian && <>
           <label>Distance weight<input type="number" required min="0" step="any" value={exposureControls.distanceWeight} onChange={event => updateExposure('distanceWeight', event.target.value)} /></label>
           <label>Exposure weight<input type="number" required min="0" step="any" value={exposureControls.exposureWeight} onChange={event => updateExposure('exposureWeight', event.target.value)} /></label>
@@ -337,6 +344,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     {error && <p role="alert">{error}</p>}
     {result && <div role="status">
       <p>{result.status}: {result.message}</p>
+      {result.randomness?.applied_seed != null && <p>Random seed {result.randomness.applied_seed}</p>}
       {result.status === 'planner_unavailable' && <p>ABIT* requires native OMPL. Select A* or Dijkstra to plan on this setup.</p>}
       {Object.entries(result.endpoint_diagnostics ?? {}).flatMap(([endpoint, diagnostics]) => (diagnostics.vertical_comparisons ?? []).map((comparison, index) =>
         <p key={`${endpoint}-${comparison.source}-${index}`} style={{ overflowWrap: 'anywhere' }}>

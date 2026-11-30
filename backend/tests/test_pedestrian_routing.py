@@ -1,5 +1,6 @@
 import pytest
 from pyproj import Transformer
+from shapely import STRtree
 from shapely.geometry import box, mapping
 from shapely.ops import transform
 
@@ -9,6 +10,20 @@ from uas_planner.core.mid_profiles import departure_window
 from uas_planner.core.pedestrian_exposure import MODEL_VERSION
 from uas_planner.core.pedestrian_routing import EXPOSURE_FIELD, PedestrianRouteCost
 from uas_planner.core.routing import search_graph
+
+
+def test_shared_boundary_overlap_cannot_hide_uncovered_length():
+    model = object.__new__(PedestrianRouteCost)
+    model.forward = lambda x, y: (x, y)
+    model.polygons = [box(0, -1, 2, 0), box(0, 0, 2, 1)]
+    model.ids = ["lower", "upper"]
+    model.densities = [10.0, 100.0]
+    model.tree = STRtree(model.polygons)
+    model.distance_weight = model.exposure_weight = 1.0
+    overlaps = list(model.coverage_pieces((0, 0), (4, 0)))
+    assert overlaps == [(0.0, 2.0, "upper", "known", 100.0), (2.0, 4.0, None, "outside", None)]
+    assert model.evaluate([(0, 0), (4, 0)], input_crs="EPSG:25832")["assessment"] == "unresolved"
+    assert model.evaluate([(0, 0), (2, 0)], input_crs="EPSG:25832")[EXPOSURE_FIELD] == 2.0
 
 
 @pytest.mark.parametrize(

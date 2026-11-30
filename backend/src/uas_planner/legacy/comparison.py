@@ -127,6 +127,7 @@ def compare_routes(
                 verification = {"status": "verified" if matches else "failed_costs", **totals}
         runs.append({"label": label, "result": result, "comparison_costs": verification})
     abit = [r for r in runs if r["result"]["algorithm"] == "abitstar"]
+    seed_records = [r["result"].get("randomness", {}) for r in abit]
     exact = [
         r for r in abit if r["result"]["exact"] and r["comparison_costs"]["status"] == "verified"
     ]
@@ -164,15 +165,15 @@ def compare_routes(
             }
             if values
             else None,
-            "seed_supported": False,
-            "seeds": [None] * repetitions,
+            "seed_supported": any(record.get("seed_supported") for record in seed_records),
+            "seeds": [record.get("applied_seed") for record in seed_records],
         },
         "assumptions": model.provenance,
         "limitations": [
             "Scores are ordinal building preferences, not population or collision probabilities.",
             "The distance baseline is re-scored under the same weighted model for comparison.",
             "Grid and continuous spaces have different candidates; optimality claims are separate.",
-            "Per-task seeding is unavailable; timings and stochastic paths need not repeat exactly.",
+            "Wall-clock budgets can stop at different iterations with the same seed.",
             "Timeouts do not establish continuous-space infeasibility.",
         ],
     }

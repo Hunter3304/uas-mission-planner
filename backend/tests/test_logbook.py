@@ -1,5 +1,6 @@
 import csv
 import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -8,7 +9,7 @@ from fastapi.testclient import TestClient
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
 from uas_planner.core import regional_routing
-from uas_planner.storage.logbook import RouteLogbook, export_batch
+from uas_planner.storage.logbook import RouteLogbook, active_run, export_batch
 
 
 def test_regional_api_logbook_and_export(tmp_path, monkeypatch):
@@ -55,6 +56,43 @@ def test_regional_api_logbook_and_export(tmp_path, monkeypatch):
     assert features[0]["id"] == rows[0]["run_id"] == saved["run_id"]
     assert features[0]["geometry"] == route["geometry"]
     assert logbook.records("test-batch") == [saved, rejected]
+    assert rows[0]["route_id"] == saved["run_id"]
+    assert json.loads(rows[0]["route_geometry"]) == route["geometry"]
+    assert rows[0]["scenario_id"]
+    assert rows[1]["failure_reason"] == rejected["detail"]
+
+
+def test_logbook_appends_evidence_to_existing_database(tmp_path):
+    logbook = RouteLogbook(tmp_path)
+    with logbook.record("test", {"algorithm": "astar"}) as finish:
+        finish({"status": "no_path_on_grid"})
+    with sqlite3.connect(logbook.path) as connection:
+        connection.execute("DROP TABLE route_evidence")
+        connection.execute("DROP TABLE route_artifacts")
+    with logbook.record("test", {"algorithm": "abitstar", "time_budget_s": 30}) as finish:
+        run = active_run()
+        run.artifact("flight_graph", "inapplicable", detail="Continuous-space search.")
+        run.seed({"requested_seed": 12345, "applied_seed": 12345, "status": "applied"})
+        with sqlite3.connect(logbook.path) as connection:
+            assert connection.execute("SELECT random_seed FROM route_evidence").fetchone() == (
+                12345,
+            )
+        finish({"status": "timeout", "message": "Search budget elapsed."})
+    assert active_run() is None
+    assert len(logbook.records()) == 2
+    with sqlite3.connect(logbook.path) as connection:
+        assert connection.execute(
+            "SELECT random_seed, computational_budget, computational_budget_unit, failure_reason "
+            "FROM route_evidence WHERE run_id = ?",
+            (run.run_id,),
+        ).fetchone() == (12345, 30, "s", "Search budget elapsed.")
+        assert connection.execute(
+            "SELECT run_id, role, status FROM route_artifacts WHERE role = 'flight_graph'"
+        ).fetchone() == (
+            run.run_id,
+            "flight_graph",
+            "inapplicable",
+        )
 
 
 def test_concurrent_attempts_and_interruption(tmp_path):

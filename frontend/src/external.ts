@@ -44,6 +44,7 @@ export interface ExternalOverlays {
   showReference?: boolean
 }
 export interface RouteResult {
+  randomness?: { applied_seed?: number | null }
   planning_mode?: 'strict' | 'research'
   preparation_ms?: number
   planner_ms?: number

@@ -269,6 +269,8 @@ def test_api_and_cli_share_core(planner, tmp_path, monkeypatch, capsys):
     with TestClient(create_app(tmp_path)) as client:
         result = client.post("/api/datasets/study/study/route", json=request)
         assert result.status_code == 200 and result.json()["status"] == "success"
+        version = result.json()["graph_version"]
+        selected_edges = result.json()["edge_ids"]
         exported = client.post("/api/datasets/study/study/route", json={**request, "export": True})
         assert exported.json()["metadata"]["objective_cost"] == pytest.approx(
             result.json()["objective_cost"]
@@ -279,6 +281,16 @@ def test_api_and_cli_share_core(planner, tmp_path, monkeypatch, capsys):
             ).status_code
             == 404
         )
+    import pyarrow.parquet as pq
+
+    graph = tmp_path / ".logbuch" / "artifacts" / "flight-graphs" / version
+    nodes = pq.read_table(graph / "flight_nodes.parquet").to_pylist()
+    edges = pq.read_table(graph / "flight_edges.parquet").to_pylist()
+    assert {node["node_id"] for node in nodes if node["is_start"] or node["is_end"]} == {
+        "start",
+        "end",
+    }
+    assert set(selected_edges) <= {edge["edge_id"] for edge in edges}
     scenario = tmp_path / "scenario.json"
     scenario.write_text(json.dumps(request["scenario"]))
     assert (

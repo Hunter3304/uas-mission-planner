@@ -9,6 +9,8 @@ from shapely.geometry import LineString, Point, shape
 from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian import read_pedestrian_product
+from uas_planner.core.geodata import signature
+from uas_planner.core.line_parts import partition_line
 from uas_planner.core.mid_profiles import window_metadata
 
 OBJECTIVE = "pedestrian_exposure"
@@ -63,6 +65,7 @@ class PedestrianRouteCost:
             "rules_version": "pedestrian-distance-v2",
             "window": window_metadata(window),
             "layer_identity": f"{identity}:{window}",
+            "product_key": signature(product),
             "model_version": product["version"],
             "study_sha256": product["study_sha256"],
             "reference_density_people_per_km2": REFERENCE_DENSITY,
@@ -89,9 +92,11 @@ class PedestrianRouteCost:
             unknown = [self.ids[i] for i in candidates if self.densities[i] is None]
             assessed = len(candidates) > 0 and not unknown
         else:
-            pieces = lengths(intersection(geometry, self.tree.geometries[candidates]))
+            geometries = intersection(geometry, self.tree.geometries[candidates])
+            pieces = lengths(geometries)
             known = []
-            for i, metres in zip(candidates, pieces, strict=True):
+            known_geometries = []
+            for i, metres, piece in zip(candidates, pieces, geometries, strict=True):
                 if metres <= 0:
                     continue
                 density = self.densities[i]
@@ -100,8 +105,10 @@ class PedestrianRouteCost:
                         unknown.append(self.ids[i])
                 else:
                     known.append((i, metres, density))
+                    known_geometries.append(piece)
             covered = fsum(metres for _, metres, _ in known)
-            if covered > length + CONTACT_M:
+            union_length = union_all(known_geometries).length if len(known) > 1 else covered
+            if covered > union_length + CONTACT_M:
                 # A line on a shared boundary counts once, at the larger density.
                 remaining = geometry
                 for i, _, density in sorted(known, key=lambda part: (-part[2], part[0])):
@@ -125,6 +132,32 @@ class PedestrianRouteCost:
             "source_ids": sorted(self.ids[i] for i in candidates),
             "unavailable_cell_ids": sorted(unknown),
         }
+
+    def coverage_pieces(self, start, end):
+        line = LineString((self.forward(*start), self.forward(*end)))
+        candidates = self.tree.query(line, predicate="intersects")
+        # A positive-length unknown intersection makes the edge unresolved. Keep its
+        # geometry visible even if a known cell touches the same shared boundary.
+        ordered = sorted(
+            candidates,
+            key=lambda i: (
+                self.densities[i] is not None,
+                -(self.densities[i] or 0),
+                i,
+            ),
+        )
+        for entry, exit_, index in partition_line(line, [(i, self.polygons[i]) for i in ordered]):
+            if index is None:
+                yield entry, exit_, None, "outside", None
+                continue
+            density = self.densities[index]
+            yield (
+                entry,
+                exit_,
+                self.ids[index],
+                "unresolved" if density is None else "known",
+                density,
+            )
 
     def independently_score(self, coordinates):
         """Recompute the whole path by density-band intersection, independent of edge scores."""

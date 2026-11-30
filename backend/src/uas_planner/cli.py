@@ -94,6 +94,7 @@ def parser():
     regional_route.add_argument("--include-population", action="store_true")
     regional_route.add_argument("--population-weight", type=float, default=1.0)
     regional_route.add_argument("--time-budget-s", type=float, default=3)
+    regional_route.add_argument("--random-seed", type=int, help="Fixed ABIT* seed")
     regional_route.add_argument("--output", type=Path)
     restriction_fetch = commands.add_parser(
         "restrictions-fetch", help="Preserve official temporary restrictions and notice receipts"
@@ -199,6 +200,7 @@ def parser():
     route.add_argument("--background-cost", type=float)
     route.add_argument("--safety-distance-m", type=float, default=0)
     route.add_argument("--time-budget-s", type=float, default=3)
+    route.add_argument("--random-seed", type=int, help="Fixed ABIT* seed")
     compare = commands.add_parser(
         "route-compare", help="Offline comparison with independent cost checks"
     )
@@ -300,6 +302,7 @@ def main(argv=None):
                     "include_population",
                     "population_weight",
                     "time_budget_s",
+                    "random_seed",
                 )
             }
             recorded_request = {
@@ -492,6 +495,7 @@ def main(argv=None):
                     "background_cost",
                     "safety_distance_m",
                     "time_budget_s",
+                    "random_seed",
                 )
             }
             recorded_request = {

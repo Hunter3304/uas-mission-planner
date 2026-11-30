@@ -5,14 +5,17 @@ import json
 import os
 import sqlite3
 from contextlib import closing, contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from functools import cache
 from hashlib import sha256
+from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from uas_planner import __version__
+from uas_planner.core.geodata import signature
 from uas_planner.core.mid_profiles import departure_window
 
 IDENTIFIER_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$"
@@ -34,6 +37,41 @@ CREATE TABLE IF NOT EXISTS route_runs (
     UNIQUE (experiment_id, case_id, attempt)
 )
 """
+
+_A3_COLUMNS = {
+    "route_id": "TEXT",
+    "route_geometry": "TEXT",
+    "edge_ids": "TEXT",
+    "algorithm_id": "TEXT",
+    "model_id": "TEXT",
+    "scenario_id": "TEXT",
+    "graph_version": "TEXT",
+    "constraints_version": "TEXT",
+    "study_version": "TEXT",
+    "terrain_version": "TEXT",
+    "exposure_data_version": "TEXT",
+    "random_seed": "INTEGER",
+    "computational_budget": "REAL",
+    "computational_budget_unit": "TEXT",
+    "failure_reason": "TEXT",
+}
+_EVIDENCE_SCHEMA = f"""CREATE TABLE IF NOT EXISTS route_evidence (
+    run_id TEXT PRIMARY KEY REFERENCES route_runs(run_id),
+    {", ".join(f"{name} {kind}" for name, kind in _A3_COLUMNS.items())}
+)"""
+_ARTIFACT_SCHEMA = """CREATE TABLE IF NOT EXISTS route_artifacts (
+    run_id TEXT NOT NULL REFERENCES route_runs(run_id),
+    role TEXT NOT NULL,
+    search_order INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    version TEXT,
+    manifest_path TEXT,
+    manifest_sha256 TEXT,
+    exposure_window TEXT,
+    detail TEXT,
+    PRIMARY KEY (run_id, role, search_order)
+)"""
+_ACTIVE_RUN = ContextVar("active_route_logbook_run", default=None)
 
 _METRICS = (
     "length_m",
@@ -79,6 +117,108 @@ def _request_json(request):
         return json.dumps(decoded, ensure_ascii=False, allow_nan=False)
 
 
+def active_run():
+    return _ACTIVE_RUN.get()
+
+
+class RouteCapture:
+    def __init__(self, logbook, run_id, request):
+        self.logbook = logbook
+        self.run_id = run_id
+        self.request = request
+        self.directory = logbook.path.parent
+        self.graphs = []
+
+    def searched_graph(self, graph):
+        order = len(self.graphs)
+        self.graphs.append(graph)
+        return order
+
+    def flight_graphs(self, result):
+        algorithm = result.get("algorithm") or self.request.get("algorithm")
+        if algorithm in ("astar", "dijkstra") and self.request.get("random_seed") is None:
+            self.request.setdefault("seed_record", {"status": "inapplicable"})
+        if not self.graphs:
+            if algorithm == "abitstar":
+                self.artifact("flight_graph", "inapplicable", detail="Continuous-space search.")
+            elif algorithm in ("astar", "dijkstra"):
+                self.artifact("flight_graph", "unavailable", detail="No graph search ran.")
+            return
+
+        from uas_planner.storage.flight_artifacts import record_graph
+
+        selected = result.get("graph_search_order")
+        for order, graph in enumerate(self.graphs):
+            try:
+                reference = record_graph(self.directory, graph, self.request)
+            except LogbookError as error:
+                self.artifact("flight_graph", "unavailable", search_order=order, detail=str(error))
+                raise
+            self.artifact("flight_graph", "ready", search_order=order, **reference)
+            if order == selected:
+                result["graph_version"] = reference["version"]
+
+    def artifact(
+        self,
+        role,
+        status,
+        *,
+        version=None,
+        manifest_path=None,
+        manifest_sha256=None,
+        exposure_window=None,
+        detail=None,
+        search_order=0,
+    ):
+        with self.logbook._connection() as connection:
+            connection.execute(
+                """INSERT OR REPLACE INTO route_artifacts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    self.run_id,
+                    role,
+                    search_order,
+                    status,
+                    version,
+                    manifest_path,
+                    manifest_sha256,
+                    exposure_window,
+                    detail,
+                ),
+            )
+
+    def seed(self, state):
+        self.request["seed_record"] = state
+        with self.logbook._connection() as connection:
+            connection.execute(
+                "UPDATE route_runs SET request_json = ? WHERE run_id = ?",
+                (_request_json(self.request), self.run_id),
+            )
+            connection.execute(
+                """INSERT INTO route_evidence (run_id, random_seed) VALUES (?, ?)
+                   ON CONFLICT(run_id) DO UPDATE SET random_seed = excluded.random_seed""",
+                (self.run_id, state.get("applied_seed")),
+            )
+
+    def pedestrian(self, result):
+        from uas_planner.storage.artifacts import pedestrian_reference
+
+        exposure = result.get("pedestrian_exposure") or {}
+        window = (exposure.get("window") or {}).get("id")
+        if self.request.get("objective") != "pedestrian_exposure" and not exposure:
+            self.artifact("pedestrian", "inapplicable", detail="No pedestrian exposure model used.")
+            return
+        reference = pedestrian_reference(self.directory, exposure.get("product_key"))
+        if reference is None:
+            self.artifact(
+                "pedestrian",
+                "unavailable",
+                exposure_window=window,
+                detail="No A1 bundle was captured for this pedestrian snapshot.",
+            )
+            return
+        self.artifact("pedestrian", "ready", exposure_window=window, **reference)
+
+
 class RouteLogbook:
     def __init__(self, directory=None):
         self.path = data_root(directory) / ".logbuch" / "route-plans.sqlite3"
@@ -95,6 +235,8 @@ class RouteLogbook:
                 connection.row_factory = sqlite3.Row
                 if not read_only:
                     connection.execute(_SCHEMA)
+                    connection.execute(_EVIDENCE_SCHEMA)
+                    connection.execute(_ARTIFACT_SCHEMA)
                 yield connection
         except (OSError, sqlite3.Error) as exc:
             raise LogbookError(f"Route logbook storage failed: {exc}") from exc
@@ -130,9 +272,14 @@ class RouteLogbook:
                 run_id, status, detail or (status if status != "success" else None), request, result
             )
 
+        token = _ACTIVE_RUN.set(RouteCapture(self, run_id, request))
         try:
             yield finish
-        except LogbookError:
+        except LogbookError as exc:
+            try:
+                self._finish(run_id, "storage_error", str(exc), request)
+            except LogbookError:
+                pass
             raise
         except KeyboardInterrupt:
             self._finish(run_id, "interrupted", "Planning was interrupted.", request)
@@ -148,8 +295,14 @@ class RouteLogbook:
                 request,
             )
             raise
+        finally:
+            _ACTIVE_RUN.reset(token)
 
     def _finish(self, run_id, status, detail, request, result=None):
+        capture = active_run()
+        if capture is not None and capture.run_id == run_id and status != "storage_error":
+            capture.flight_graphs(result if result is not None else {})
+            capture.pedestrian(result or {})
         with self._connection() as connection:
             connection.execute(
                 """UPDATE route_runs SET finished_at_utc = ?, status = ?, detail = ?,
@@ -164,6 +317,20 @@ class RouteLogbook:
                     else json.dumps(result, ensure_ascii=False, allow_nan=False),
                     run_id,
                 ),
+            )
+            values = a3_fields(
+                {
+                    "run_id": run_id,
+                    "request": request,
+                    "result": result,
+                    "status": status,
+                    "detail": detail,
+                }
+            )
+            connection.execute(
+                f"INSERT OR REPLACE INTO route_evidence (run_id, {', '.join(_A3_COLUMNS)}) "
+                f"VALUES ({', '.join('?' for _ in range(len(_A3_COLUMNS) + 1))})",
+                (run_id, *(values[name] for name in _A3_COLUMNS)),
             )
 
     def records(self, experiment_id=None):
@@ -189,6 +356,44 @@ class RouteLogbook:
                 }
             )
         return records
+
+
+def a3_fields(record):
+    request = record["request"]
+    result = record["result"] or {}
+    scenario = request.get("effective_scenario") or request.get("scenario")
+    provenance = result.get("provenance") or {}
+    exposure = result.get("pedestrian_exposure") or {}
+    seed = request.get("seed_record") or result.get("randomness") or {}
+    budget = (result.get("controls") or {}).get("time_budget_s", request.get("time_budget_s"))
+    if type(budget) not in (int, float) or not isfinite(budget):
+        budget = None
+    geometry = result.get("geometry") if record["status"] == "success" else None
+    edge_ids = result.get("edge_ids") if geometry else None
+    algorithm = result.get("algorithm") or request.get("algorithm")
+    return {
+        "route_id": record["run_id"] if geometry else None,
+        "route_geometry": json.dumps(geometry, separators=(",", ":"), allow_nan=False)
+        if geometry
+        else None,
+        "edge_ids": json.dumps(edge_ids, separators=(",", ":"), allow_nan=False)
+        if edge_ids is not None
+        else None,
+        "algorithm_id": algorithm if isinstance(algorithm, str) else None,
+        "model_id": exposure.get("model_version"),
+        "scenario_id": signature(json.loads(_request_json(scenario)))
+        if isinstance(scenario, dict) and scenario
+        else None,
+        "graph_version": result.get("graph_version"),
+        "constraints_version": provenance.get("restrictions_rules_version"),
+        "study_version": provenance.get("study_signature"),
+        "terrain_version": provenance.get("terrain_signature"),
+        "exposure_data_version": exposure.get("layer_identity"),
+        "random_seed": seed.get("applied_seed"),
+        "computational_budget": budget,
+        "computational_budget_unit": "s" if budget is not None else None,
+        "failure_reason": record["detail"] if record["status"] != "success" else None,
+    }
 
 
 def _summary(record):
@@ -242,6 +447,7 @@ def _summary(record):
         "assessed_start": assessed.get("mission_start"),
         "assessed_end": assessed.get("mission_end"),
         **{key: result.get(key) for key in _METRICS},
+        **a3_fields(record),
     }
 
 

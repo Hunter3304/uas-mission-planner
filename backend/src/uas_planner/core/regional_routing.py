@@ -184,6 +184,11 @@ class RegionalPlanner:
             "analysis_crs": "EPSG:25832",
             "policy": "block_unresolved",
             "assumptions": self.constraints.scenario,
+            "effective_scenario": self.constraints.scenario,
+            "evidence_sources": {
+                key: self.constraints.provenance.get(key)
+                for key in ("study_signature", "terrain_signature", "restrictions_rules_version")
+            },
             "validation": {
                 "boundary": mapping(transform(self.reverse, self.constraints.boundary)),
                 "blocked": [],
@@ -757,7 +762,25 @@ def plan_regional_route(
     *,
     terrain_directory=None,
     duration_mode="explicit",
+    random_seed=None,
     **controls,
+):
+    from uas_planner.core import abitstar_seed
+
+    algorithm = controls.get("algorithm", "astar")
+    controls.update(terrain_directory=terrain_directory, duration_mode=duration_mode)
+    if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
+        return abitstar_seed.seeded_call(
+            _plan_regional_route,
+            (directory, scenario, start_id, end_id),
+            controls,
+            random_seed,
+        )
+    return _plan_regional_route(directory, scenario, start_id, end_id, **controls)
+
+
+def _plan_regional_route(
+    directory, scenario, start_id, end_id, *, terrain_directory, duration_mode, **controls
 ):
     if controls.get("objective") == PEDESTRIAN_OBJECTIVE:
         controls.setdefault("cell_m", DEFAULT_GRID_M)
