@@ -76,7 +76,9 @@ def municipal_boundaries(path, study_boundary):
     return boundaries, names, gap, overlap
 
 
-def estimate_departures(population, raster, workbook, boundaries_path, boundary_release):
+def estimate_departures(
+    population, raster, workbook, boundaries_path, boundary_release, *, capture_shares=None
+):
     """Multiply count-conserving residents by municipality-specific walking rates."""
     cells = population.metric_population_cells
     study_boundary = shape(population.metadata["study_boundary_metric"])
@@ -92,7 +94,7 @@ def estimate_departures(population, raster, workbook, boundaries_path, boundary_
     departures = []
 
     with rasterio.open(raster) as src:
-        for polygon, _, residents in cells:
+        for polygon, cell_id, residents in cells:
             parts = []
             for index in sorted(tree.query(polygon, predicate="intersects")):
                 part = polygon.intersection(tree.geometries[index])
@@ -126,6 +128,18 @@ def estimate_departures(population, raster, workbook, boundaries_path, boundary_
 
             for code, count in shares.items():
                 population_by_code[code] += count
+            if capture_shares is not None:
+                capture_shares(
+                    cell_id,
+                    [
+                        {
+                            "municipality_id": code,
+                            "area_m2": part.area,
+                            "population": shares.get(code, 0.0),
+                        }
+                        for code, part in parts
+                    ],
+                )
             departures.append(fsum(count * rates[code] for code, count in shares.items()))
 
     observed = population.metadata["observed_estimated_people"]

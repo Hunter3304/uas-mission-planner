@@ -8,6 +8,8 @@ from math import fsum, hypot, isclose
 import networkx as nx
 from shapely import LineString, STRtree, linestrings, points
 
+from uas_planner.core.line_parts import partition_line
+
 MODEL_VERSION = "pedestrian-exposure-150m-mid-public-v2"
 WALK_LIMIT_M = 2500
 SNAP_LIMIT_M = 150
@@ -157,7 +159,7 @@ def nearby_destinations(graph, origin, destination_nodes):
     return chosen, previous
 
 
-def allocate(cells, daily_departures, graph, destinations):
+def allocate(cells, daily_departures, graph, destinations, *, capture=None):
     """Distribute fractions of daily walking departures using fixed OSM paths."""
     origin_departures = defaultdict(list)
     unavailable = {i: "ghsl_coverage" for i, cell in enumerate(cells) if cell[2] is None}
@@ -192,10 +194,13 @@ def allocate(cells, daily_departures, graph, destinations):
             origin_departures[node].append((index, departures))
 
     destination_nodes = Counter()
+    destination_types = defaultdict(set)
     for geom, uses in destinations:
         node = snap(geom.representative_point())
         if node is not None:
             destination_nodes[node] += len(uses)
+            if capture is not None:
+                destination_types[node].update(uses)
 
     tree = STRtree([polygon for polygon, _, _ in cells])
     shelter_unknown = []
@@ -212,6 +217,36 @@ def allocate(cells, daily_departures, graph, destinations):
     @lru_cache(maxsize=150_000)
     def edge_cells(start, end):
         return split_edge(start, end, cells, tree)
+
+    @lru_cache(maxsize=60_000)
+    def ordered_edge(start, end):
+        line = LineString((start[:2], end[:2]))
+        candidates = sorted(int(i) for i in tree.query(line, predicate="intersects"))
+        return partition_line(line, [(cells[i][1], cells[i][0]) for i in candidates])
+
+    def ordered_path(origin, destination, previous, distance):
+        edges = []
+        while destination != origin:
+            start = previous[destination]
+            edges.append((start, destination))
+            destination = start
+        offset = 0.0
+        for start, end in reversed(edges):
+            edge = graph[start][end]
+            for entry, exit_, cell_id in ordered_edge(start, end):
+                yield {
+                    "cell_id": cell_id,
+                    "segment_length_m": exit_ - entry,
+                    "entry_distance_m": offset + entry,
+                    "exit_distance_m": offset + exit_,
+                    "segment_status": edge["shelter"] if cell_id is not None else "outside",
+                    "shelter_status": edge["shelter"],
+                }
+            offset += edge["length"]
+        if not isclose(offset, distance, abs_tol=1e-7):
+            raise ValueError("Walking path does not match the assigned distance.")
+
+    node_ids = {node: str(i) for i, node in enumerate(surface_nodes)} if capture else {}
 
     def path_parts(origin, destination, previous):
         counts = Counter()
@@ -248,10 +283,22 @@ def allocate(cells, daily_departures, graph, destinations):
                 capacity / (1 + distance / decay) ** 2 for distance, _, capacity in candidates
             ]
             weight_sum = fsum(weights)
-            for (distance, _, _), (placements, covered, outside, uncertain), weight in zip(
+            for (distance, node, _), (placements, covered, outside, uncertain), weight in zip(
                 candidates, routes, weights, strict=True
             ):
                 per_metre = departures * weight / (weight_sum * distance)
+                if capture is not None and decay == DISTANCE_DECAY_M:
+                    capture(
+                        {
+                            "path_id": f"{node_ids[origin]}:{node_ids[node]}",
+                            "origin_id": node_ids[origin],
+                            "destination_id": node_ids[node],
+                            "destination_type": sorted(destination_types[node]),
+                            "daily_trips": departures * weight / weight_sum,
+                            "path_length_m": distance,
+                        },
+                        ordered_path(origin, node, previous, distance),
+                    )
                 ledger["covered"] += covered * per_metre
                 ledger["outside_region"] += outside * per_metre
                 ledger["unallocated"] += uncertain * per_metre

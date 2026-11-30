@@ -3,6 +3,7 @@
 import json
 from functools import lru_cache
 from math import fsum, isfinite
+from os import environ
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -13,7 +14,7 @@ from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian_inputs import estimate_departures
 from uas_planner.acquisition.study import pbf_tags
-from uas_planner.core.geodata import checksum, read_json, safe_file
+from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.mid_profiles import (
     DURATION_WEIGHTED_BASE,
     START_WEIGHTED_BASE,
@@ -161,7 +162,23 @@ def study_osm(directory, manifest):
 
 
 def prepare_product(directory, workbook, boundaries, *, boundary_release, progress=print):
+    from uas_planner.storage.artifacts import staging_directory
+    from uas_planner.storage.logbook import data_root
+
     directory = Path(directory).resolve()
+    root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
+    with staging_directory(root / ".logbuch", "pedestrian") as stage:
+        return _prepare_product(directory, workbook, boundaries, boundary_release, progress, stage)
+
+
+def _prepare_product(directory, workbook, boundaries, boundary_release, progress, stage):
+    from uas_planner.acquisition.pedestrian_artifacts import (
+        checked_segments,
+        finish_bundle,
+        writers,
+    )
+    from uas_planner.storage.artifacts import index_bundle
+
     study = safe_file(directory, "study.json")
     study_hash = checksum(study)
     manifest = read_json(study)
@@ -172,8 +189,14 @@ def prepare_product(directory, workbook, boundaries, *, boundary_release, progre
     cells = population.metric_population_cells
     raster = safe_file(directory, population.metadata["source"]["path"])
     progress("Joining the public MiD municipal estimates and BKG boundaries.")
+    shares = {}
     departures, municipality = estimate_departures(
-        population, raster, Path(workbook), Path(boundaries), boundary_release
+        population,
+        raster,
+        Path(workbook),
+        Path(boundaries),
+        boundary_release,
+        capture_shares=shares.__setitem__,
     )
     progress(
         f"Joined {len(municipality['municipalities'])} municipalities across the saved footprint."
@@ -185,7 +208,19 @@ def prepare_product(directory, workbook, boundaries, *, boundary_release, progre
             "The saved OSM sources yielded no usable pedestrian network or destinations."
         )
     progress(f"Allocating walking budgets on {graph.number_of_edges():,} mapped edges.")
-    allocations, unavailable, diagnostics = allocate(cells, departures, graph, destinations)
+    assigned = []
+    path_output, segment_output = writers(stage)
+    with path_output, segment_output:
+
+        def capture(path, pieces):
+            path_output.append(path)
+            assigned.append(path["daily_trips"])
+            for segment in checked_segments(path, pieces):
+                segment_output.append(segment)
+
+        allocations, unavailable, diagnostics = allocate(
+            cells, departures, graph, destinations, capture=capture
+        )
     outdoor, spatial_ledger = allocations[DISTANCE_DECAY_M]
     alt_outdoor, alt_ledger = allocations[ALTERNATE_DECAY_M]
     base_minutes = expected_minutes()
@@ -290,9 +325,14 @@ def prepare_product(directory, workbook, boundaries, *, boundary_release, progre
         "windows": windows,
     }
     path = product_path(directory)
+    product_key = signature(representation)
+    index_root = stage.parent
+    version = finish_bundle(stage, cells, shares, representation, base_minutes, fsum(assigned))
+    index_bundle(index_root, product_key, version)
     write_product(path, representation)
     return {
         "path": str(path),
+        "artifact_version": version,
         "input_kind": representation["input_kind"],
         "cell_count": len(cells),
         "shared_display_max_people": representation["display_max_people"],

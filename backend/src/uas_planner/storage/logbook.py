@@ -169,6 +169,25 @@ class RouteCapture:
                 (self.run_id, state.get("applied_seed")),
             )
 
+    def pedestrian(self, result):
+        from uas_planner.storage.artifacts import pedestrian_reference
+
+        exposure = result.get("pedestrian_exposure") or {}
+        window = (exposure.get("window") or {}).get("id")
+        if self.request.get("objective") != "pedestrian_exposure" and not exposure:
+            self.artifact("pedestrian", "inapplicable", detail="No pedestrian exposure model used.")
+            return
+        reference = pedestrian_reference(self.directory, exposure.get("product_key"))
+        if reference is None:
+            self.artifact(
+                "pedestrian",
+                "unavailable",
+                exposure_window=window,
+                detail="No A1 bundle was captured for this pedestrian snapshot.",
+            )
+            return
+        self.artifact("pedestrian", "ready", exposure_window=window, **reference)
+
 
 class RouteLogbook:
     def __init__(self, directory=None):
@@ -250,6 +269,9 @@ class RouteLogbook:
             _ACTIVE_RUN.reset(token)
 
     def _finish(self, run_id, status, detail, request, result=None):
+        capture = active_run()
+        if capture is not None and capture.run_id == run_id and status != "storage_error":
+            capture.pedestrian(result or {})
         with self._connection() as connection:
             connection.execute(
                 """UPDATE route_runs SET finished_at_utc = ?, status = ?, detail = ?,

@@ -87,7 +87,7 @@ def test_logbook_appends_evidence_to_existing_database(tmp_path):
             (run.run_id,),
         ).fetchone() == (12345, 30, "s", "Search budget elapsed.")
         assert connection.execute(
-            "SELECT run_id, role, status FROM route_artifacts"
+            "SELECT run_id, role, status FROM route_artifacts WHERE role = 'flight_graph'"
         ).fetchone() == (
             run.run_id,
             "flight_graph",
