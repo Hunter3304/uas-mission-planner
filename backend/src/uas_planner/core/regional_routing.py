@@ -757,7 +757,26 @@ def plan_regional_route(
     *,
     terrain_directory=None,
     duration_mode="explicit",
+    random_seed=None,
     **controls,
+):
+    from uas_planner.core import abitstar_seed
+
+    algorithm = controls.get("algorithm", "astar")
+    abitstar_seed.validate_seed(random_seed, algorithm)
+    controls.update(terrain_directory=terrain_directory, duration_mode=duration_mode)
+    if algorithm == "abitstar":
+        return abitstar_seed.seeded_call(
+            _plan_regional_route,
+            (directory, scenario, start_id, end_id),
+            controls,
+            random_seed,
+        )
+    return _plan_regional_route(directory, scenario, start_id, end_id, **controls)
+
+
+def _plan_regional_route(
+    directory, scenario, start_id, end_id, *, terrain_directory, duration_mode, **controls
 ):
     if controls.get("objective") == PEDESTRIAN_OBJECTIVE:
         controls.setdefault("cell_m", DEFAULT_GRID_M)

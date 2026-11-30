@@ -51,6 +51,7 @@ export default function ExperimentMap(props: MapProps) {
   const [routing, setRouting] = useState(false)
   const [planningMode, setPlanningMode] = useState('strict')
   const [algorithm, setAlgorithm] = useState('astar')
+  const [randomSeed, setRandomSeed] = useState('')
   const [objective, setObjective] = useState('distance')
   const [riskWeight, setRiskWeight] = useState(0.9)
   const [distanceWeight, setDistanceWeight] = useState(0.1)
@@ -139,7 +140,7 @@ export default function ExperimentMap(props: MapProps) {
     setComparison(null)
     setComparing(false)
     return () => { routeController.current?.abort(); comparisonController.current?.abort() }
-  }, [base, cellSize, endpoints, algorithm, objective, riskWeight, distanceWeight, backgroundCost, safetyDistance, budget, repetitions, planningMode])
+  }, [base, cellSize, endpoints, algorithm, objective, riskWeight, distanceWeight, backgroundCost, safetyDistance, budget, repetitions, planningMode, randomSeed])
   const onLocation = useCallback((lon: number, lat: number) => {
     if (selection === 'inspect') setPoint([lon, lat])
     else {
@@ -154,6 +155,7 @@ export default function ExperimentMap(props: MapProps) {
   })
   const routeQuery = () => new URLSearchParams({
     ...controlQuery(),
+    ...(algorithm === 'abitstar' && randomSeed ? { random_seed: randomSeed } : {}),
     cell_m: String(cellSize), start_lon: String(endpoints!.start[0]), start_lat: String(endpoints!.start[1]),
     end_lon: String(endpoints!.end[0]), end_lat: String(endpoints!.end[1]),
   })
@@ -300,6 +302,7 @@ export default function ExperimentMap(props: MapProps) {
                   <label>Algorithm <select value={algorithm} onChange={(e) => setAlgorithm(e.target.value)}>
                     <option value="astar">A*</option><option value="dijkstra">Dijkstra</option><option value="abitstar">ABIT*</option>
                   </select></label>
+                  {algorithm === 'abitstar' && <label>Random seed <input type="number" min="1" max="4294967295" step="1" placeholder="Automatic" value={randomSeed} onChange={(e) => setRandomSeed(e.target.value)} /></label>}
                   <label>Objective <select value={objective} onChange={(e) => setObjective(e.target.value)}>
                     <option value="distance">Distance</option><option value="risk">Weighted building risk</option>
                   </select></label>
@@ -340,6 +343,7 @@ export default function ExperimentMap(props: MapProps) {
                   {route.readiness?.global_reasons.map((reason, index) => <p key={index}>Global: {reason.reason}</p>)}
                   {route.readiness?.endpoint_reasons.map((endpoint) => <p key={endpoint.endpoint}>{endpoint.endpoint}: {endpoint.reasons.map((reason) => reason.reason).join('; ')}</p>)}
                   <p>Runtime: {route.runtime_ms.toFixed(1)} ms · {route.algorithm} · {route.objective} · {route.rules_version}</p>
+                  {route.randomness?.applied_seed != null && <p>Random seed {route.randomness.applied_seed}</p>}
                   <p>Solution: {route.solution_kind} · exact: {String(route.exact)}</p>
                   <p>Risk length cost: {number(route.risk_length_cost)} · objective cost: {number(route.objective_cost)}</p>
                   <p>{route.optimality}</p>
