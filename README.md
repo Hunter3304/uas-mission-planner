@@ -130,7 +130,8 @@ GeoJSON, including its exposure metadata.
   [Regional objectives and planning controls](doc/setup.md#regional-routing)
 - Rebuild the outdoor pedestrian exposure grid from the public inputs.
   [Pedestrian data preparation](doc/experiments/iteration-016.md)
-- Export recorded route attempts and reproduce the benchmark.
+- Find the Parquet bundles used by a run, inspect or reuse its ABIT* seed, and
+  export recorded attempts.
   [Route logbook](doc/setup.md#route-logbook) · [Benchmark](doc/iteration/iteration-018/outcome.md)
 - Run development checks and inspect the planner's rules.
   [Development and reference](doc/setup.md#development)

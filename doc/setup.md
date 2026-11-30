@@ -86,6 +86,35 @@ backend data directory. The web/API and offline route commands share this file
 when they use the same `UAS_DATA_DIR`. It stores inputs, outputs, status and
 timings. A storage failure appears as an error in the route workflow.
 
+Open `route-plans.sqlite3` in a local SQLite browser. `route_runs` shows each
+attempt and its full request and result. `route_evidence` exposes route IDs,
+geometry, edge IDs, versions, the applied seed, budgets, and failure reasons.
+`route_artifacts` links a `run_id` to the pedestrian data and the graphs actually
+searched. Use `search_order` when one run used multiple graphs.
+
+```sql
+SELECT role, search_order, status, version, manifest_path, exposure_window, detail
+FROM route_artifacts
+WHERE run_id = '<run-id>'
+ORDER BY role, search_order;
+```
+
+Resolve `manifest_path` relative to the directory containing the SQLite file.
+Under `artifacts/pedestrian/`, each version includes walking paths, ordered
+segments, the 150 m cells, all seven M0 windows, and the demand ledger. Generate
+it with [pedestrian data preparation](experiments/iteration-016.md). A route
+using an older prepared exposure snapshot can log an unavailable A1 bundle
+until the matching model data is prepared. Under `artifacts/flight-graphs/`,
+each version includes nodes, edges, and their exposure-grid intersections where
+applicable. Back up `.logbuch` as a directory to retain the references and data.
+
+Choose **ABIT\*** and fill **Random seed** with an integer from 1 through
+4,294,967,295 to use that seed. Leave the field empty to generate a seed for
+the attempt. The route API accepts `random_seed`, and `study-route` and
+`experiment-route` accept `--random-seed`. The result and Logbook record the
+applied seed, including when a later solve times out. A fixed seed controls
+sampling. A wall-clock budget can stop the run at different iterations.
+
 Regional API submissions can set both `X-UAS-Experiment-ID` and
 `X-UAS-Case-ID` to group a benchmark and distinguish cases. Repeated
 submissions keep separate run IDs and attempt numbers. Export a batch with
