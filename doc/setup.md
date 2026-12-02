@@ -111,7 +111,9 @@ applicable. Back up `.logbuch` as a directory to retain the references and data.
 New pedestrian bundles also include `walking_origin_allocations.parquet` and
 the effective destination cap, distance decay exponent, selection strategy,
 and attractiveness rule in `manifest.json`. Follow the manifest reference for
-the exact rules used by a run. Use `--max-destinations` and `--artifacts-only`
+the exact rules used by a run. `walking_paths.parquet` carries the raw
+`destination_attractiveness` count before distance decay and normalization.
+Use `--max-destinations` and `--artifacts-only`
 with `study-pedestrian-prepare` to publish a separate A1 bundle for comparison.
 
 Choose **ABIT\*** and fill **Random seed** with an integer from 1 through

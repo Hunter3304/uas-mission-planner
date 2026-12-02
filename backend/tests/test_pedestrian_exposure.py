@@ -199,7 +199,11 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
     graph = nx.Graph()
     for a, b in ((0, 25), (25, 40), (500, 510)):
         graph.add_edge((a, 0, "0"), (b, 0, "0"), length=b - a, shelter="outdoor")
-    destinations = [(Point(25, 0), ("work",)), (Point(40, 0), ("leisure", "work"))]
+    destinations = [
+        (Point(25, 0), ("work",)),
+        (Point(40, 0), ("leisure", "work")),
+        (Point(40, 0), ("work",)),
+    ]
     monkeypatch.setattr(pedestrian, "study_osm", lambda *_: (graph, destinations, {}))
 
     def estimate(*_, capture_shares):
@@ -257,9 +261,13 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
         assert manifest["parameters"]["max_destinations"] == cap
         assert manifest["parameters"]["distance_decay_exponent"] == 2
         assert manifest["files"][origin_file]["sha256"] == checksum(bundle / origin_file)
-        paths = pq.read_table(bundle / "walking_paths.parquet").to_pylist()
+        paths_table = pq.read_table(bundle / "walking_paths.parquet")
+        assert str(paths_table.schema.field("destination_attractiveness").type) == "int64"
+        paths = paths_table.to_pylist()
         assert len(paths) == count
         assert {path["origin_id"] for path in paths} == {"0"}
+        assert [path["destination_attractiveness"] for path in paths] == [1, 3][:count]
+        assert paths[-1]["destination_type"] == (["leisure", "work"] if cap == 6 else ["work"])
         assert fsum(path["daily_trips"] for path in paths) == pytest.approx(12)
         reference = pedestrian_reference(tmp_path / ".logbuch", manifest["product_key"])
         if cap == 6:
