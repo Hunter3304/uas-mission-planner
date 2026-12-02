@@ -16,6 +16,7 @@ PATHS = pa.schema(
         ("destination_type", pa.list_(S)),
         ("daily_trips", F),
         ("path_length_m", F),
+        ("destination_attractiveness", INTEGER),
     ]
 )
 SEGMENTS = pa.schema(
@@ -189,6 +190,13 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
             "study_sha256": model["study_sha256"],
             "source": model["source"],
             "parameters": model["allocation"],
+            "walking_paths": {
+                "file": "walking_paths.parquet",
+                "destination_attractiveness": (
+                    "Raw count of eligible OSM purpose categories contributed by features "
+                    "snapped to the destination node, before distance decay and normalization."
+                ),
+            },
             "walking_origin_allocations": {
                 "file": "walking_origin_allocations.parquet",
                 "row_key": ["cell_id", "municipality_id"],

@@ -317,9 +317,12 @@ def allocate(
                 for distance, _, capacity in candidates
             ]
             weight_sum = fsum(weights)
-            for (distance, node, _), (placements, covered, outside, uncertain), weight in zip(
-                candidates, routes, weights, strict=True
-            ):
+            for (distance, node, capacity), (
+                placements,
+                covered,
+                outside,
+                uncertain,
+            ), weight in zip(candidates, routes, weights, strict=True):
                 per_metre = departures * weight / (weight_sum * distance)
                 if capture is not None and decay == DISTANCE_DECAY_M:
                     capture(
@@ -330,6 +333,7 @@ def allocate(
                             "destination_type": sorted(destination_types[node]),
                             "daily_trips": departures * weight / weight_sum,
                             "path_length_m": distance,
+                            "destination_attractiveness": capacity,
                         },
                         ordered_path(origin, node, previous, distance),
                     )
