@@ -102,23 +102,32 @@ def estimate_departures(
                     parts.append((codes[index], part))
             if not parts:
                 raise ValueError("A study cell has no municipal coverage.")
+            known_cell_area = None
             if residents is None:
                 native = transform(project_native, segmentize(polygon, 25))
                 aggregate = aggregate_native(src, native, vectorized=True)
                 residents = aggregate["observed_estimated_people"]
-                metric_known_area += polygon.area * aggregate["known_area_m2"] / native.area
+                known_cell_area = aggregate["known_area_m2"]
+                metric_known_area += polygon.area * known_cell_area / native.area
             else:
                 metric_known_area += polygon.area
 
+            part_counts = {}
+            if len(parts) > 1 and (
+                residents > 0 or (capture_shares is not None and known_cell_area)
+            ):
+                part_counts = {
+                    code: aggregate_native(
+                        src, transform(project_native, segmentize(part, 25)), vectorized=True
+                    )
+                    for code, part in parts
+                }
             if len(parts) == 1 or residents == 0:
                 shares = {parts[0][0]: residents}
             else:
                 split_cells += 1
                 shares = {
-                    code: aggregate_native(
-                        src, transform(project_native, segmentize(part, 25)), vectorized=True
-                    )["observed_estimated_people"]
-                    for code, part in parts
+                    code: count["observed_estimated_people"] for code, count in part_counts.items()
                 }
                 subtotal = fsum(shares.values())
                 if subtotal <= 0 or not isclose(subtotal, residents, rel_tol=1e-5, abs_tol=0.005):
@@ -129,6 +138,14 @@ def estimate_departures(
             for code, count in shares.items():
                 population_by_code[code] += count
             if capture_shares is not None:
+                if known_cell_area is None:
+                    supported = {code for code, _ in parts}
+                elif len(parts) == 1:
+                    supported = {parts[0][0]} if known_cell_area > 0 else set()
+                else:
+                    supported = {
+                        code for code, count in part_counts.items() if count["known_area_m2"] > 0
+                    }
                 capture_shares(
                     cell_id,
                     [
@@ -136,6 +153,9 @@ def estimate_departures(
                             "municipality_id": code,
                             "area_m2": part.area,
                             "population": shares.get(code, 0.0),
+                            "daily_trips": shares.get(code, 0.0) * rates[code]
+                            if code in supported
+                            else None,
                         }
                         for code, part in parts
                     ],
