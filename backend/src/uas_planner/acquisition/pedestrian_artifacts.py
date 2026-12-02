@@ -67,6 +67,16 @@ EXPOSURE = pa.schema(
     ]
 )
 LEDGER = pa.schema([("window_id", S), ("category", S), ("amount", F), ("unit", S)])
+ORIGIN_ALLOCATIONS = pa.schema(
+    [
+        ("cell_id", S),
+        ("municipality_id", S),
+        ("origin_id", S),
+        ("allocated_population", F),
+        ("daily_trips", F),
+        ("allocation_status", S),
+    ]
+)
 
 
 def checked_segments(path, pieces):
@@ -87,7 +97,7 @@ def writers(stage):
     )
 
 
-def finish_bundle(stage, cells, shares, model, base_minutes, assigned):
+def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin_ids):
     def cell_rows():
         for polygon, cell_id, population in cells:
             reason = reasons[cell_id]
@@ -102,6 +112,20 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned):
                 "coverage_status": "unresolved" if reason else "known",
                 "coverage_reason": reason,
             }
+
+    def origin_rows():
+        for cell_id, allocations in shares.items():
+            origin_id = origin_ids[cell_id]
+            for allocation in allocations:
+                trips = allocation["daily_trips"]
+                yield {
+                    "cell_id": cell_id,
+                    "municipality_id": allocation["municipality_id"],
+                    "origin_id": origin_id,
+                    "allocated_population": allocation["population"] if trips is not None else None,
+                    "daily_trips": trips,
+                    "allocation_status": "assigned" if origin_id is not None else "unresolved",
+                }
 
     def exposure_rows():
         for key, window in model["windows"].items():
@@ -151,6 +175,7 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned):
     write_rows(stage / "exposure_cells.parquet", CELLS, cell_rows())
     write_rows(stage / "exposure_M0.parquet", EXPOSURE, exposure_rows())
     write_rows(stage / "walking_demand_ledger.parquet", LEDGER, ledger_rows())
+    write_rows(stage / "walking_origin_allocations.parquet", ORIGIN_ALLOCATIONS, origin_rows())
     return publish_bundle(
         stage,
         {
@@ -164,6 +189,19 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned):
             "study_sha256": model["study_sha256"],
             "source": model["source"],
             "parameters": model["allocation"],
+            "walking_origin_allocations": {
+                "file": "walking_origin_allocations.parquet",
+                "row_key": ["cell_id", "municipality_id"],
+                "cell_id": "Population source cell. Uses the 150 m A1 exposure cell ID.",
+                "municipality_id": "Eight-digit SAE municipality code.",
+                "origin_id": "Walking-network origin node ID shared with walking paths.",
+                "allocated_population": "Quantified GHSL population share in people, null when unknown.",
+                "daily_trips": "Population share multiplied by the municipal MiD walking rate, in trips/day.",
+                "allocation_status": {
+                    "assigned": "Attached to a walking origin node, including nodes with no reachable destination.",
+                    "unresolved": "GHSL coverage or the origin connection prevents origin assignment.",
+                },
+            },
             "municipal_inputs": {key: model["coverage"][key] for key in ("sae", "boundaries")},
             "timezone": "Europe/Berlin",
         },

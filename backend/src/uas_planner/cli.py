@@ -9,6 +9,7 @@ from pathlib import Path
 
 from uas_planner import __version__
 from uas_planner.core.area import BoundingBox
+from uas_planner.core.pedestrian_exposure import DESTINATION_LIMIT
 from uas_planner.storage.dataset import load_dataset, save_dataset
 from uas_planner.storage.logbook import RouteLogbook, export_batch
 
@@ -54,6 +55,15 @@ def parser():
     exposure.add_argument("--mid-workbook", type=Path, required=True)
     exposure.add_argument("--boundaries", type=Path, required=True)
     exposure.add_argument("--boundary-release", required=True)
+    exposure.add_argument(
+        "--max-destinations",
+        type=int,
+        default=DESTINATION_LIMIT,
+        help="Maximum destinations per origin (default: %(default)s)",
+    )
+    exposure.add_argument(
+        "--artifacts-only", action="store_true", help="Publish the A1 bundle only"
+    )
     regional_route = commands.add_parser(
         "study-route", help="Plan a weighted regional route offline"
     )
@@ -252,6 +262,8 @@ def main(argv=None):
                 args.mid_workbook,
                 args.boundaries,
                 boundary_release=args.boundary_release,
+                max_destinations=args.max_destinations,
+                artifacts_only=args.artifacts_only,
                 progress=lambda message: print(message, file=sys.stderr, flush=True),
             )
             print(json.dumps(result, indent=2, allow_nan=False))
