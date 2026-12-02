@@ -16,6 +16,15 @@ SNAP_LIMIT_M = 150
 DESTINATION_LIMIT = 6
 DISTANCE_DECAY_M = 500
 ALTERNATE_DECAY_M = 750
+DISTANCE_DECAY_EXPONENT = 2
+CANDIDATE_SELECTION_STRATEGY = (
+    "Select up to max_destinations eligible nodes by shortest walking-network distance within "
+    "walk_limit_m, excluding the origin and breaking distance ties by node order."
+)
+DESTINATION_ATTRACTIVENESS_RULE = (
+    "Sum the number of eligible purpose categories on each OSM destination feature snapped "
+    "to the node. Separate features can contribute the same category."
+)
 FOOT_ACCESS = {"yes", "designated", "permissive", "official"}
 NO_ACCESS = {"no", "private", "customers", "permit", "delivery"}
 WALK_HIGHWAYS = {
@@ -138,13 +147,18 @@ def split_edge(start, end, cells, tree):
     return lengths, outside
 
 
-def nearby_destinations(graph, origin, destination_nodes):
+def validate_destination_limit(max_destinations):
+    if type(max_destinations) is not int or max_destinations < 1:
+        raise ValueError("max_destinations must be a positive integer.")
+
+
+def nearby_destinations(graph, origin, destination_nodes, *, max_destinations=DESTINATION_LIMIT):
     """Settle routes only as far as the nearest eligible destinations."""
     previous = {}
     distances = {origin: 0.0}
     queue = [(0.0, origin)]
     chosen = []
-    while queue and len(chosen) < DESTINATION_LIMIT:
+    while queue and len(chosen) < max_destinations:
         distance, node = heappop(queue)
         if distance != distances[node]:
             continue
@@ -159,13 +173,28 @@ def nearby_destinations(graph, origin, destination_nodes):
     return chosen, previous
 
 
-def allocate(cells, daily_departures, graph, destinations, *, capture=None):
+def allocate(
+    cells,
+    daily_departures,
+    graph,
+    destinations,
+    *,
+    max_destinations=DESTINATION_LIMIT,
+    capture=None,
+    capture_origin=None,
+):
     """Distribute fractions of daily walking departures using fixed OSM paths."""
+    validate_destination_limit(max_destinations)
     origin_departures = defaultdict(list)
     unavailable = {i: "ghsl_coverage" for i, cell in enumerate(cells) if cell[2] is None}
     missed = Counter()
     surface_nodes = sorted(node for node in graph if node[2] == "0")
     node_tree = STRtree(points([node[:2] for node in surface_nodes])) if surface_nodes else None
+    node_ids = (
+        {node: str(i) for i, node in enumerate(surface_nodes)}
+        if capture is not None or capture_origin is not None
+        else {}
+    )
 
     def snap(point):
         if node_tree is None:
@@ -178,15 +207,19 @@ def allocate(cells, daily_departures, graph, destinations, *, capture=None):
             return None
         return surface_nodes[int(min(indices))]
 
-    for index, ((polygon, _, _), departures) in enumerate(
+    for index, ((polygon, cell_id, _), departures) in enumerate(
         zip(cells, daily_departures, strict=True)
     ):
+        node = None
+        if index not in unavailable and (departures != 0 or capture_origin is not None):
+            node = snap(polygon.representative_point())
+        if capture_origin is not None:
+            capture_origin(cell_id, node_ids.get(node))
         if departures == 0:
             continue
         if index in unavailable:
             missed["incomplete_ghsl"] += departures
             continue
-        node = snap(polygon.representative_point())
         if node is None:
             unavailable[index] = "no_mapped_connection"
             missed["no_mapped_connection"] += departures
@@ -246,8 +279,6 @@ def allocate(cells, daily_departures, graph, destinations, *, capture=None):
         if not isclose(offset, distance, abs_tol=1e-7):
             raise ValueError("Walking path does not match the assigned distance.")
 
-    node_ids = {node: str(i) for i, node in enumerate(surface_nodes)} if capture else {}
-
     def path_parts(origin, destination, previous):
         counts = Counter()
         covered = outside = uncertain = 0.0
@@ -270,7 +301,9 @@ def allocate(cells, daily_departures, graph, destinations, *, capture=None):
         decay: ([0.0] * len(cells), Counter()) for decay in (DISTANCE_DECAY_M, ALTERNATE_DECAY_M)
     }
     for origin, origins in origin_departures.items():
-        candidates, previous = nearby_destinations(graph, origin, destination_nodes)
+        candidates, previous = nearby_destinations(
+            graph, origin, destination_nodes, max_destinations=max_destinations
+        )
         departures = fsum(budget for _, budget in origins)
         if not candidates:
             missed["no_reachable_destination"] += departures
@@ -280,7 +313,8 @@ def allocate(cells, daily_departures, graph, destinations, *, capture=None):
         routes = [path_parts(origin, node, previous) for _, node, _ in candidates]
         for decay, (per_cell, ledger) in totals.items():
             weights = [
-                capacity / (1 + distance / decay) ** 2 for distance, _, capacity in candidates
+                capacity / (1 + distance / decay) ** DISTANCE_DECAY_EXPONENT
+                for distance, _, capacity in candidates
             ]
             weight_sum = fsum(weights)
             for (distance, node, _), (placements, covered, outside, uncertain), weight in zip(

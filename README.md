@@ -130,6 +130,9 @@ GeoJSON, including its exposure metadata.
   [Regional objectives and planning controls](doc/setup.md#regional-routing)
 - Rebuild the outdoor pedestrian exposure grid from the public inputs.
   [Pedestrian data preparation](doc/experiments/iteration-016.md)
+- Prepare versioned A1 bundles for different walking destination caps, with the
+  GHSL origin allocation table and model rules in each manifest.
+  [Independent A1 preparation](doc/plan/iteration-021.md#preparation-and-packaging)
 - Find the Parquet bundles used by a run, inspect or reuse its ABIT* seed, and
   export recorded attempts.
   [Route logbook](doc/setup.md#route-logbook) · [Benchmark](doc/iteration/iteration-018/outcome.md)

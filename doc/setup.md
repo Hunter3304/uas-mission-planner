@@ -108,6 +108,12 @@ until the matching model data is prepared. Under `artifacts/flight-graphs/`,
 each version includes nodes, edges, and their exposure-grid intersections where
 applicable. Back up `.logbuch` as a directory to retain the references and data.
 
+New pedestrian bundles also include `walking_origin_allocations.parquet` and
+the effective destination cap, distance decay exponent, selection strategy,
+and attractiveness rule in `manifest.json`. Follow the manifest reference for
+the exact rules used by a run. Use `--max-destinations` and `--artifacts-only`
+with `study-pedestrian-prepare` to publish a separate A1 bundle for comparison.
+
 Choose **ABIT\*** and fill **Random seed** with an integer from 1 through
 4,294,967,295 to use that seed. Leave the field empty to generate a seed for
 the attempt. The route API accepts `random_seed`, and `study-route` and

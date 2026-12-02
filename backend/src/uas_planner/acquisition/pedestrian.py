@@ -26,13 +26,17 @@ from uas_planner.core.mid_profiles import (
 )
 from uas_planner.core.pedestrian_exposure import (
     ALTERNATE_DECAY_M,
+    CANDIDATE_SELECTION_STRATEGY,
+    DESTINATION_ATTRACTIVENESS_RULE,
     DESTINATION_LIMIT,
+    DISTANCE_DECAY_EXPONENT,
     DISTANCE_DECAY_M,
     MODEL_VERSION,
     SNAP_LIMIT_M,
     WALK_LIMIT_M,
     allocate,
     destination_purposes,
+    validate_destination_limit,
     walking_graph,
 )
 from uas_planner.core.population_costs import prepare_population_surface
@@ -161,17 +165,46 @@ def study_osm(directory, manifest):
     return walking_graph(roads), list(destinations.values()), provenance
 
 
-def prepare_product(directory, workbook, boundaries, *, boundary_release, progress=print):
+def prepare_product(
+    directory,
+    workbook,
+    boundaries,
+    *,
+    boundary_release,
+    max_destinations=DESTINATION_LIMIT,
+    artifacts_only=False,
+    progress=print,
+):
     from uas_planner.storage.artifacts import staging_directory
     from uas_planner.storage.logbook import data_root
 
+    validate_destination_limit(max_destinations)
     directory = Path(directory).resolve()
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
     with staging_directory(root / ".logbuch", "pedestrian") as stage:
-        return _prepare_product(directory, workbook, boundaries, boundary_release, progress, stage)
+        return _prepare_product(
+            directory,
+            workbook,
+            boundaries,
+            boundary_release,
+            progress,
+            stage,
+            max_destinations=max_destinations,
+            artifacts_only=artifacts_only,
+        )
 
 
-def _prepare_product(directory, workbook, boundaries, boundary_release, progress, stage):
+def _prepare_product(
+    directory,
+    workbook,
+    boundaries,
+    boundary_release,
+    progress,
+    stage,
+    *,
+    max_destinations,
+    artifacts_only,
+):
     from uas_planner.acquisition.pedestrian_artifacts import (
         checked_segments,
         finish_bundle,
@@ -207,8 +240,12 @@ def _prepare_product(directory, workbook, boundaries, boundary_release, progress
         raise ValueError(
             "The saved OSM sources yielded no usable pedestrian network or destinations."
         )
-    progress(f"Allocating walking budgets on {graph.number_of_edges():,} mapped edges.")
+    progress(
+        f"Allocating walking budgets on {graph.number_of_edges():,} mapped edges "
+        f"with up to {max_destinations} destinations per origin."
+    )
     assigned = []
+    origin_ids = {}
     path_output, segment_output = writers(stage)
     with path_output, segment_output:
 
@@ -219,7 +256,13 @@ def _prepare_product(directory, workbook, boundaries, boundary_release, progress
                 segment_output.append(segment)
 
         allocations, unavailable, diagnostics = allocate(
-            cells, departures, graph, destinations, capture=capture
+            cells,
+            departures,
+            graph,
+            destinations,
+            max_destinations=max_destinations,
+            capture=capture,
+            capture_origin=origin_ids.__setitem__,
         )
     outdoor, spatial_ledger = allocations[DISTANCE_DECAY_M]
     alt_outdoor, alt_ledger = allocations[ALTERNATE_DECAY_M]
@@ -304,8 +347,12 @@ def _prepare_product(directory, workbook, boundaries, boundary_release, progress
         "allocation": {
             "walk_limit_m": WALK_LIMIT_M,
             "snap_limit_m": SNAP_LIMIT_M,
-            "destination_limit": DESTINATION_LIMIT,
+            "destination_limit": max_destinations,
+            "max_destinations": max_destinations,
             "distance_decay_m": DISTANCE_DECAY_M,
+            "distance_decay_exponent": DISTANCE_DECAY_EXPONENT,
+            "candidate_selection_strategy": CANDIDATE_SELECTION_STRATEGY,
+            "destination_attractiveness_rule": DESTINATION_ATTRACTIVENESS_RULE,
             "spatial_rule": "Fixed paths and travel minutes in proportion to segment length",
             "mean_trip_minutes": fsum(base_minutes.values()),
             "daily_walking_departures": spatial_ledger["budget"],
@@ -324,15 +371,18 @@ def _prepare_product(directory, workbook, boundaries, boundary_release, progress
         "cells": geometry,
         "windows": windows,
     }
-    path = product_path(directory)
-    product_key = signature(representation)
-    index_root = stage.parent
-    version = finish_bundle(stage, cells, shares, representation, base_minutes, fsum(assigned))
-    index_bundle(index_root, product_key, version)
-    write_product(path, representation)
+    path = None if artifacts_only else product_path(directory)
+    collection = stage.parent
+    version = finish_bundle(
+        stage, cells, shares, representation, base_minutes, fsum(assigned), origin_ids=origin_ids
+    )
+    if path is not None:
+        index_bundle(collection, signature(representation), version)
+        write_product(path, representation)
     return {
-        "path": str(path),
+        "path": str(path) if path is not None else None,
         "artifact_version": version,
+        "artifact_path": str(collection / version),
         "input_kind": representation["input_kind"],
         "cell_count": len(cells),
         "shared_display_max_people": representation["display_max_people"],
