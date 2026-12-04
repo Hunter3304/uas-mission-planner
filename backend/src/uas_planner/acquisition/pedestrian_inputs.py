@@ -1,7 +1,11 @@
-"""Reconcile the public municipal MiD inputs with the native GHSL count raster."""
+"""Reconcile municipal walking rates with the native GHSL count raster."""
 
+import csv
 from collections import defaultdict
+from hashlib import sha256
+from io import StringIO
 from math import fsum, isclose, isfinite
+from pathlib import Path
 
 import pyogrio
 import rasterio
@@ -11,6 +15,7 @@ from shapely.geometry import shape
 from shapely.ops import transform
 
 from uas_planner.core.geodata import checksum
+from uas_planner.core.pedestrian_demand import DemandAdjustment
 from uas_planner.core.population_costs import aggregate_native
 
 SAE_SHEET = "SAE-Ergebnisse-Gem. > 10.000 EW"
@@ -22,6 +27,7 @@ SAE_URL = (
 BKG_WFS = "https://sgx.geodatenzentrum.de/wfs_vg250"
 BKG_ATTRIBUTION = "© BKG, dl-de/by-2-0"
 AREA_TOLERANCE_M2 = 0.1
+WALKING_RATE_FIELDS = ("municipality_id", "walking_trips_per_person_day")
 
 
 def municipal_rates(path, expected_codes):
@@ -43,6 +49,59 @@ def municipal_rates(path, expected_codes):
             f"MiD municipal walking estimates missing for AGS {', '.join(sorted(missing))}."
         )
     return rates
+
+
+def validate_rate_source(workbook, walking_rates):
+    if (workbook is None) == (walking_rates is None):
+        raise ValueError("Supply exactly one rate source: SAE workbook or walking rates CSV.")
+
+
+def csv_municipal_rates(path, expected_codes):
+    """Read direct walking rates and fingerprint the exact input bytes."""
+    content = path.read_bytes()
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError("The walking rates CSV must use UTF-8.") from exc
+    reader = csv.DictReader(StringIO(text, newline=""), strict=True)
+    rates = {}
+    try:
+        fields = reader.fieldnames or []
+        if len(fields) != len(WALKING_RATE_FIELDS) or set(fields) != set(WALKING_RATE_FIELDS):
+            raise ValueError(
+                f"Walking rates CSV requires columns: {', '.join(WALKING_RATE_FIELDS)}."
+            )
+        for row in reader:
+            line = reader.line_num
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"Malformed walking rates CSV row {line}: expected two columns.")
+            code = row["municipality_id"].strip()
+            if len(code) != 8 or not code.isascii() or not code.isdecimal():
+                raise ValueError(
+                    f"Invalid municipality_id at CSV row {line}: expected an eight-digit AGS."
+                )
+            if code in rates:
+                raise ValueError(f"Duplicate municipality_id {code} at CSV row {line}.")
+            try:
+                rate = float(row["walking_trips_per_person_day"])
+            except ValueError as exc:
+                raise ValueError(f"Invalid walking rate for AGS {code} at CSV row {line}.") from exc
+            if not isfinite(rate) or rate < 0:
+                raise ValueError(
+                    f"Walking rate for AGS {code} at CSV row {line} must be finite and nonnegative."
+                )
+            rates[code] = rate
+    except csv.Error as exc:
+        raise ValueError(f"Malformed walking rates CSV near row {reader.line_num}: {exc}.") from exc
+    if missing := expected_codes - rates.keys():
+        raise ValueError(f"Walking rates CSV missing AGS {', '.join(sorted(missing))}.")
+    effective = {code: rates[code] for code in sorted(expected_codes)}
+    return effective, {
+        "file": path.name,
+        "sha256": sha256(content).hexdigest(),
+        "rate_unit": "walking_trips_per_person_day",
+        "municipal_rates": effective,
+    }
 
 
 def municipal_boundaries(path, study_boundary):
@@ -77,14 +136,42 @@ def municipal_boundaries(path, study_boundary):
 
 
 def estimate_departures(
-    population, raster, workbook, boundaries_path, boundary_release, *, capture_shares=None
+    population,
+    raster,
+    workbook,
+    boundaries_path,
+    boundary_release,
+    *,
+    capture_shares=None,
+    demand_adjustment: DemandAdjustment | None = None,
+    walking_rates=None,
 ):
     """Multiply count-conserving residents by municipality-specific walking rates."""
+    validate_rate_source(workbook, walking_rates)
     cells = population.metric_population_cells
     study_boundary = shape(population.metadata["study_boundary_metric"])
-    workbook_hash, boundary_hash = checksum(workbook), checksum(boundaries_path)
+    boundary_hash = checksum(boundaries_path)
     boundaries, names, gap, overlap = municipal_boundaries(boundaries_path, study_boundary)
-    rates = municipal_rates(workbook, set(boundaries))
+    expected_codes = set(boundaries)
+    if walking_rates is None:
+        rate_path = Path(workbook)
+        rate_hash = checksum(rate_path)
+        rates = municipal_rates(rate_path, expected_codes)
+        rate_source = {
+            "sae": {
+                "title": "MiD 2023 municipal small-area estimates, November 2025",
+                "url": SAE_URL,
+                "file": rate_path.name,
+                "sha256": rate_hash,
+                "table": SAE_SHEET,
+                "fields": [" ".join(field.split()) for field in SAE_FIELDS],
+            }
+        }
+    else:
+        rate_path = Path(walking_rates)
+        rates, receipt = csv_municipal_rates(rate_path, expected_codes)
+        rate_hash = receipt["sha256"]
+        rate_source = {"walking_rates": receipt}
     codes = list(boundaries)
     tree = STRtree(list(boundaries.values()))
     project_native = Transformer.from_crs(25832, "ESRI:54009", always_xy=True).transform
@@ -113,9 +200,7 @@ def estimate_departures(
                 metric_known_area += polygon.area
 
             part_counts = {}
-            if len(parts) > 1 and (
-                residents > 0 or (capture_shares is not None and known_cell_area)
-            ):
+            if len(parts) > 1 and (residents > 0 or known_cell_area):
                 part_counts = {
                     code: aggregate_native(
                         src, transform(project_native, segmentize(part, 25)), vectorized=True
@@ -137,35 +222,59 @@ def estimate_departures(
 
             for code, count in shares.items():
                 population_by_code[code] += count
+            if known_cell_area is None:
+                supported = {code for code, _ in parts}
+            elif len(parts) == 1:
+                supported = {parts[0][0]} if known_cell_area > 0 else set()
+            else:
+                supported = {
+                    code for code, count in part_counts.items() if count["known_area_m2"] > 0
+                }
+
+            baseline_trips = {}
+            daily_trips = {}
+            for code, _ in parts:
+                if code not in supported:
+                    continue
+                trips = shares.get(code, 0.0) * rates[code]
+                if not isfinite(trips):
+                    raise ValueError(
+                        f"Non-finite baseline walking trips for cell {cell_id}, AGS {code}."
+                    )
+                baseline_trips[code] = trips
+                if demand_adjustment is not None:
+                    trips = demand_adjustment.adjust(cell_id, code, trips)
+                if isinstance(trips, bool) or not isfinite(trips) or trips < 0:
+                    raise ValueError(f"Invalid daily walking trips for cell {cell_id}, AGS {code}.")
+                daily_trips[code] = trips
             if capture_shares is not None:
-                if known_cell_area is None:
-                    supported = {code for code, _ in parts}
-                elif len(parts) == 1:
-                    supported = {parts[0][0]} if known_cell_area > 0 else set()
-                else:
-                    supported = {
-                        code for code, count in part_counts.items() if count["known_area_m2"] > 0
-                    }
                 capture_shares(
                     cell_id,
                     [
                         {
                             "municipality_id": code,
                             "area_m2": part.area,
-                            "population": shares.get(code, 0.0),
-                            "daily_trips": shares.get(code, 0.0) * rates[code]
-                            if code in supported
-                            else None,
+                            "population": shares.get(code, 0.0) if code in supported else None,
+                            "baseline_daily_trips": baseline_trips.get(code),
+                            "daily_trips": daily_trips.get(code),
+                            "coverage_status": (
+                                "missing"
+                                if code not in supported
+                                else "known"
+                                if known_cell_area is None
+                                or part_counts.get(code, {}).get("status") == "known"
+                                else "partial"
+                            ),
                         }
                         for code, part in parts
                     ],
                 )
-            departures.append(fsum(count * rates[code] for code, count in shares.items()))
+            departures.append(fsum(daily_trips.values()))
 
     observed = population.metadata["observed_estimated_people"]
     if not isclose(fsum(population_by_code.values()), observed, abs_tol=1e-6):
         raise ValueError("GHSL population does not reconcile across municipalities.")
-    if checksum(workbook) != workbook_hash or checksum(boundaries_path) != boundary_hash:
+    if checksum(rate_path) != rate_hash or checksum(boundaries_path) != boundary_hash:
         raise ValueError("Municipal inputs changed during preparation.")
     return departures, {
         "municipalities": [
@@ -178,14 +287,7 @@ def estimate_departures(
         "ghsl_residents_reconciled": observed,
         "populated_cells_split_by_municipal_boundary": split_cells,
         "native_intersection_residual_residents_before_normalization": partition_adjustment,
-        "sae": {
-            "title": "MiD 2023 municipal small-area estimates, November 2025",
-            "url": SAE_URL,
-            "file": workbook.name,
-            "sha256": workbook_hash,
-            "table": SAE_SHEET,
-            "fields": [" ".join(field.split()) for field in SAE_FIELDS],
-        },
+        **rate_source,
         "boundaries": {
             "title": "VG250 (municipalities)",
             "release": boundary_release,

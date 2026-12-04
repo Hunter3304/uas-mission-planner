@@ -7,23 +7,26 @@ from os import environ
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-import pyogrio
 from pyproj import Transformer
 from shapely.geometry import mapping
 from shapely.ops import transform
 
-from uas_planner.acquisition.pedestrian_inputs import estimate_departures
-from uas_planner.acquisition.study import pbf_tags
+from uas_planner.acquisition.pedestrian_demand import harmonize_demand
+from uas_planner.acquisition.pedestrian_network import study_osm
+from uas_planner.core.exposure_provider import (
+    WindowProfile,
+    distance_decay_sensitivity,
+    exposure_windows,
+    mit_timing_sensitivity,
+)
 from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.mid_profiles import (
-    DURATION_WEIGHTED_BASE,
-    START_WEIGHTED_BASE,
-    TAIL_SENSITIVITY_MINUTES,
     WINDOWS,
     expected_minutes,
     source_metadata,
     window_metadata,
 )
+from uas_planner.core.pedestrian_demand import DemandAdjustment
 from uas_planner.core.pedestrian_exposure import (
     ALTERNATE_DECAY_M,
     CANDIDATE_SELECTION_STRATEGY,
@@ -35,13 +38,10 @@ from uas_planner.core.pedestrian_exposure import (
     SNAP_LIMIT_M,
     WALK_LIMIT_M,
     allocate,
-    destination_purposes,
     validate_destination_limit,
-    walking_graph,
 )
 from uas_planner.core.population_costs import prepare_population_surface
 
-GPKG = "osm/features.gpkg"
 MAX_BYTES = 50_000_000
 
 
@@ -73,98 +73,6 @@ def product_path(directory):
     return path
 
 
-def study_osm(directory, manifest):
-    """Reuse all roads and destinations already saved in the study, then add POIs."""
-    receipts = {record["path"]: record["sha256"] for record in manifest["files"]}
-    bounds = tuple(manifest["config"]["bounds"][key] for key in ("west", "south", "east", "north"))
-    gpkg = safe_file(directory, GPKG)
-    if checksum(gpkg) != receipts.get(GPKG):
-        raise ValueError("Saved OSM GeoPackage checksum mismatch.")
-    frame = pyogrio.read_dataframe(
-        gpkg,
-        columns=["element_type", "osm_id", "tags_json"],
-        where="tags_json LIKE '%\"highway\"%' OR tags_json LIKE '%\"shop\"%' "
-        "OR tags_json LIKE '%\"office\"%' OR tags_json LIKE '%\"amenity\"%' "
-        "OR tags_json LIKE '%\"leisure\"%' OR tags_json LIKE '%\"tourism\"%' "
-        "OR tags_json LIKE '%\"landuse\"%' OR tags_json LIKE '%\"building\"%'",
-    ).to_crs(25832)
-    roads = []
-    destinations = {}
-    for row in frame.itertuples(index=False):
-        tags = json.loads(row.tags_json)
-        if "highway" in tags:
-            roads.append((row.geometry, tags))
-        uses = destination_purposes(tags)
-        if (
-            uses
-            and row.geometry is not None
-            and row.geometry.is_valid
-            and not row.geometry.is_empty
-        ):
-            destinations[(row.element_type, str(row.osm_id))] = (row.geometry, uses)
-
-    supplemental = 0
-    source_kind = "saved_geopackage"
-    for raw in manifest.get("osm_raw_paths", []):
-        if not raw.endswith(".pbf"):
-            continue
-        path = safe_file(directory, raw)
-        if checksum(path) != receipts.get(raw):
-            raise ValueError("Saved OSM PBF checksum mismatch.")
-        source_kind = "saved_geopackage_and_pbf"
-        for layer, query in (
-            (
-                "points",
-                " OR ".join(
-                    f'''other_tags LIKE '%"{key}"=>%' '''
-                    for key in ("amenity", "shop", "office", "leisure", "tourism")
-                ),
-            ),
-            (
-                "multipolygons",
-                " OR ".join(
-                    f"{key} IS NOT NULL"
-                    for key in ("amenity", "shop", "office", "leisure", "tourism")
-                ),
-            ),
-        ):
-            source = pyogrio.read_dataframe(path, layer=layer, bbox=bounds, where=query).to_crs(
-                25832
-            )
-            for _, row in source.iterrows():
-                way = row.get("osm_way_id")
-                key = (
-                    ("node", str(row["osm_id"]))
-                    if layer == "points"
-                    else ("way", way)
-                    if isinstance(way, str) and way
-                    else ("relation", str(row["osm_id"]))
-                )
-                if key in destinations:
-                    continue
-                uses = destination_purposes(pbf_tags(row))
-                geom = row.geometry
-                if uses and geom is not None and geom.is_valid and not geom.is_empty:
-                    destinations[key] = (geom, uses)
-                    supplemental += 1
-        if checksum(path) != receipts[raw]:
-            raise ValueError("Saved OSM PBF changed during preparation.")
-    if checksum(gpkg) != receipts[GPKG]:
-        raise ValueError("Saved OSM GeoPackage changed during preparation.")
-    provenance = {
-        **manifest["sources"]["osm"],
-        "input": source_kind,
-        "sha256": {
-            path: receipts[path]
-            for path in (GPKG, *manifest.get("osm_raw_paths", []))
-            if path == GPKG or path.endswith(".pbf")
-        },
-        "supplemental_destinations": supplemental,
-        "destination_features": len(destinations),
-    }
-    return walking_graph(roads), list(destinations.values()), provenance
-
-
 def prepare_product(
     directory,
     workbook,
@@ -174,24 +82,30 @@ def prepare_product(
     max_destinations=DESTINATION_LIMIT,
     artifacts_only=False,
     progress=print,
+    demand_adjustment: DemandAdjustment | None = None,
 ):
+    """Prepare A1 artifacts with an optional, versioned walking-demand adjustment."""
     from uas_planner.storage.artifacts import staging_directory
     from uas_planner.storage.logbook import data_root
 
     validate_destination_limit(max_destinations)
     directory = Path(directory).resolve()
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
-    with staging_directory(root / ".logbuch", "pedestrian") as stage:
-        return _prepare_product(
-            directory,
-            workbook,
-            boundaries,
-            boundary_release,
-            progress,
-            stage,
-            max_destinations=max_destinations,
-            artifacts_only=artifacts_only,
-        )
+    try:
+        with staging_directory(root / ".logbuch", "pedestrian") as stage:
+            return _prepare_product(
+                directory,
+                workbook,
+                boundaries,
+                boundary_release,
+                progress,
+                stage,
+                max_destinations=max_destinations,
+                artifacts_only=artifacts_only,
+                demand_adjustment=demand_adjustment,
+            )
+    except OverflowError as exc:
+        raise ValueError("Walking demand is too large to prepare a finite exposure model.") from exc
 
 
 def _prepare_product(
@@ -204,6 +118,7 @@ def _prepare_product(
     *,
     max_destinations,
     artifacts_only,
+    demand_adjustment,
 ):
     from uas_planner.acquisition.pedestrian_artifacts import (
         checked_segments,
@@ -219,18 +134,27 @@ def _prepare_product(
         raise ValueError("Pedestrian exposure is prepared for the saved Hannover–Lehrte study.")
     progress("Aggregating the saved GHSL raster on the 150 m grid.")
     population = prepare_population_surface(directory, cell_m=150)
-    cells = population.metric_population_cells
     raster = safe_file(directory, population.metadata["source"]["path"])
     progress("Joining the public MiD municipal estimates and BKG boundaries.")
-    shares = {}
-    departures, municipality = estimate_departures(
+    demand = harmonize_demand(
         population,
-        raster,
-        Path(workbook),
-        Path(boundaries),
-        boundary_release,
-        capture_shares=shares.__setitem__,
+        workbook,
+        raster=raster,
+        boundaries=boundaries,
+        boundary_release=boundary_release,
+        demand_adjustment=demand_adjustment,
+        study_sha256=study_hash,
     )
+    cells, shares, departures, municipality = (
+        demand.cells,
+        demand.shares,
+        demand.departures,
+        demand.coverage,
+    )
+    adjustment = demand.provenance["model_history"][0]["parameters"].get("demand_adjustment")
+    base_minutes = expected_minutes()
+    if not isfinite(fsum(departures) * fsum(base_minutes.values())):
+        raise ValueError("Walking demand is too large to prepare a finite exposure model.")
     progress(
         f"Joined {len(municipality['municipalities'])} municipalities across the saved footprint."
     )
@@ -265,8 +189,6 @@ def _prepare_product(
             capture_origin=origin_ids.__setitem__,
         )
     outdoor, spatial_ledger = allocations[DISTANCE_DECAY_M]
-    alt_outdoor, alt_ledger = allocations[ALTERNATE_DECAY_M]
-    base_minutes = expected_minutes()
     profile_source = source_metadata()
     reverse = Transformer.from_crs(25832, 4326, always_xy=True).transform
     geometry = []
@@ -279,54 +201,13 @@ def _prepare_product(
                 "coverage_reason": unavailable.get(i),
             }
         )
-    windows = {}
-    for key, minutes in base_minutes.items():
-        window = window_metadata(key)
-        scale = minutes / window["minutes"]
-        windows[key] = {
-            **window,
-            "mean_people": [None if value is None else value * scale for value in outdoor],
-            "expected_daily_walking_departures": (
-                spatial_ledger["budget"] * profile_source["start_percentages"][key] / 100
-            ),
-            "mean_outdoor_people_in_region": spatial_ledger["outdoor_in_region"] * scale,
-            "ledger": {category: budget * minutes for category, budget in spatial_ledger.items()},
-        }
+    profile = WindowProfile(profile_source["start_percentages"], base_minutes)
+    windows = exposure_windows(outdoor, spatial_ledger, profile)
     sensitivity = {
-        "open_duration_bin": [
-            {
-                "minutes": tail,
-                "mean_trip_minutes": fsum(alternate.values()),
-                "outdoor_mean_people_by_window": {
-                    key: spatial_ledger["outdoor_in_region"] * mins / windows[key]["minutes"]
-                    for key, mins in alternate.items()
-                },
-            }
-            for tail in TAIL_SENSITIVITY_MINUTES
-            for alternate in (expected_minutes(tail),)
-        ],
-        "start_record_availability": {
-            "factor": START_WEIGHTED_BASE / DURATION_WEIGHTED_BASE,
-            "basis": "Start-table weighted bases relative to duration table, a sensitivity check for time-record coverage only",
-            "outdoor_mean_people_by_window": {
-                key: window["mean_outdoor_people_in_region"]
-                * START_WEIGHTED_BASE
-                / DURATION_WEIGHTED_BASE
-                for key, window in windows.items()
-            },
-        },
-        "distance_decay": {
-            "alternate_m": ALTERNATE_DECAY_M,
-            "outdoor_mean_people_by_window": {
-                key: alt_ledger["outdoor_in_region"] * minutes / windows[key]["minutes"]
-                for key, minutes in base_minutes.items()
-            },
-            "total_absolute_change_in_cell_departure_equivalents": fsum(
-                abs(first - second)
-                for first, second in zip(outdoor, alt_outdoor, strict=True)
-                if first is not None and second is not None
-            ),
-        },
+        **mit_timing_sensitivity(spatial_ledger, windows),
+        "distance_decay": distance_decay_sensitivity(
+            outdoor, allocations[ALTERNATE_DECAY_M], windows, base_minutes, ALTERNATE_DECAY_M
+        ),
     }
     if checksum(study) != study_hash or checksum(raster) != population.metadata["source"]["sha256"]:
         raise ValueError("Saved study or population input changed during pedestrian preparation.")
@@ -356,6 +237,7 @@ def _prepare_product(
             "spatial_rule": "Fixed paths and travel minutes in proportion to segment length",
             "mean_trip_minutes": fsum(base_minutes.values()),
             "daily_walking_departures": spatial_ledger["budget"],
+            **({"demand_adjustment": adjustment} if adjustment is not None else {}),
             **diagnostics,
         },
         "sensitivity": sensitivity,

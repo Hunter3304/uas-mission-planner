@@ -173,7 +173,14 @@ def nearby_destinations(graph, origin, destination_nodes, *, max_destinations=DE
     return chosen, previous
 
 
-def allocate(
+def destination_weights(candidates, decay, *, exponent=DISTANCE_DECAY_EXPONENT):
+    weights = [
+        capacity / (1 + distance / decay) ** exponent for distance, _, capacity in candidates
+    ]
+    return weights, fsum(weights)
+
+
+def assign_walking_paths(
     cells,
     daily_departures,
     graph,
@@ -182,12 +189,15 @@ def allocate(
     max_destinations=DESTINATION_LIMIT,
     capture=None,
     capture_origin=None,
+    visit_origin=None,
+    tree=None,
 ):
-    """Distribute fractions of daily walking departures using fixed OSM paths."""
+    """Assign origins and destinations, with optional path streaming for consumers."""
     validate_destination_limit(max_destinations)
     origin_departures = defaultdict(list)
     unavailable = {i: "ghsl_coverage" for i, cell in enumerate(cells) if cell[2] is None}
     missed = Counter()
+    unassigned = {}
     surface_nodes = sorted(node for node in graph if node[2] == "0")
     node_tree = STRtree(points([node[:2] for node in surface_nodes])) if surface_nodes else None
     node_ids = (
@@ -219,10 +229,12 @@ def allocate(
             continue
         if index in unavailable:
             missed["incomplete_ghsl"] += departures
+            unassigned[index] = ("incomplete_ghsl", departures)
             continue
         if node is None:
             unavailable[index] = "no_mapped_connection"
             missed["no_mapped_connection"] += departures
+            unassigned[index] = ("no_mapped_connection", departures)
         else:
             origin_departures[node].append((index, departures))
 
@@ -235,7 +247,8 @@ def allocate(
             if capture is not None:
                 destination_types[node].update(uses)
 
-    tree = STRtree([polygon for polygon, _, _ in cells])
+    if tree is None:
+        tree = STRtree([polygon for polygon, _, _ in cells])
     shelter_unknown = []
     outdoor_edges = []
     for start, end, edge in graph.edges(data=True):
@@ -244,12 +257,9 @@ def allocate(
             shelter_unknown.append(segment)
         elif edge["shelter"] == "outdoor":
             outdoor_edges.append(segment)
-    for index in _intersected_cells(tree, shelter_unknown):
+    uncertain_cells = _intersected_cells(tree, shelter_unknown)
+    for index in uncertain_cells:
         unavailable.setdefault(index, "uncertain_path_shelter")
-
-    @lru_cache(maxsize=150_000)
-    def edge_cells(start, end):
-        return split_edge(start, end, cells, tree)
 
     @lru_cache(maxsize=60_000)
     def ordered_edge(start, end):
@@ -279,6 +289,64 @@ def allocate(
         if not isclose(offset, distance, abs_tol=1e-7):
             raise ValueError("Walking path does not match the assigned distance.")
 
+    for origin, origins in origin_departures.items():
+        candidates, previous = nearby_destinations(
+            graph, origin, destination_nodes, max_destinations=max_destinations
+        )
+        departures = fsum(budget for _, budget in origins)
+        if not candidates:
+            missed["no_reachable_destination"] += departures
+            for index, budget in origins:
+                unavailable.setdefault(index, "no_reachable_destination")
+                unassigned[index] = ("no_reachable_destination", budget)
+            continue
+        if capture is not None:
+            weights, weight_sum = destination_weights(candidates, DISTANCE_DECAY_M)
+            for (distance, node, capacity), weight in zip(candidates, weights, strict=True):
+                capture(
+                    {
+                        "path_id": f"{node_ids[origin]}:{node_ids[node]}",
+                        "origin_id": node_ids[origin],
+                        "destination_id": node_ids[node],
+                        "destination_type": sorted(destination_types[node]),
+                        "daily_trips": departures * weight / weight_sum,
+                        "path_length_m": distance,
+                        "destination_attractiveness": capacity,
+                    },
+                    ordered_path(origin, node, previous, distance),
+                )
+        if visit_origin is not None:
+            visit_origin(origin, candidates, previous, departures)
+
+    diagnostics = {
+        "walking_nodes": graph.number_of_nodes(),
+        "walking_edges": graph.number_of_edges(),
+        "cells_intersecting_outdoor_edges": len(_intersected_cells(tree, outdoor_edges)),
+        "destination_nodes": len(destination_nodes),
+        "residential_origin_nodes": len(origin_departures),
+        "unavailable_cells": dict(Counter(unavailable.values())),
+        "unresolved_origin_daily_departures": dict(missed),
+    }
+    return unavailable, diagnostics, unassigned, uncertain_cells
+
+
+def allocate(
+    cells,
+    daily_departures,
+    graph,
+    destinations,
+    *,
+    max_destinations=DESTINATION_LIMIT,
+    capture=None,
+    capture_origin=None,
+):
+    """Apply the legacy spatial accounting to assignments from the shared D0 search."""
+    tree = STRtree([polygon for polygon, _, _ in cells])
+
+    @lru_cache(maxsize=150_000)
+    def edge_cells(start, end):
+        return split_edge(start, end, cells, tree)
+
     def path_parts(origin, destination, previous):
         counts = Counter()
         covered = outside = uncertain = 0.0
@@ -300,54 +368,42 @@ def allocate(
     totals = {
         decay: ([0.0] * len(cells), Counter()) for decay in (DISTANCE_DECAY_M, ALTERNATE_DECAY_M)
     }
-    for origin, origins in origin_departures.items():
-        candidates, previous = nearby_destinations(
-            graph, origin, destination_nodes, max_destinations=max_destinations
-        )
-        departures = fsum(budget for _, budget in origins)
-        if not candidates:
-            missed["no_reachable_destination"] += departures
-            for index, _ in origins:
-                unavailable.setdefault(index, "no_reachable_destination")
-            continue
+
+    def visit_origin(origin, candidates, previous, departures):
         routes = [path_parts(origin, node, previous) for _, node, _ in candidates]
         for decay, (per_cell, ledger) in totals.items():
-            weights = [
-                capacity / (1 + distance / decay) ** DISTANCE_DECAY_EXPONENT
-                for distance, _, capacity in candidates
-            ]
-            weight_sum = fsum(weights)
-            for (distance, node, capacity), (
+            weights, weight_sum = destination_weights(candidates, decay)
+            for (distance, _, _), (
                 placements,
                 covered,
                 outside,
                 uncertain,
             ), weight in zip(candidates, routes, weights, strict=True):
                 per_metre = departures * weight / (weight_sum * distance)
-                if capture is not None and decay == DISTANCE_DECAY_M:
-                    capture(
-                        {
-                            "path_id": f"{node_ids[origin]}:{node_ids[node]}",
-                            "origin_id": node_ids[origin],
-                            "destination_id": node_ids[node],
-                            "destination_type": sorted(destination_types[node]),
-                            "daily_trips": departures * weight / weight_sum,
-                            "path_length_m": distance,
-                            "destination_attractiveness": capacity,
-                        },
-                        ordered_path(origin, node, previous, distance),
-                    )
                 ledger["covered"] += covered * per_metre
                 ledger["outside_region"] += outside * per_metre
                 ledger["unallocated"] += uncertain * per_metre
                 for index, length in placements.items():
                     per_cell[index] += length * per_metre
 
+    unavailable, diagnostics, _, _ = assign_walking_paths(
+        cells,
+        daily_departures,
+        graph,
+        destinations,
+        max_destinations=max_destinations,
+        capture=capture,
+        capture_origin=capture_origin,
+        visit_origin=visit_origin,
+        tree=tree,
+    )
     budget = fsum(daily_departures)
     results = {}
     for decay, (per_cell, ledger) in totals.items():
         ledger["budget"] = budget
-        ledger["unallocated"] += fsum(missed.values()) + fsum(per_cell[i] for i in unavailable)
+        ledger["unallocated"] += fsum(
+            diagnostics["unresolved_origin_daily_departures"].values()
+        ) + fsum(per_cell[i] for i in unavailable)
         for index in unavailable:
             per_cell[index] = None
         ledger["outdoor_in_region"] = fsum(value for value in per_cell if value is not None)
@@ -362,15 +418,6 @@ def allocate(
             raise ValueError("Spatial walking budget does not reconcile.")
         results[decay] = (per_cell, dict(ledger))
 
-    diagnostics = {
-        "walking_nodes": graph.number_of_nodes(),
-        "walking_edges": graph.number_of_edges(),
-        "cells_intersecting_outdoor_edges": len(_intersected_cells(tree, outdoor_edges)),
-        "destination_nodes": len(destination_nodes),
-        "residential_origin_nodes": len(origin_departures),
-        "unavailable_cells": dict(Counter(unavailable.values())),
-        "unresolved_origin_daily_departures": dict(missed),
-    }
     return results, unavailable, diagnostics
 
 

@@ -2,6 +2,110 @@
 
 ## Current status
 
+### Iteration 023 release approved (2026-12-04)
+
+- The user authorized pushing the staged pedestrian model interfaces and
+  merging Iteration 023 through a pull request.
+- The [matched B2 experiment](doc/iteration/iteration-023/outcome.md#hannover-h0d0k6e0-b2-experiment-4-december-2026)
+  records the independently verified K6 exposure bundle and the ZIP
+  delivered to the SONIA shared drive.
+
+### Iteration 023 E temporal profile packages verified locally (2026-12-04)
+
+- Use `study-pedestrian-exposure --assignment-bundle <D bundle> --model E0|E1|E2 --profile-package <directory>`
+  for package experiments. E0 without a package uses the built-in profile.
+  The new package branch records selected profiles and preserves the D
+  coverage mask and proportional segment allocation.
+- The [Hannover K6 verification](doc/iteration/iteration-023/outcome.md#hannover-k6-package-verification)
+  records 56 matching expected minutes, 30 successful resolver cases,
+  identical coverage masks and reconciled ledgers for all three models.
+  The built-in E0 replay retained its earlier artifact version. Legacy A1
+  reproduced its manifest and all six table checksums. The backend suite
+  passed 459 tests with one symlink-permission skip.
+
+### Iteration 023 direct H0 walking rates verified locally (2026-12-03)
+
+- `study-pedestrian-demand --walking-rates <csv> --model H0` accepts
+  `municipality_id,walking_trips_per_person_day`. The H bundle records the
+  CSV checksum and matched rates. `--mid-workbook` remains supported.
+- The [outcome](doc/iteration/iteration-023/outcome.md#direct-h0-municipal-walking-rate-input-3-december-2026)
+  records identical demand values and D0 assignments from equivalent
+  Hannover rates, D0 lineage back to the CSV, and exact legacy A1 output
+  checksums. The backend suite passed 459 tests with one skip.
+
+### Iteration 023 standalone O verified locally (2026-12-03)
+
+- `study-pedestrian-optimize --exposure-bundle <path> --approach O0` plans
+  from a verified E version with A*, Dijkstra or ABIT*. The route JSON,
+  GeoJSON and manifest record the actual H–D–E–O model chain, weights and
+  solver, with an applied ABIT* seed when supplied.
+- The [outcome](doc/iteration/iteration-023/outcome.md#standalone-o-stage-3-december-2026)
+  records four Hannover routes validated against two E versions and a
+  synthetic detour around missing exposure. The existing map API, active
+  snapshot route and historical lookups were verified. The backend passed
+  445 tests with one skip. Chrome passed 69 regression and 14 smoke tests.
+
+### Iteration 023 standalone E verified locally (2026-12-03)
+
+- `study-pedestrian-exposure --assignment-bundle <path> --model E0` replays a
+  selected D artifact. It publishes the grid, seven density windows, the
+  people-minute ledger and the actual H–D–E model history. Python supports
+  the current MiT profile and a replaceable two-dimensional joint density.
+- The [outcome](doc/iteration/iteration-023/outcome.md#standalone-e-stage-3-december-2026)
+  records 130,018 verified cell-window rows for each H factor and exact
+  legacy A1 checksums. The active snapshot and historic artifact lookups
+  were verified. The backend passed 444 tests with one skip. Chrome passed
+  69 regression and 14 real-stack smoke tests.
+
+### Iteration 023 standalone D verified locally (2026-12-03)
+
+- `study-pedestrian-assign --demand-bundle <path> --model D0` loads a selected H
+  artifact, publishes walking assignments and coverage evidence, and records
+  the actual H–D history in every table. `load_assignment()` verifies the
+  bundle before replay.
+- The [outcome](doc/iteration/iteration-023/outcome.md#standalone-d-stage-3-december-2026)
+  records 61,260 paths and 1,066,562 segments for each Hannover H factor,
+  exact baseline A1 parity and successful E0 reconstruction from D evidence.
+  The active snapshot and historical lookups were verified. The backend
+  passed 441 tests with one skip.
+- The [compatibility follow-up](doc/iteration/iteration-023/outcome.md#compatibility-follow-up)
+  also passed 69 Chrome regression tests and 14 real-stack smoke tests.
+  The active Hannover map API and the saved short-route case passed with
+  A*, Dijkstra and native ABIT*.
+
+### Iteration 023 standalone H verified locally (2026-12-03)
+
+- `study-pedestrian-demand --model H0` independently publishes demand, the
+  grid and model provenance. `load_demand()` restores the verified result.
+  The existing full preparation shares the H computation.
+- The [outcome](doc/iteration/iteration-023/outcome.md#standalone-h-stage-3-december-2026)
+  records 19,511 shares reconciled against A1, two factors tested without OSM
+  inputs, unchanged default A1 checksums and 440 backend passes with one skip.
+
+### Iteration 023 stage design and model names recorded (2026-12-03)
+
+- The [model catalogue](doc/decisions/pedestrian-model-stages.md) records the
+  confirmed H0–D0–E0–O0 pedestrian baseline and the reserved research variants.
+- The [revised plan](doc/plan/iteration-023.md#standalone-experiment-stages)
+  prioritizes standalone H output, then D, E and O replay from compatible saved
+  inputs. The 2 December adjustment remains the implemented first increment.
+- Every new staged output must retain the actual model chain and effective
+  settings when exported or resumed from saved inputs.
+
+### Iteration 023 walking-demand interface verified locally (2026-12-02)
+
+- The [plan](doc/plan/iteration-023.md) and
+  [verification record](doc/iteration/iteration-023/outcome.md) cover the first
+  interface. `study-pedestrian-prepare --walking-demand-factor` applies a
+  uniform multiplier. Python callers can supply a cell-specific rule.
+- Omission and explicit `1.0` reproduced the Iteration 022 A1 artifact. The
+  `1.2` comparison verified all six tables, all seven M0 windows, and the
+  demand ledger. The active snapshot and historical Logbook lookups held.
+- Ruff, 439 Windows backend tests with one skip, 69 Chrome regression checks,
+  and 14 real-stack smoke checks passed. A*, Dijkstra, and ABIT* passed
+  independent validation on the saved Hannover short route. The joint timing
+  profile and route objective interfaces remain follow-up designs.
+
 ### Iteration 019 implementation verified (2026-11-28)
 
 - [Milestone 17](https://github.com/Hunter3304/uas-mission-planner/milestone/17)

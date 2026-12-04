@@ -46,6 +46,12 @@ def write_rows(path, schema, rows):
             output.append(row)
 
 
+def with_model_provenance(schema, provenance):
+    return schema.with_metadata(
+        {"uas_model_provenance": json.dumps(provenance, sort_keys=True, allow_nan=False)}
+    )
+
+
 @contextmanager
 def staging_directory(logbook_directory, collection):
     root = Path(logbook_directory) / "artifacts" / collection
@@ -57,10 +63,13 @@ def staging_directory(logbook_directory, collection):
         raise LogbookError(f"Artifact storage failed: {exc}") from exc
 
 
-def publish_bundle(staging, metadata):
+def publish_bundle(staging, metadata, *, file_names=None):
+    paths = (
+        staging.glob("*.parquet") if file_names is None else (staging / name for name in file_names)
+    )
     files = {
         file.name: {"sha256": checksum(file), "bytes": file.stat().st_size}
-        for file in sorted(staging.glob("*.parquet"))
+        for file in sorted(paths)
     }
     descriptor = {"schema_version": 1, **metadata, "files": files}
     version = signature(descriptor)

@@ -134,6 +134,9 @@ GeoJSON, including its exposure metadata.
   GHSL origin allocation table, raw destination attractiveness on walking paths,
   and model rules in each manifest.
   [Independent A1 preparation](doc/plan/iteration-021.md#preparation-and-packaging)
+- Run demand, destination choice, exposure, and route optimization as
+  independent stages. Reuse a saved stage bundle when changing an input or
+  model for a later stage. [Stage commands and examples](doc/iteration/iteration-023/outcome.md)
 - Find the Parquet bundles used by a run, inspect or reuse its ABIT* seed, and
   export recorded attempts.
   [Route logbook](doc/setup.md#route-logbook) · [Benchmark](doc/iteration/iteration-018/outcome.md)

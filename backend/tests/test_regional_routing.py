@@ -3,6 +3,7 @@
 import json
 from copy import deepcopy
 from importlib.util import find_spec
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -11,8 +12,13 @@ from pyproj import Transformer
 from shapely.geometry import LineString, Point, box, mapping
 from shapely.ops import transform
 
+from uas_planner.acquisition.pedestrian_exposure import ExposureResult, save_exposure
+from uas_planner.acquisition.pedestrian_optimization import FlightDomain, optimize_routes
+from uas_planner.cli import main
 from uas_planner.core import pedestrian_routing
 from uas_planner.core import regional_routing as routing
+from uas_planner.core.geodata import checksum, write_json
+from uas_planner.core.mid_profiles import window_metadata
 from uas_planner.core.routing import route_geojson
 from uas_planner.legacy.risk import RiskModel
 
@@ -219,6 +225,142 @@ def test_pedestrian_routes_keep_exact_coordinates_and_weights(
         route_geojson(result)["features"][0]["properties"]["effective_weights"]
         == result["effective_weights"]
     )
+
+
+def test_standalone_o0_uses_explicit_version_and_respects_missing_density(
+    planner, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.delenv("UAS_DATA_DIR", raising=False)
+
+    def reject_active_snapshot(*_):
+        pytest.fail("O0 must score the saved exposure bundle.")
+
+    monkeypatch.setattr(pedestrian_routing, "read_pedestrian_product", reject_active_snapshot)
+    study = tmp_path / "study"
+    study.mkdir()
+    (study / "study.json").write_text("{}", encoding="utf-8")
+    study_hash = checksum(study / "study.json")
+    boundary = planner.constraints.boundary
+    crossing = box(500160, 5800200, 500240, 5800250)
+    logbook = tmp_path / ".logbuch"
+
+    def exposure(factor, unresolved=False):
+        cells, people = [], []
+        for cell_id, geometry in (("crossing", crossing), ("outer", boundary.difference(crossing))):
+            unknown = unresolved and cell_id == "crossing"
+            cells.append(
+                {
+                    "cell_id": cell_id,
+                    "geometry": geometry.wkb,
+                    "area_m2": geometry.area,
+                    "population": 0.0,
+                    "uncertain_path_shelter": unknown,
+                    "baseline_coverage_reason": "uncertain_path_shelter" if unknown else None,
+                }
+            )
+            people.append(None if unknown else geometry.area * factor / 10_000)
+        provenance = {
+            "stage": "E",
+            "model_history": [
+                {"stage": "H", "model": "H0", "parameters": {"factor": factor}},
+                {"stage": "D", "model": "D0"},
+                {"stage": "E", "model": "E0"},
+            ],
+            "study_sha256": study_hash,
+            "grid_key": "fixture",
+            "crs": "EPSG:25832",
+            "density_unit": "people/km2",
+            "timezone": "Europe/Berlin",
+        }
+        windows = {
+            "08-10": {
+                **window_metadata("08-10"),
+                "mean_people": people,
+                "ledger": {"budget": 0.0, "unallocated": 0.0},
+            }
+        }
+        return save_exposure(
+            ExposureResult(provenance, cells, windows, {}, {"08-10": 0.0}, 0, 0, 0),
+            logbook,
+        )
+
+    baseline, adjusted, with_gap = exposure(1), exposure(1.2), exposure(1, unresolved=True)
+    scenario = {
+        **planner.constraints.scenario,
+        "mission_start": "2026-10-07T08:00:00+02:00",
+        "mission_end": "2026-10-07T08:20:00+02:00",
+    }
+    request = {
+        "scenario": scenario,
+        "start_id": "a",
+        "end_id": "b",
+        "cell_m": 50,
+        "duration_mode": "explicit",
+    }
+    first = optimize_routes(baseline, FlightDomain(study), request)
+    assert first["status"] == "success"
+    assert first["pedestrian_exposure"]["artifact_version"] == baseline.name
+    assert first["pedestrian_exposure_m"] == pytest.approx(first["length_m"])
+    assert first["independent_validation"]
+
+    scenario_path = tmp_path / "scenario.json"
+    write_json(scenario_path, scenario)
+    assert (
+        main(
+            [
+                "study-pedestrian-optimize",
+                str(study),
+                "--exposure-bundle",
+                str(adjusted),
+                "--scenario",
+                str(scenario_path),
+                "--start-id",
+                "a",
+                "--end-id",
+                "b",
+                "--approach",
+                "O0",
+                "--solver",
+                "dijkstra",
+                "--duration-mode",
+                "explicit",
+                "--cell-m",
+                "50",
+            ]
+        )
+        == 0
+    )
+    summary = json.loads(capsys.readouterr().out)
+    bundle = Path(summary["artifact_path"])
+    manifest = json.loads((bundle / "manifest.json").read_bytes())
+    exported = json.loads((bundle / "route.json").read_bytes())
+    geojson = json.loads((bundle / "route.geojson").read_bytes())
+    assert summary["status"] == "success"
+    assert summary["pedestrian_exposure_m"] == pytest.approx(1.2 * first["pedestrian_exposure_m"])
+    assert summary["objective_cost"] == pytest.approx(
+        0.1 * summary["length_m"] + 0.9 * summary["pedestrian_exposure_m"]
+    )
+    provenance = manifest["provenance"]
+    assert provenance == exported["provenance"] == geojson["metadata"]["provenance"]
+    assert [entry["model"] for entry in provenance["model_history"]] == ["H0", "D0", "E0", "O0"]
+    assert provenance["upstream"]["E"]["artifact_version"] == adjusted.name
+    assert provenance["model_history"][-1]["parameters"]["solver"] == "dijkstra"
+    assert exported["prepared_identity"] != first["prepared_identity"]
+    for filename in ("route.json", "route.geojson"):
+        assert manifest["files"][filename]["sha256"] == checksum(bundle / filename)
+
+    detour = optimize_routes(with_gap, FlightDomain(study), request)
+    assert detour["status"] == "success"
+    assert detour["length_m"] > first["length_m"]
+    assert detour["independent_validation"]
+    metric = LineString([planner.forward(*point) for point in detour["geometry"]["coordinates"]])
+    assert metric.intersection(crossing).length <= pedestrian_routing.CONTACT_M
+
+    with pytest.raises(ValueError, match="Unsupported route optimization approach: O1"):
+        optimize_routes(baseline, FlightDomain(study), request, approach="O1")
+    (study / "study.json").write_text('{"different":true}', encoding="utf-8")
+    with pytest.raises(ValueError, match="different study"):
+        optimize_routes(baseline, FlightDomain(study), request)
 
 
 @pytest.mark.parametrize(
