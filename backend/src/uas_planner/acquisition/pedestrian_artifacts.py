@@ -1,6 +1,6 @@
 """A1 Parquet schemas and the walking allocation export."""
 
-from math import fsum, isclose
+from math import fsum, isclose, isfinite
 
 import pyarrow as pa
 
@@ -98,6 +98,66 @@ def writers(stage):
     )
 
 
+def walking_origin_rows(shares, origin_ids):
+    for cell_id, allocations in shares.items():
+        origin_id = origin_ids[cell_id]
+        for allocation in allocations:
+            trips = allocation["daily_trips"]
+            yield {
+                "cell_id": cell_id,
+                "municipality_id": allocation["municipality_id"],
+                "origin_id": origin_id,
+                "allocated_population": allocation["population"] if trips is not None else None,
+                "daily_trips": trips,
+                "allocation_status": "assigned" if origin_id is not None else "unresolved",
+            }
+
+
+def exposure_rows(cells, windows):
+    for key, window in windows.items():
+        for cell, people in zip(cells, window["mean_people"], strict=True):
+            density = None if people is None else people * 1e6 / cell["area_m2"]
+            if density is not None and not isfinite(density):
+                raise ValueError(f"Non-finite pedestrian density for cell {cell['id']}.")
+            yield {
+                "cell_id": cell["id"],
+                "window_id": key,
+                "time_start": f"{window['start_hour']:02}:00",
+                "time_end": f"{window['end_hour']:02}:00",
+                "ends_next_day": window["overnight"],
+                "timezone": window["timezone"],
+                "density_people_km2": density,
+                "coverage_status": "unresolved" if people is None else "known",
+                "coverage_reason": cell["coverage_reason"],
+            }
+
+
+def ledger_rows(windows, base_minutes, *, demand, assigned, unassigned):
+    for category, amount in (
+        ("daily_demand", demand),
+        ("assigned", assigned),
+        ("unassigned", unassigned),
+    ):
+        yield {"category": category, "amount": amount, "unit": "trips/day"}
+    for key, window in windows.items():
+        ledger = dict(window["ledger"])
+        unassigned_minutes = None if base_minutes is None else unassigned * base_minutes[key]
+        ledger["unresolved"] = max(0.0, ledger.pop("unallocated") - (unassigned_minutes or 0.0))
+        ledger["unassigned"] = unassigned_minutes
+        budget = ledger["budget"]
+        if not isclose(
+            budget, fsum(v for k, v in ledger.items() if k != "budget" and v is not None)
+        ):
+            raise ValueError("Window person-minutes do not reconcile.")
+        for category, amount in ledger.items():
+            yield {
+                "window_id": key,
+                "category": category,
+                "amount": amount,
+                "unit": "person-minutes",
+            }
+
+
 def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin_ids):
     def cell_rows():
         for polygon, cell_id, population in cells:
@@ -109,64 +169,16 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
                 "area_m2": polygon.area,
                 "population": population,
                 "municipality_id": max(allocation, key=lambda a: a["area_m2"])["municipality_id"],
-                "municipality_allocations": allocation,
+                "municipality_allocations": [
+                    {
+                        **item,
+                        "population": 0.0 if item["population"] is None else item["population"],
+                    }
+                    for item in allocation
+                ],
                 "coverage_status": "unresolved" if reason else "known",
                 "coverage_reason": reason,
             }
-
-    def origin_rows():
-        for cell_id, allocations in shares.items():
-            origin_id = origin_ids[cell_id]
-            for allocation in allocations:
-                trips = allocation["daily_trips"]
-                yield {
-                    "cell_id": cell_id,
-                    "municipality_id": allocation["municipality_id"],
-                    "origin_id": origin_id,
-                    "allocated_population": allocation["population"] if trips is not None else None,
-                    "daily_trips": trips,
-                    "allocation_status": "assigned" if origin_id is not None else "unresolved",
-                }
-
-    def exposure_rows():
-        for key, window in model["windows"].items():
-            for cell, people in zip(model["cells"], window["mean_people"], strict=True):
-                yield {
-                    "cell_id": cell["id"],
-                    "window_id": key,
-                    "time_start": f"{window['start_hour']:02}:00",
-                    "time_end": f"{window['end_hour']:02}:00",
-                    "ends_next_day": window["overnight"],
-                    "timezone": window["timezone"],
-                    "density_people_km2": None
-                    if people is None
-                    else people * 1e6 / cell["area_m2"],
-                    "coverage_status": "unresolved" if people is None else "known",
-                    "coverage_reason": cell["coverage_reason"],
-                }
-
-    def ledger_rows():
-        for category, amount in (
-            ("daily_demand", demand),
-            ("assigned", assigned),
-            ("unassigned", unassigned),
-        ):
-            yield {"category": category, "amount": amount, "unit": "trips/day"}
-        for key, window in model["windows"].items():
-            ledger = dict(window["ledger"])
-            unassigned_minutes = unassigned * base_minutes[key]
-            ledger["unresolved"] = max(0.0, ledger.pop("unallocated") - unassigned_minutes)
-            ledger["unassigned"] = unassigned_minutes
-            budget = ledger["budget"]
-            if not isclose(budget, fsum(v for k, v in ledger.items() if k != "budget")):
-                raise ValueError("Window person-minutes do not reconcile.")
-            for category, amount in ledger.items():
-                yield {
-                    "window_id": key,
-                    "category": category,
-                    "amount": amount,
-                    "unit": "person-minutes",
-                }
 
     reasons = {cell["id"]: cell["coverage_reason"] for cell in model["cells"]}
     demand = model["allocation"]["daily_walking_departures"]
@@ -174,9 +186,21 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
     if not isclose(demand, assigned + unassigned, abs_tol=1e-7):
         raise ValueError("Daily walking demand does not reconcile with captured paths.")
     write_rows(stage / "exposure_cells.parquet", CELLS, cell_rows())
-    write_rows(stage / "exposure_M0.parquet", EXPOSURE, exposure_rows())
-    write_rows(stage / "walking_demand_ledger.parquet", LEDGER, ledger_rows())
-    write_rows(stage / "walking_origin_allocations.parquet", ORIGIN_ALLOCATIONS, origin_rows())
+    write_rows(
+        stage / "exposure_M0.parquet", EXPOSURE, exposure_rows(model["cells"], model["windows"])
+    )
+    write_rows(
+        stage / "walking_demand_ledger.parquet",
+        LEDGER,
+        ledger_rows(
+            model["windows"], base_minutes, demand=demand, assigned=assigned, unassigned=unassigned
+        ),
+    )
+    write_rows(
+        stage / "walking_origin_allocations.parquet",
+        ORIGIN_ALLOCATIONS,
+        walking_origin_rows(shares, origin_ids),
+    )
     return publish_bundle(
         stage,
         {
@@ -204,7 +228,11 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
                 "municipality_id": "Eight-digit SAE municipality code.",
                 "origin_id": "Walking-network origin node ID shared with walking paths.",
                 "allocated_population": "Quantified GHSL population share in people, null when unknown.",
-                "daily_trips": "Population share multiplied by the municipal MiD walking rate, in trips/day.",
+                "daily_trips": (
+                    "Daily walking demand after the configured adjustment and before destination allocation, in trips/day."
+                    if "demand_adjustment" in model["allocation"]
+                    else "Population share multiplied by the municipal MiD walking rate, in trips/day."
+                ),
                 "allocation_status": {
                     "assigned": "Attached to a walking origin node, including nodes with no reachable destination.",
                     "unresolved": "GHSL coverage or the origin connection prevents origin assignment.",
