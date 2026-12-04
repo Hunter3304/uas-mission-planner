@@ -49,6 +49,7 @@ class RegionalPlanner:
         self._paper = None
         self._paper_key = None
         self._pedestrian = None
+        self._pedestrian_key = None
         self.constraints = RegionalConstraints(
             directory, scenario, terrain_directory=terrain_directory
         )
@@ -263,11 +264,14 @@ class RegionalPlanner:
         corridor_margin_m=1000,
         start_coordinate=None,
         end_coordinate=None,
+        exposure_bundle=None,
     ):
         started = perf_counter()
         if not isinstance(include_population, bool):
             raise ValueError("include_population must be a boolean.")
         pedestrian = objective == PEDESTRIAN_OBJECTIVE
+        if exposure_bundle is not None and not pedestrian:
+            raise ValueError("A saved exposure bundle requires the pedestrian exposure objective.")
         if pedestrian:
             if include_population:
                 raise ValueError("Outdoor pedestrian exposure uses its own exposure layer.")
@@ -400,17 +404,18 @@ class RegionalPlanner:
 
         def make_model(boundary):
             if pedestrian:
-                if self._pedestrian is None or (
-                    self._pedestrian.distance_weight,
-                    self._pedestrian.exposure_weight,
-                ) != (distance_weight, exposure_weight):
+                layer = exposure_bundle.manifest["version"] if exposure_bundle is not None else None
+                key = (selected_window, distance_weight, exposure_weight, layer)
+                if self._pedestrian is None or self._pedestrian_key != key:
                     self._pedestrian = PedestrianRouteCost(
                         self.directory,
                         selected_window,
                         self.constraints.scenario.get("clearance_m", 0),
                         distance_weight=distance_weight,
                         exposure_weight=exposure_weight,
+                        exposure_bundle=exposure_bundle,
                     )
+                    self._pedestrian_key = key
                 result["pedestrian_exposure"].update(
                     self._pedestrian.provenance, assessment="unresolved"
                 )
@@ -703,6 +708,11 @@ class RegionalPlanner:
                 "provenance": self.constraints.provenance,
                 "controls": result["controls"],
                 "endpoints": endpoints,
+                **(
+                    {"pedestrian_exposure_version": exposure_bundle.manifest["version"]}
+                    if exposure_bundle is not None
+                    else {}
+                ),
                 **(
                     {"population_model_identity": self._population.metadata["identity"]}
                     if population_active and self._population is not None

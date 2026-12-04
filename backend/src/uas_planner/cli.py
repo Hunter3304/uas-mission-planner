@@ -51,19 +51,83 @@ def parser():
         "study-pedestrian-prepare",
         help="Prepare pedestrian estimates from saved sources and public MiD",
     )
-    exposure.add_argument("directory", type=Path)
-    exposure.add_argument("--mid-workbook", type=Path, required=True)
-    exposure.add_argument("--boundaries", type=Path, required=True)
-    exposure.add_argument("--boundary-release", required=True)
-    exposure.add_argument(
-        "--max-destinations",
-        type=int,
-        default=DESTINATION_LIMIT,
-        help="Maximum destinations per origin (default: %(default)s)",
+    demand = commands.add_parser(
+        "study-pedestrian-demand", help="Prepare and save only the pedestrian demand stage"
     )
+    for preparation in (exposure, demand):
+        preparation.add_argument("directory", type=Path)
+        preparation.add_argument("--boundaries", type=Path, required=True)
+        preparation.add_argument("--boundary-release", required=True)
+        preparation.add_argument(
+            "--walking-demand-factor",
+            type=float,
+            default=1.0,
+            help="Multiply baseline daily walking trips by a positive factor (default: %(default)s)",
+        )
+    exposure.add_argument("--mid-workbook", type=Path, required=True)
+    rate_source = demand.add_mutually_exclusive_group(required=True)
+    rate_source.add_argument("--mid-workbook", type=Path, help="SAE municipal workbook")
+    rate_source.add_argument(
+        "--walking-rates", type=Path, help="CSV of direct municipal walking rates"
+    )
+    demand.add_argument("--model", default="H0", help="Demand model ID (default: %(default)s)")
+    assignment = commands.add_parser(
+        "study-pedestrian-assign", help="Assign walking destinations from a saved H bundle"
+    )
+    assignment.add_argument("directory", type=Path)
+    assignment.add_argument("--demand-bundle", type=Path, required=True)
+    assignment.add_argument(
+        "--model", default="D0", help="Destination model ID (default: %(default)s)"
+    )
+    for preparation in (exposure, assignment):
+        preparation.add_argument(
+            "--max-destinations",
+            type=int,
+            default=DESTINATION_LIMIT,
+            help="Maximum destinations per origin (default: %(default)s)",
+        )
     exposure.add_argument(
         "--artifacts-only", action="store_true", help="Publish the A1 bundle only"
     )
+    estimate = commands.add_parser(
+        "study-pedestrian-exposure", help="Estimate exposure from a saved D bundle"
+    )
+    estimate.add_argument("--assignment-bundle", type=Path, required=True)
+    estimate.add_argument("--model", default="E0", help="Exposure model ID (default: %(default)s)")
+    estimate.add_argument(
+        "--profile-package",
+        type=Path,
+        help="Directory of a schema-v1 temporal profile package (required for E1 and E2)",
+    )
+    optimization = commands.add_parser(
+        "study-pedestrian-optimize", help="Plan a flight using a selected E bundle"
+    )
+    optimization.add_argument("directory", type=Path)
+    optimization.add_argument("--exposure-bundle", type=Path, required=True)
+    optimization.add_argument("--scenario", type=Path, required=True)
+    optimization.add_argument("--terrain", type=Path)
+    optimization.add_argument("--start-id", required=True)
+    optimization.add_argument("--end-id", required=True)
+    optimization.add_argument("--start-coordinate", type=float, nargs=2, metavar=("LON", "LAT"))
+    optimization.add_argument("--end-coordinate", type=float, nargs=2, metavar=("LON", "LAT"))
+    optimization.add_argument(
+        "--approach", default="O0", help="Optimization approach ID (default: %(default)s)"
+    )
+    optimization.add_argument(
+        "--solver", default="astar", choices=("astar", "dijkstra", "abitstar")
+    )
+    optimization.add_argument(
+        "--planning-mode", default="research", choices=("strict", "conservative", "research")
+    )
+    optimization.add_argument(
+        "--duration-mode", default="automatic", choices=("explicit", "automatic")
+    )
+    optimization.add_argument("--distance-weight", type=float)
+    optimization.add_argument("--exposure-weight", type=float)
+    optimization.add_argument("--cell-m", type=float)
+    optimization.add_argument("--time-budget-s", type=float)
+    optimization.add_argument("--corridor-margin-m", type=float)
+    optimization.add_argument("--random-seed", type=int, help="Fixed ABIT* seed")
     regional_route = commands.add_parser(
         "study-route", help="Plan a weighted regional route offline"
     )
@@ -254,8 +318,80 @@ def main(argv=None):
             )
             print(json.dumps(result, indent=2))
             return 0
+        if args.command == "study-pedestrian-demand":
+            from uas_planner.acquisition.pedestrian_demand import prepare_demand
+            from uas_planner.core.pedestrian_demand import ScaledDemand
+
+            result = prepare_demand(
+                args.directory,
+                args.mid_workbook,
+                args.boundaries,
+                boundary_release=args.boundary_release,
+                model=args.model,
+                demand_adjustment=ScaledDemand(args.walking_demand_factor),
+                walking_rates=args.walking_rates,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-assign":
+            from uas_planner.acquisition.pedestrian_assignment import prepare_assignment
+
+            result = prepare_assignment(
+                args.directory,
+                args.demand_bundle,
+                model=args.model,
+                max_destinations=args.max_destinations,
+                progress=lambda message: print(message, file=sys.stderr, flush=True),
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-exposure":
+            from uas_planner.acquisition.pedestrian_exposure import prepare_exposure
+
+            result = prepare_exposure(
+                args.assignment_bundle, model=args.model, profile_package=args.profile_package
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-optimize":
+            from uas_planner.acquisition.pedestrian_optimization import (
+                FlightDomain,
+                prepare_optimization,
+            )
+            from uas_planner.core.geodata import read_json
+
+            _quiet_native_logs()
+            request = {
+                name: value
+                for name in (
+                    "start_id",
+                    "end_id",
+                    "start_coordinate",
+                    "end_coordinate",
+                    "planning_mode",
+                    "duration_mode",
+                    "distance_weight",
+                    "exposure_weight",
+                    "cell_m",
+                    "time_budget_s",
+                    "corridor_margin_m",
+                    "random_seed",
+                )
+                if (value := getattr(args, name)) is not None
+            }
+            request["scenario"] = read_json(args.scenario)
+            result = prepare_optimization(
+                args.exposure_bundle,
+                FlightDomain(args.directory, args.terrain),
+                request,
+                approach=args.approach,
+                solver=args.solver,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
         if args.command == "study-pedestrian-prepare":
             from uas_planner.acquisition.pedestrian import prepare_product
+            from uas_planner.core.pedestrian_demand import ScaledDemand
 
             result = prepare_product(
                 args.directory,
@@ -265,6 +401,7 @@ def main(argv=None):
                 max_destinations=args.max_destinations,
                 artifacts_only=args.artifacts_only,
                 progress=lambda message: print(message, file=sys.stderr, flush=True),
+                demand_adjustment=ScaledDemand(args.walking_demand_factor),
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0

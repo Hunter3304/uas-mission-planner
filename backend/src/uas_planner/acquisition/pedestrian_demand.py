@@ -1,0 +1,282 @@
+"""Compute, persist and reload the standalone H stage."""
+
+from dataclasses import dataclass
+from math import fsum, isclose, isfinite
+from os import environ
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+from shapely import from_wkb
+
+from uas_planner.acquisition.pedestrian_inputs import estimate_departures, validate_rate_source
+from uas_planner.core.geodata import checksum, read_json, safe_file, signature
+from uas_planner.core.pedestrian_demand import (
+    DemandAdjustment,
+    ScaledDemand,
+    adjustment_configuration,
+)
+from uas_planner.core.population_costs import prepare_population_surface
+from uas_planner.storage.artifacts import (
+    publish_bundle,
+    staging_directory,
+    with_model_provenance,
+    write_rows,
+)
+from uas_planner.storage.logbook import data_root
+
+COLLECTION = "pedestrian-demand"
+CRS = "EPSG:25832"
+DEMAND = pa.schema(
+    [
+        ("cell_id", pa.string()),
+        ("municipality_id", pa.string()),
+        ("area_m2", pa.float64()),
+        ("population", pa.float64()),
+        ("baseline_daily_trips", pa.float64()),
+        ("daily_trips", pa.float64()),
+        ("coverage_status", pa.string()),
+    ]
+)
+GRID = pa.schema(
+    [
+        ("cell_id", pa.string()),
+        ("geometry", pa.binary()),
+        ("area_m2", pa.float64()),
+        ("population", pa.float64()),
+    ]
+)
+
+
+@dataclass(frozen=True)
+class HarmonizedDemand:
+    cells: tuple
+    shares: dict
+    departures: list[float]
+    coverage: dict
+    provenance: dict
+    artifact_version: str | None = None
+
+
+def _municipal_walking_demand(population, sae_data, mobility_statistics, **inputs):
+    return estimate_departures(population, workbook=sae_data, **inputs)
+
+
+_MODELS = {"H0": (1, _municipal_walking_demand)}
+
+
+def _demand_model(model):
+    try:
+        return _MODELS[model]
+    except KeyError as exc:
+        available = ", ".join(sorted(_MODELS))
+        raise ValueError(
+            f"Unsupported pedestrian demand model: {model}. Available: {available}."
+        ) from exc
+
+
+def harmonize_demand(
+    population,
+    sae_data=None,
+    mobility_statistics=None,
+    *,
+    model="H0",
+    raster,
+    boundaries,
+    boundary_release,
+    demand_adjustment: DemandAdjustment | None = None,
+    study_sha256=None,
+    walking_rates=None,
+):
+    """Run a demand model on a prepared population grid and municipal inputs."""
+    implementation_version, compute = _demand_model(model)
+    validate_rate_source(sae_data, walking_rates)
+    if type(demand_adjustment) is ScaledDemand and demand_adjustment.factor == 1.0:
+        demand_adjustment = None
+    parameters = (
+        {"walking_demand_factor": 1.0}
+        if demand_adjustment is None
+        else {"demand_adjustment": adjustment_configuration(demand_adjustment)}
+    )
+    rate_key = "sae" if walking_rates is None else "walking_rates"
+    if walking_rates is not None:
+        parameters["rate_source"] = "direct-csv"
+    shares = {}
+    source = population.metadata["source"]
+    try:
+        departures, coverage = compute(
+            population,
+            sae_data,
+            mobility_statistics,
+            raster=Path(raster),
+            boundaries_path=Path(boundaries),
+            boundary_release=boundary_release,
+            capture_shares=shares.__setitem__,
+            demand_adjustment=demand_adjustment,
+            walking_rates=walking_rates,
+        )
+        total = fsum(departures)
+    except OverflowError as exc:
+        raise ValueError("Walking demand is too large to represent finite daily trips.") from exc
+    if not isfinite(total):
+        raise ValueError("Walking demand is too large to represent finite daily trips.")
+    if checksum(raster) != source["sha256"]:
+        raise ValueError("Population raster changed during demand preparation.")
+    provenance = {
+        "stage": "H",
+        "model_history": [
+            {
+                "stage": "H",
+                "model": model,
+                "implementation_version": implementation_version,
+                "parameters": parameters,
+            }
+        ],
+        "study_sha256": study_sha256,
+        "crs": CRS,
+        "demand_unit": "trips/day",
+        "geometry_encoding": "WKB",
+        "source": {
+            "ghsl": source,
+            rate_key: coverage[rate_key],
+            "boundaries": coverage["boundaries"],
+        },
+    }
+    return HarmonizedDemand(
+        tuple(population.metric_population_cells), shares, departures, coverage, provenance
+    )
+
+
+def demand_grid_key(cells):
+    return signature([(cell_id, polygon.wkb_hex) for polygon, cell_id, _ in cells])
+
+
+def save_demand(result, logbook_directory):
+    """Write demand and its exact grid as an immutable, versioned bundle."""
+    grid_provenance = dict(result.provenance)
+    grid_provenance.pop("grid_sha256", None)
+    grid_provenance["grid_key"] = demand_grid_key(result.cells)
+    with staging_directory(logbook_directory, COLLECTION) as stage:
+        write_rows(
+            stage / "grid.parquet",
+            with_model_provenance(GRID, grid_provenance),
+            (
+                {
+                    "cell_id": cell_id,
+                    "geometry": polygon.wkb,
+                    "area_m2": polygon.area,
+                    "population": population,
+                }
+                for polygon, cell_id, population in result.cells
+            ),
+        )
+        provenance = {**grid_provenance, "grid_sha256": checksum(stage / "grid.parquet")}
+        write_rows(
+            stage / "demand.parquet",
+            with_model_provenance(DEMAND, provenance),
+            (
+                {**share, "cell_id": cell_id}
+                for cell_id, shares in result.shares.items()
+                for share in shares
+            ),
+        )
+        version = publish_bundle(
+            stage,
+            {
+                "type": COLLECTION,
+                "provenance": provenance,
+                "coverage": result.coverage,
+                "daily_walking_departures": fsum(result.departures),
+            },
+        )
+        return stage.parent / version
+
+
+def load_demand(directory, *, study_sha256=None):
+    """Restore a saved H result without its original raster, workbook or network."""
+    manifest = read_json(safe_file(directory, "manifest.json"))
+    version = manifest.pop("version", None)
+    if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
+        raise ValueError("Unsupported pedestrian demand artifact schema.")
+    if version != signature(manifest):
+        raise ValueError("Pedestrian demand manifest checksum mismatch.")
+    provenance = manifest["provenance"]
+    if provenance["crs"] != CRS or provenance["demand_unit"] != "trips/day":
+        raise ValueError("Unsupported pedestrian demand CRS or units.")
+    if study_sha256 is not None and provenance["study_sha256"] != study_sha256:
+        raise ValueError("Pedestrian demand artifact belongs to a different study.")
+    grid_provenance = dict(provenance)
+    grid_sha256 = grid_provenance.pop("grid_sha256")
+    if grid_sha256 != manifest["files"]["grid.parquet"]["sha256"]:
+        raise ValueError("Pedestrian demand grid identity mismatch.")
+    tables = []
+    for filename, schema, expected in (
+        ("grid.parquet", GRID, grid_provenance),
+        ("demand.parquet", DEMAND, provenance),
+    ):
+        path = safe_file(directory, filename)
+        if checksum(path) != manifest["files"][filename]["sha256"]:
+            raise ValueError(f"Pedestrian demand checksum mismatch: {filename}.")
+        table = pq.read_table(path)
+        if not table.schema.equals(with_model_provenance(schema, expected), check_metadata=True):
+            raise ValueError(f"Pedestrian demand schema or provenance mismatch: {filename}.")
+        tables.append(table)
+    grid, demand = tables
+    cells = tuple(
+        (from_wkb(row["geometry"]), row["cell_id"], row["population"]) for row in grid.to_pylist()
+    )
+    if demand_grid_key(cells) != provenance["grid_key"]:
+        raise ValueError("Saved pedestrian demand grid geometry does not match its identity.")
+    shares = {cell_id: [] for _, cell_id, _ in cells}
+    for row in demand.to_pylist():
+        shares[row.pop("cell_id")].append(row)
+    departures = [
+        fsum(row["daily_trips"] for row in rows if row["daily_trips"] is not None)
+        for rows in shares.values()
+    ]
+    if not isclose(fsum(departures), manifest["daily_walking_departures"]):
+        raise ValueError("Saved pedestrian demand does not reconcile with its manifest.")
+    return HarmonizedDemand(cells, shares, departures, manifest["coverage"], provenance, version)
+
+
+def prepare_demand(
+    directory,
+    sae_data=None,
+    boundaries=None,
+    *,
+    boundary_release,
+    model="H0",
+    demand_adjustment=None,
+    walking_rates=None,
+):
+    """Prepare and publish only H from the saved study inputs."""
+    directory = Path(directory).resolve()
+    _demand_model(model)
+    validate_rate_source(sae_data, walking_rates)
+    if boundaries is None:
+        raise ValueError("Municipal boundaries are required to prepare walking demand.")
+    study = safe_file(directory, "study.json")
+    study_sha256 = checksum(study)
+    population = prepare_population_surface(directory, cell_m=150)
+    result = harmonize_demand(
+        population,
+        sae_data,
+        model=model,
+        raster=safe_file(directory, population.metadata["source"]["path"]),
+        boundaries=boundaries,
+        boundary_release=boundary_release,
+        demand_adjustment=demand_adjustment,
+        walking_rates=walking_rates,
+        study_sha256=study_sha256,
+    )
+    if checksum(study) != study_sha256:
+        raise ValueError("Study changed during demand preparation.")
+    root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
+    path = save_demand(result, root / ".logbuch")
+    return {
+        "artifact_path": str(path),
+        "artifact_version": path.name,
+        "model_history": result.provenance["model_history"],
+        "cell_count": len(result.cells),
+        "daily_walking_departures": fsum(result.departures),
+    }

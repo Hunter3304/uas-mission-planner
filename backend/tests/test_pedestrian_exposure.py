@@ -10,9 +10,10 @@ import pytest
 from fastapi.testclient import TestClient
 from shapely.geometry import Point, box, mapping
 
-from uas_planner.acquisition import pedestrian, pedestrian_inputs
+from uas_planner.acquisition import pedestrian, pedestrian_demand, pedestrian_inputs
 from uas_planner.acquisition.pedestrian import product_path, write_product
 from uas_planner.api.app import create_app
+from uas_planner.cli import main
 from uas_planner.core.geodata import checksum
 from uas_planner.core.mid_profiles import (
     DURATION_BINS,
@@ -21,6 +22,7 @@ from uas_planner.core.mid_profiles import (
     mean_interval_overlap,
     window_metadata,
 )
+from uas_planner.core.pedestrian_demand import ScaledDemand
 from uas_planner.core.pedestrian_exposure import (
     DISTANCE_DECAY_M,
     MODEL_VERSION,
@@ -132,7 +134,10 @@ def test_candidate_cap_uses_network_distance_and_deterministic_ties():
         assert [node for _, node, _ in chosen] == expected
 
 
-def test_municipal_allocations_distinguish_partial_and_missing_population(tmp_path, monkeypatch):
+@pytest.mark.parametrize("factor", [1.0, 1.2])
+def test_municipal_allocations_distinguish_partial_and_missing_population(
+    tmp_path, monkeypatch, factor
+):
     workbook, bounds = tmp_path / "workbook", tmp_path / "boundaries"
     for path in (workbook, bounds):
         path.write_text("fixture", encoding="utf-8")
@@ -168,13 +173,34 @@ def test_municipal_allocations_distinguish_partial_and_missing_population(tmp_pa
     monkeypatch.setattr(pedestrian_inputs, "aggregate_native", counts)
     shares = {}
     departures, _ = pedestrian_inputs.estimate_departures(
-        population, "raster", workbook, bounds, "fixture", capture_shares=shares.__setitem__
+        population,
+        "raster",
+        workbook,
+        bounds,
+        "fixture",
+        capture_shares=shares.__setitem__,
+        demand_adjustment=ScaledDemand(factor),
     )
-    assert departures == [6, 0, 0]
+    assert departures == [6 * factor, 0, 0]
     assert {
         cell: [(row["municipality_id"], row["daily_trips"]) for row in rows]
         for cell, rows in shares.items()
-    } == {"partial": [(west, 6), (east, None)], "missing": [(east, None)], "zero": [(east, 0)]}
+    } == {
+        "partial": [(west, 6 * factor), (east, None)],
+        "missing": [(east, None)],
+        "zero": [(east, 0)],
+    }
+    assert [
+        (row["coverage_status"], row["population"], row["baseline_daily_trips"])
+        for rows in shares.values()
+        for row in rows
+    ] == [("partial", 10, 6), ("missing", None, None), ("missing", None, None), ("known", 0, 0)]
+
+
+@pytest.mark.parametrize("factor", [0, -1, float("nan"), float("inf")])
+def test_walking_demand_factor_requires_a_positive_finite_number(factor):
+    with pytest.raises(ValueError, match="finite and strictly positive"):
+        ScaledDemand(factor)
 
 
 def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monkeypatch):
@@ -206,7 +232,8 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
     ]
     monkeypatch.setattr(pedestrian, "study_osm", lambda *_: (graph, destinations, {}))
 
-    def estimate(*_, capture_shares):
+    def estimate(*_, capture_shares, demand_adjustment, **_inputs):
+        assert demand_adjustment is None
         for (_, cell_id, _), contributions in zip(
             cells, [[(20, 8), (10, 4)], [(0, 0)], [(10, 9)], [(4, 3)], [(0, None)]], strict=True
         ):
@@ -224,9 +251,18 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
             )
         return [12, 0, 9, 3, 0], {"sae": {}, "boundaries": {}, "municipalities": []}
 
-    monkeypatch.setattr(pedestrian, "estimate_departures", estimate)
+    monkeypatch.setattr(pedestrian_demand, "estimate_departures", estimate)
     default = pedestrian.prepare_product(study, "workbook", "bounds", boundary_release="fixture")
     snapshot = product_path(study).read_bytes()
+    identity = pedestrian.prepare_product(
+        study,
+        "workbook",
+        "bounds",
+        boundary_release="fixture",
+        artifacts_only=True,
+        demand_adjustment=ScaledDemand(1.0),
+    )
+    assert identity["artifact_version"] == default["artifact_version"]
     variant = pedestrian.prepare_product(
         study,
         "workbook",
@@ -274,6 +310,130 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
             assert reference["version"] == bundle.name
         else:
             assert reference is None
+
+
+def test_cell_adjustment_applies_before_merging_walk_origins(tmp_path, monkeypatch):
+    monkeypatch.delenv("UAS_DATA_DIR", raising=False)
+    study = tmp_path / "hannover"
+    study.mkdir()
+    (study / "study.json").write_text('{"config":{"region_id":"hannover-lehrte-5km"}}')
+    raster = study / "population.tif"
+    raster.write_bytes(b"mock GHSL")
+    x, y = 550000, 5800000
+    cells = [
+        (box(x - 1, y - 4, x + 1, y - 2), "A", 100),
+        (box(x - 1, y - 2, x + 1, y), "B", 100),
+        (box(x - 1, y, x + 1, y + 2), "fallback", 20),
+    ]
+    footprint = box(x - 1, y - 4, x + 26, y + 2)
+    population = SimpleNamespace(
+        metric_population_cells=cells,
+        metadata={
+            "source": {"path": raster.name, "sha256": checksum(raster)},
+            "observed_estimated_people": 220,
+            "study_boundary_metric": mapping(footprint),
+        },
+    )
+    code = "01234567"
+    monkeypatch.setattr(pedestrian, "prepare_population_surface", lambda *_, **__: population)
+    monkeypatch.setattr(
+        pedestrian_inputs, "municipal_boundaries", lambda *_: ({code: footprint}, {code: "M"}, 0, 0)
+    )
+    monkeypatch.setattr(pedestrian_inputs, "municipal_rates", lambda *_: {code: 1.0})
+    monkeypatch.setattr(pedestrian_inputs.rasterio, "open", lambda *_: nullcontext())
+    graph = nx.Graph()
+    graph.add_edge((x, y, "0"), (x + 25, y, "0"), length=25, shelter="outdoor")
+    monkeypatch.setattr(
+        pedestrian, "study_osm", lambda *_: (graph, [(Point(x + 25, y), ("work",))], {})
+    )
+
+    class CellAdjustment:
+        factors = {"A": 1.2, "B": 0.9}
+
+        def adjust(self, cell_id, municipality_id, daily_trips):
+            assert municipality_id == code
+            return self.factors.get(cell_id, 1.0) * daily_trips
+
+        def configuration(self):
+            return {"type": "test-cell-factors", "version": 1, "factors": self.factors}
+
+    adjustment = CellAdjustment()
+    result = pedestrian.prepare_product(
+        study,
+        raster,
+        raster,
+        boundary_release="fixture",
+        artifacts_only=True,
+        demand_adjustment=adjustment,
+    )
+    bundle = Path(result["artifact_path"])
+    origins = pq.read_table(bundle / "walking_origin_allocations.parquet").to_pylist()
+    assert [row["cell_id"] for row in origins] == ["A", "B", "fallback"]
+    assert [row["allocated_population"] for row in origins] == [100, 100, 20]
+    assert [row["daily_trips"] for row in origins] == pytest.approx([120, 90, 20])
+    paths = pq.read_table(bundle / "walking_paths.parquet").to_pylist()
+    assert len(paths) == 1
+    assert {row["origin_id"] for row in origins} == {paths[0]["origin_id"]}
+    assert paths[0]["daily_trips"] == pytest.approx(230)
+    manifest = json.loads((bundle / "manifest.json").read_bytes())
+    assert manifest["parameters"]["demand_adjustment"] == adjustment.configuration()
+    assert (
+        "after the configured adjustment" in manifest["walking_origin_allocations"]["daily_trips"]
+    )
+
+    def reject_walking_network(*_):
+        pytest.fail("The H stage must run without a walking network.")
+
+    monkeypatch.setattr(pedestrian, "study_osm", reject_walking_network)
+    monkeypatch.setattr(
+        pedestrian_demand, "prepare_population_surface", lambda *_, **__: population
+    )
+    h0 = pedestrian_demand.prepare_demand(study, raster, raster, boundary_release="fixture")
+    adjusted = pedestrian_demand.prepare_demand(
+        study, raster, raster, boundary_release="fixture", demand_adjustment=adjustment
+    )
+    assert h0["artifact_version"] != adjusted["artifact_version"]
+    original, corrected = (
+        pedestrian_demand.load_demand(result["artifact_path"]) for result in (h0, adjusted)
+    )
+    assert original.departures == [100, 100, 20]
+    assert corrected.departures == pytest.approx([120, 90, 20])
+    assert corrected.shares["A"][0]["baseline_daily_trips"] == 100
+    assert corrected.shares["A"][0]["coverage_status"] == "known"
+    assert corrected.provenance["grid_key"] == original.provenance["grid_key"]
+    assert corrected.provenance["model_history"][0]["model"] == "H0"
+    assert corrected.provenance["model_history"][0]["parameters"] == {
+        "demand_adjustment": adjustment.configuration()
+    }
+    assert pedestrian_demand.save_demand(corrected, tmp_path / ".logbuch") == Path(
+        adjusted["artifact_path"]
+    )
+    demand_file = Path(adjusted["artifact_path"]) / "demand.parquet"
+    metadata = pq.read_schema(demand_file).metadata
+    assert json.loads(metadata[b"uas_model_provenance"]) == corrected.provenance
+    with pytest.raises(ValueError, match="different study"):
+        pedestrian_demand.load_demand(adjusted["artifact_path"], study_sha256="wrong")
+    with demand_file.open("ab") as stream:
+        stream.write(b"altered")
+    with pytest.raises(ValueError, match="checksum mismatch: demand.parquet"):
+        pedestrian_demand.load_demand(adjusted["artifact_path"])
+
+
+def test_standalone_h_cli_rejects_reserved_models_before_preparation(tmp_path, capsys):
+    args = [
+        "study-pedestrian-demand",
+        str(tmp_path),
+        "--mid-workbook",
+        "workbook",
+        "--boundaries",
+        "boundaries",
+        "--boundary-release",
+        "fixture",
+        "--model",
+        "H2",
+    ]
+    assert main(args) == 1
+    assert "Unsupported pedestrian demand model: H2" in capsys.readouterr().err
 
 
 def test_precomputed_api_uses_common_scale_and_reports_stale_or_missing_product(tmp_path):

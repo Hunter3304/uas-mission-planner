@@ -2,14 +2,16 @@
 
 from math import fsum, isfinite
 
+import pyarrow.compute as pc
 from pyproj import CRS, Transformer
-from shapely import STRtree, intersection, union_all
+from shapely import STRtree, from_wkb, intersection, union_all
 from shapely import length as lengths
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian import read_pedestrian_product
-from uas_planner.core.geodata import signature
+from uas_planner.acquisition.pedestrian_exposure import CELL_FILE, EXPOSURE_FILE
+from uas_planner.core.geodata import checksum, safe_file, signature
 from uas_planner.core.line_parts import partition_line
 from uas_planner.core.mid_profiles import window_metadata
 
@@ -21,6 +23,25 @@ EXPOSURE_FIELD = "pedestrian_exposure_m"
 DEFAULT_GRID_M = 500
 DEFAULT_SEARCH_SECONDS = 30
 CONTACT_M = 1e-6
+
+
+def _saved_exposure_cells(exposure, window):
+    rows = exposure.parquet(EXPOSURE_FILE).read(
+        columns=["window_id", "cell_id", "density_people_km2", "coverage_status", "coverage_reason"]
+    )
+    selected = rows.filter(pc.equal(rows["window_id"], window)).to_pylist()
+    grid = exposure.parquet(CELL_FILE).read().to_pylist()
+    if not grid or len(grid) != len(selected):
+        raise ValueError(f"Pedestrian exposure window {window} does not cover the saved grid.")
+    for cell, row in zip(grid, selected, strict=True):
+        density = row["density_people_km2"]
+        if (
+            cell["cell_id"] != row["cell_id"]
+            or (row["coverage_reason"] is None) != (density is not None)
+            or row["coverage_status"] != ("known" if density is not None else "unresolved")
+        ):
+            raise ValueError("The pedestrian exposure and grid coverage do not agree.")
+        yield from_wkb(cell["geometry"]), cell["cell_id"], cell["area_m2"], density
 
 
 class PedestrianRouteCost:
@@ -37,8 +58,8 @@ class PedestrianRouteCost:
         *,
         distance_weight=DEFAULT_DISTANCE_WEIGHT,
         exposure_weight=DEFAULT_EXPOSURE_WEIGHT,
+        exposure_bundle=None,
     ):
-        product, identity = read_pedestrian_product(directory)
         self.safety_distance_m = clearance
         self.distance_weight = distance_weight
         self.exposure_weight = exposure_weight
@@ -46,29 +67,55 @@ class PedestrianRouteCost:
         self.polygons = []
         self.densities = []
         self.ids = []
-        for cell, people in zip(
-            product["cells"], product["windows"][window]["mean_people"], strict=True
-        ):
-            area = cell["area_m2"]
-            if (
-                not isfinite(area)
-                or area <= 0
-                or people is not None
-                and (not isfinite(people) or people < 0)
+        if exposure_bundle is None:
+            product, identity = read_pedestrian_product(directory)
+            for cell, people in zip(
+                product["cells"], product["windows"][window]["mean_people"], strict=True
             ):
-                raise ValueError("Invalid pedestrian grid dimensions or count.")
-            self.polygons.append(transform(self.forward, shape(cell["geometry"])))
-            self.densities.append(None if people is None else people * 1_000_000 / area)
-            self.ids.append(cell["id"])
+                area = cell["area_m2"]
+                if (
+                    not isfinite(area)
+                    or area <= 0
+                    or people is not None
+                    and (not isfinite(people) or people < 0)
+                ):
+                    raise ValueError("Invalid pedestrian grid dimensions or count.")
+                self.polygons.append(transform(self.forward, shape(cell["geometry"])))
+                self.densities.append(None if people is None else people * 1_000_000 / area)
+                self.ids.append(cell["id"])
+            product_key = signature(product)
+            model_version = product["version"]
+            study_sha256 = product["study_sha256"]
+        else:
+            saved = exposure_bundle.manifest
+            artifact = saved["provenance"]
+            study_sha256 = artifact["study_sha256"]
+            if study_sha256 != checksum(safe_file(directory, "study.json")):
+                raise ValueError("Pedestrian exposure artifact belongs to a different study.")
+            for polygon, cell_id, area, density in _saved_exposure_cells(exposure_bundle, window):
+                if (
+                    polygon.is_empty
+                    or not isfinite(area)
+                    or area <= 0
+                    or density is not None
+                    and (not isfinite(density) or density < 0)
+                ):
+                    raise ValueError("Invalid saved pedestrian grid dimensions or density.")
+                self.polygons.append(polygon)
+                self.densities.append(density)
+                self.ids.append(cell_id)
+            identity = product_key = saved["version"]
+            model_version = artifact["model_history"][-1]["model"]
         self.tree = STRtree(self.polygons)
         self.provenance = {
             "rules_version": "pedestrian-distance-v2",
             "window": window_metadata(window),
             "layer_identity": f"{identity}:{window}",
-            "product_key": signature(product),
-            "model_version": product["version"],
-            "study_sha256": product["study_sha256"],
+            "product_key": product_key,
+            "model_version": model_version,
+            "study_sha256": study_sha256,
             "reference_density_people_per_km2": REFERENCE_DENSITY,
+            **({"artifact_version": product_key} if exposure_bundle is not None else {}),
         }
 
     def evaluate(self, coordinates, *, input_crs="EPSG:4326"):
