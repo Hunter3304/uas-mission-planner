@@ -152,8 +152,12 @@ def validate_destination_limit(max_destinations):
         raise ValueError("max_destinations must be a positive integer.")
 
 
-def nearby_destinations(graph, origin, destination_nodes, *, max_destinations=DESTINATION_LIMIT):
+def nearby_destinations(
+    graph, origin, destination_nodes, *, max_destinations=DESTINATION_LIMIT, walk_limit_m=None
+):
     """Settle routes only as far as the nearest eligible destinations."""
+    if walk_limit_m is None:
+        walk_limit_m = WALK_LIMIT_M
     previous = {}
     distances = {origin: 0.0}
     queue = [(0.0, origin)]
@@ -166,7 +170,7 @@ def nearby_destinations(graph, origin, destination_nodes, *, max_destinations=DE
             chosen.append((distance, node, destination_nodes[node]))
         for neighbor, edge in graph[node].items():
             length = distance + edge["length"]
-            if length <= WALK_LIMIT_M and length < distances.get(neighbor, float("inf")):
+            if length <= walk_limit_m and length < distances.get(neighbor, float("inf")):
                 distances[neighbor] = length
                 previous[neighbor] = node
                 heappush(queue, (length, neighbor))
@@ -191,6 +195,8 @@ def assign_walking_paths(
     capture_origin=None,
     visit_origin=None,
     tree=None,
+    select_destinations=nearby_destinations,
+    weight_paths=True,
 ):
     """Assign origins and destinations, with optional path streaming for consumers."""
     validate_destination_limit(max_destinations)
@@ -290,7 +296,7 @@ def assign_walking_paths(
             raise ValueError("Walking path does not match the assigned distance.")
 
     for origin, origins in origin_departures.items():
-        candidates, previous = nearby_destinations(
+        candidates, previous = select_destinations(
             graph, origin, destination_nodes, max_destinations=max_destinations
         )
         departures = fsum(budget for _, budget in origins)
@@ -301,18 +307,21 @@ def assign_walking_paths(
                 unassigned[index] = ("no_reachable_destination", budget)
             continue
         if capture is not None:
-            weights, weight_sum = destination_weights(candidates, DISTANCE_DECAY_M)
-            for (distance, node, capacity), weight in zip(candidates, weights, strict=True):
+            if weight_paths:
+                weights, weight_sum = destination_weights(candidates, DISTANCE_DECAY_M)
+            for index, (distance, node, capacity) in enumerate(candidates):
+                path = {
+                    "path_id": f"{node_ids[origin]}:{node_ids[node]}",
+                    "origin_id": node_ids[origin],
+                    "destination_id": node_ids[node],
+                    "destination_type": sorted(destination_types[node]),
+                    "path_length_m": distance,
+                    "destination_attractiveness": capacity,
+                }
+                if weight_paths:
+                    path["daily_trips"] = departures * weights[index] / weight_sum
                 capture(
-                    {
-                        "path_id": f"{node_ids[origin]}:{node_ids[node]}",
-                        "origin_id": node_ids[origin],
-                        "destination_id": node_ids[node],
-                        "destination_type": sorted(destination_types[node]),
-                        "daily_trips": departures * weight / weight_sum,
-                        "path_length_m": distance,
-                        "destination_attractiveness": capacity,
-                    },
+                    path,
                     ordered_path(origin, node, previous, distance),
                 )
         if visit_origin is not None:

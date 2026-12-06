@@ -44,6 +44,8 @@ SEGMENT_FILE = "walking_segments.parquet"
 ORIGIN_FILE = "walking_origin_allocations.parquet"
 UNASSIGNED_FILE = "walking_unassigned_demand.parquet"
 COVERAGE_FILE = "walking_coverage.parquet"
+WEIGHTS_FILE = "walking_path_weights.parquet"
+WEIGHTS = pa.schema([("path_id", pa.string()), ("selection_weight", pa.float64())])
 UNASSIGNED = pa.schema(
     [("cell_id", pa.string()), ("reason", pa.string()), ("daily_trips", pa.float64())]
 )
@@ -81,7 +83,7 @@ class SavedDestinationAssignment:
 
     def parquet(self, name):
         """Open a verified table for batch replay."""
-        if name not in _SCHEMAS:
+        if name not in assignment_schemas(self.manifest):
             raise ValueError(f"Unknown pedestrian assignment table: {name}.")
         return pq.ParquetFile(safe_file(self.directory, name))
 
@@ -292,6 +294,12 @@ def prepare_assignment(
         }
 
 
+def assignment_schemas(manifest):
+    if WEIGHTS_FILE in manifest["files"]:
+        return {**_SCHEMAS, WEIGHTS_FILE: WEIGHTS}
+    return _SCHEMAS
+
+
 def load_assignment(directory, *, study_sha256=None):
     """Verify a saved D result and make its tables available without H or OSM."""
     directory = Path(directory).resolve()
@@ -310,7 +318,7 @@ def load_assignment(directory, *, study_sha256=None):
         raise ValueError("Unsupported pedestrian assignment CRS or units.")
     if study_sha256 is not None and provenance["study_sha256"] != study_sha256:
         raise ValueError("Pedestrian assignment artifact belongs to a different study.")
-    for name, schema in _SCHEMAS.items():
+    for name, schema in assignment_schemas(manifest).items():
         path = safe_file(directory, name)
         if checksum(path) != manifest["files"][name]["sha256"]:
             raise ValueError(f"Pedestrian assignment checksum mismatch: {name}.")
