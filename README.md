@@ -137,6 +137,9 @@ GeoJSON, including its exposure metadata.
 - Run demand, destination choice, exposure, and route optimization as
   independent stages. Reuse a saved stage bundle when changing an input or
   model for a later stage. [Stage commands and examples](doc/iteration/iteration-023/outcome.md)
+- Select nearest or distance-stratified walking destinations, export spatial
+  A1, and apply destination weights from the saved A1 bundle.
+  [D.1 and D.2 commands](doc/iteration/iteration-024/outcome.md#running-d1-and-d2)
 - Find the Parquet bundles used by a run, inspect or reuse its ABIT* seed, and
   export recorded attempts.
   [Route logbook](doc/setup.md#route-logbook) · [Benchmark](doc/iteration/iteration-018/outcome.md)

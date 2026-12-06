@@ -2,6 +2,25 @@
 
 ## Current status
 
+### Iteration 024 walking destination implementation and local verification (2026-12-05)
+
+- The [plan](doc/plan/iteration-024.md) records six stratified cases, with K6
+  and K20 each run at 2.5, 5, and 10 km. The revised strategy uses four equal
+  distance bands and equal candidate quota shares. Tied remainder slots
+  rotate by origin when K is indivisible by four.
+  Keep the existing D0 weighting rule for the D.2 replay of each D.1 spatial A1.
+- Select `knn` or `stratified` at run time through `study-pedestrian-candidates`.
+  Both strategies share the spatial A1 schema and the `study-pedestrian-weight`
+  D.2 consumer. The [outcome](doc/iteration/iteration-024/outcome.md) records
+  usage and verification of the eight cases.
+- Use `NIGHTFAST/D/D.1/` for spatial A1 and `NIGHTFAST/D/D.2/` for the
+  corresponding weighted D assignments. Archive filenames identify the
+  strategy, K, and walking-network distance limit.
+- The Iteration 023 K6 archive and Iteration 022 K20 archive were checked
+  against their recorded checksums. Study and OSM inputs, origin allocations,
+  and the K6 subset of K20 paths and segments match. Both controls reproduced
+  their archived path-level trip allocations exactly under D.2 replay.
+
 ### Iteration 023 release approved (2026-12-04)
 
 - The user authorized pushing the staged pedestrian model interfaces and

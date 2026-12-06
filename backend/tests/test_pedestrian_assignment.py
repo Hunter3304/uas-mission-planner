@@ -6,9 +6,15 @@ import pytest
 from shapely.geometry import Point, box
 
 from uas_planner.acquisition import pedestrian_assignment as assignment
+from uas_planner.acquisition import pedestrian_candidate_paths as candidates
 from uas_planner.acquisition.pedestrian_demand import HarmonizedDemand, save_demand
 from uas_planner.cli import main
 from uas_planner.core.geodata import checksum
+from uas_planner.core.pedestrian_candidates import (
+    band_quotas,
+    candidate_parameters,
+    destination_selector,
+)
 
 
 def test_standalone_d0_replays_saved_demand_and_preserves_coverage(tmp_path, monkeypatch, capsys):
@@ -117,9 +123,85 @@ def test_standalone_d0_replays_saved_demand_and_preserves_coverage(tmp_path, mon
         assert json.loads(paths.schema_arrow.metadata[b"uas_model_provenance"]) == provenance
         assert paths.read()["daily_trips"].to_pylist() == pytest.approx([10 * factor])
 
+    monkeypatch.setattr(candidates, "study_osm", assignment.study_osm)
+    spatial_cmd = ["study-pedestrian-candidates", str(study), "--demand-bundle", str(h0)]
+    for strategy, args in (("knn", []), ("stratified", ["--strategy", "stratified"])):
+        assert main([*spatial_cmd, *args]) == 0
+        spatial = json.loads(capsys.readouterr().out)
+        manifest, tables = candidates.load_candidates(spatial["artifact_path"])
+        assert manifest["provenance"]["model_history"][-1]["model"] == strategy
+        assert "daily_trips" not in tables[assignment.PATH_FILE].schema_arrow.names
+        assert (
+            main(
+                [
+                    "study-pedestrian-weight",
+                    "--a1-bundle",
+                    spatial["artifact_path"],
+                    "--output-root",
+                    str(tmp_path),
+                ]
+            )
+            == 0
+        )
+        weighted = json.loads(capsys.readouterr().out)
+        final = assignment.load_assignment(weighted["artifact_path"])
+        expected = assignment.load_assignment(baseline["artifact_path"])
+        for name in (assignment.PATH_FILE, assignment.SEGMENT_FILE, assignment.COVERAGE_FILE):
+            assert final.parquet(name).read().equals(expected.parquet(name).read())
+        assert final.parquet(assignment.WEIGHTS_FILE).read()["selection_weight"].to_pylist() == [1]
+        assert final.manifest["unassigned_daily_trips"] == 14
+        assert (
+            final.manifest["provenance"]["upstream"]["D.1"]["artifact_version"]
+            == manifest["version"]
+        )
+
     with pytest.raises(ValueError, match="different study"):
         assignment.load_assignment(baseline["artifact_path"], study_sha256="wrong")
     with (Path(baseline["artifact_path"]) / assignment.SEGMENT_FILE).open("ab") as stream:
         stream.write(b"altered")
     with pytest.raises(ValueError, match="checksum mismatch: walking_segments.parquet"):
         assignment.load_assignment(baseline["artifact_path"])
+
+
+@pytest.mark.parametrize("limit", [2500, 5000, 10000])
+@pytest.mark.parametrize("cap, expected", [(6, [2, 2, 1, 1]), (20, [5, 5, 5, 5])])
+def test_stratified_selection_scales_each_band_and_obeys_the_limit(limit, cap, expected):
+    origin = (0, 0, "0")
+    graph = nx.Graph()
+    eligible = {origin: 10}
+    starts = [0, limit * 0.25, limit * 0.50, limit * 0.75]
+    ends = [*starts[1:], limit]
+    for start, end in zip(starts, ends, strict=True):
+        for index in range(10):
+            length = start + (end - start) * index / 10
+            node = (length, 1, "0")
+            graph.add_edge(origin, node, length=length)
+            eligible[node] = 2
+    at_limit = (limit, 1, "0")
+    outside = (limit + 1, 1, "0")
+    graph.add_edge(origin, at_limit, length=limit)
+    graph.add_edge(origin, outside, length=limit + 1)
+    eligible.update({at_limit: 2, outside: 2, (10, 10, "0"): 2})
+    parameters = candidate_parameters("stratified", cap, limit, 42)
+    select = destination_selector(graph, parameters)
+    chosen, predecessors = select(graph, origin, eligible, max_destinations=cap)
+    assert select(graph, origin, eligible, max_destinations=cap) == (chosen, predecessors)
+    assert [
+        sum(start <= distance < end or distance == end == limit for distance, _, _ in chosen)
+        for start, end in zip(starts, ends, strict=True)
+    ] == expected
+    assert all(predecessors[node] == origin for _, node, _ in chosen)
+    sparse = destination_selector(graph, parameters)
+    assert sparse(graph, origin, {at_limit: 2, outside: 2}, max_destinations=cap)[0] == [
+        (limit, at_limit, 2)
+    ]
+
+
+def test_equal_band_quotas_rotate_extra_slots_and_refill_empty_bands():
+    rotations = [band_quotas(6, [10, 10, 10, 10], rotation=offset) for offset in range(4)]
+    assert rotations == [[2, 2, 1, 1], [1, 2, 2, 1], [1, 1, 2, 2], [2, 1, 1, 2]]
+    assert band_quotas(6, [0, 9, 9, 9]) == [0, 2, 2, 2]
+    for cap in (1, 3, 7, 9, 23):
+        quotas = band_quotas(cap, [cap] * 4)
+        assert sum(quotas) == cap
+        assert max(quotas) - min(quotas) <= 1

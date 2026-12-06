@@ -1,0 +1,373 @@
+"""Export spatial A1 paths and replay them through the D0 choice model."""
+
+from collections import defaultdict
+from itertools import groupby
+from math import fsum, isclose, isfinite
+from os import environ
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from uas_planner.acquisition.pedestrian_artifacts import (
+    CELLS,
+    ORIGIN_ALLOCATIONS,
+    PATHS,
+    SEGMENTS,
+    checked_segments,
+    walking_origin_rows,
+)
+from uas_planner.acquisition.pedestrian_assignment import (
+    COLLECTION as ASSIGNMENT_COLLECTION,
+)
+from uas_planner.acquisition.pedestrian_assignment import (
+    COVERAGE,
+    COVERAGE_FILE,
+    ORIGIN_FILE,
+    PATH_FILE,
+    SEGMENT_FILE,
+    UNASSIGNED,
+    UNASSIGNED_FILE,
+    WEIGHTS,
+    WEIGHTS_FILE,
+)
+from uas_planner.acquisition.pedestrian_demand import CRS, load_demand
+from uas_planner.acquisition.pedestrian_network import study_osm
+from uas_planner.core.geodata import checksum, read_json, safe_file, signature
+from uas_planner.core.pedestrian_candidates import (
+    DEFAULT_SEED,
+    candidate_parameters,
+    destination_selector,
+)
+from uas_planner.core.pedestrian_exposure import (
+    DESTINATION_ATTRACTIVENESS_RULE,
+    DESTINATION_LIMIT,
+    DISTANCE_DECAY_EXPONENT,
+    DISTANCE_DECAY_M,
+    SNAP_LIMIT_M,
+    WALK_LIMIT_M,
+    assign_walking_paths,
+    destination_weights,
+)
+from uas_planner.storage.artifacts import (
+    ParquetRows,
+    publish_bundle,
+    staging_directory,
+    with_model_provenance,
+    write_rows,
+)
+from uas_planner.storage.logbook import data_root
+
+COLLECTION = "pedestrian-candidates"
+CELL_FILE = "exposure_cells.parquet"
+SPATIAL_PATHS = PATHS.remove(PATHS.get_field_index("daily_trips"))
+SPATIAL_CELLS = CELLS.append(pa.field("uncertain_path_shelter", pa.bool_()))
+SCHEMAS = {
+    CELL_FILE: SPATIAL_CELLS,
+    ORIGIN_FILE: ORIGIN_ALLOCATIONS,
+    PATH_FILE: SPATIAL_PATHS,
+    SEGMENT_FILE: SEGMENTS,
+}
+
+
+def candidate_provenance(demand, parameters, source):
+    upstream = demand.provenance
+    return {
+        "stage": "D.1",
+        "model_history": [
+            *upstream["model_history"],
+            {
+                "stage": "D.1",
+                "model": parameters["strategy"],
+                "implementation_version": 2 if parameters["strategy"] == "stratified" else 1,
+                "parameters": {
+                    **parameters,
+                    "snap_limit_m": SNAP_LIMIT_M,
+                    "destination_attractiveness_rule": DESTINATION_ATTRACTIVENESS_RULE,
+                },
+            },
+        ],
+        "upstream": {"H": {"artifact_version": demand.artifact_version, "provenance": upstream}},
+        "study_sha256": upstream["study_sha256"],
+        "grid_key": upstream["grid_key"],
+        "crs": CRS,
+        "demand_unit": "trips/day",
+        "distance_unit": "m",
+        "geometry_encoding": "WKB",
+        "source": source,
+    }
+
+
+def spatial_cells(demand, coverage_rows):
+    for row in coverage_rows:
+        allocations = demand.shares[row["cell_id"]]
+        reason = row["baseline_coverage_reason"]
+        yield {
+            **row,
+            "municipality_id": max(allocations, key=lambda a: a["area_m2"])["municipality_id"],
+            "municipality_allocations": [
+                {
+                    **share,
+                    "population": 0.0 if share["population"] is None else share["population"],
+                }
+                for share in allocations
+            ],
+            "coverage_status": "unresolved" if reason else "known",
+            "coverage_reason": reason,
+        }
+
+
+def copy_parquet(source, target, schema):
+    """Project and restamp a table in record batches."""
+    with pq.ParquetWriter(target, schema, compression="zstd") as writer:
+        for batch in source.iter_batches(columns=schema.names):
+            writer.write_batch(batch.replace_schema_metadata(schema.metadata))
+
+
+def publish_candidates(stage, demand, provenance, *, diagnostics=None):
+    descriptor = {
+        "type": COLLECTION,
+        "provenance": provenance,
+        "daily_walking_departures": fsum(demand.departures),
+        "diagnostics": diagnostics or {},
+        "path_count": pq.ParquetFile(stage / PATH_FILE).metadata.num_rows,
+        "segment_count": pq.ParquetFile(stage / SEGMENT_FILE).metadata.num_rows,
+    }
+    version = publish_bundle(stage, descriptor)
+    return {**descriptor, "artifact_path": str(stage.parent / version), "artifact_version": version}
+
+
+def prepare_candidates(
+    directory,
+    demand_bundle,
+    *,
+    strategy="knn",
+    max_destinations=DESTINATION_LIMIT,
+    walk_limit_m=WALK_LIMIT_M,
+    seed=DEFAULT_SEED,
+    output_root=None,
+    progress=print,
+):
+    """Prepare A1 using the selected strategy, without weighting any path."""
+    parameters = candidate_parameters(strategy, max_destinations, walk_limit_m, seed)
+    directory = Path(directory).resolve()
+    study = safe_file(directory, "study.json")
+    study_sha256 = checksum(study)
+    demand = load_demand(demand_bundle, study_sha256=study_sha256)
+    progress("Reading saved OSM roads and destinations.")
+    graph, destinations, source = study_osm(directory, read_json(study))
+    if not graph or not destinations:
+        raise ValueError("The saved OSM sources yielded no usable walking network or destinations.")
+    provenance = candidate_provenance(demand, parameters, source)
+    schemas = {name: with_model_provenance(schema, provenance) for name, schema in SCHEMAS.items()}
+    root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
+    origin_ids = {}
+    progress(
+        f"Selecting {strategy} walking candidates on {graph.number_of_edges():,} mapped edges."
+    )
+    with staging_directory(root / ".logbuch", COLLECTION) as stage:
+        with (
+            ParquetRows(stage / PATH_FILE, schemas[PATH_FILE]) as paths,
+            ParquetRows(stage / SEGMENT_FILE, schemas[SEGMENT_FILE]) as segments,
+        ):
+
+            def capture(path, pieces):
+                paths.append(path)
+                for piece in checked_segments(path, pieces):
+                    segments.append(piece)
+
+            unavailable, diagnostics, _, uncertain = assign_walking_paths(
+                demand.cells,
+                demand.departures,
+                graph,
+                destinations,
+                max_destinations=max_destinations,
+                select_destinations=destination_selector(graph, parameters),
+                capture=capture,
+                capture_origin=origin_ids.__setitem__,
+                weight_paths=False,
+            )
+        coverage = (
+            {
+                "cell_id": cell_id,
+                "geometry": polygon.wkb,
+                "area_m2": polygon.area,
+                "population": population,
+                "baseline_coverage_reason": unavailable.get(index),
+                "uncertain_path_shelter": index in uncertain,
+            }
+            for index, (polygon, cell_id, population) in enumerate(demand.cells)
+        )
+        write_rows(stage / CELL_FILE, schemas[CELL_FILE], spatial_cells(demand, coverage))
+        write_rows(
+            stage / ORIGIN_FILE,
+            schemas[ORIGIN_FILE],
+            walking_origin_rows(demand.shares, origin_ids),
+        )
+        if checksum(study) != study_sha256:
+            raise ValueError("Study changed during candidate preparation.")
+        return publish_candidates(stage, demand, provenance, diagnostics=diagnostics)
+
+
+def load_candidates(directory):
+    directory = Path(directory).resolve()
+    manifest = read_json(safe_file(directory, "manifest.json"))
+    content = {key: value for key, value in manifest.items() if key != "version"}
+    if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
+        raise ValueError("Unsupported spatial A1 bundle schema.")
+    if manifest.get("version") != signature(content) or manifest["files"].keys() != SCHEMAS.keys():
+        raise ValueError("Spatial A1 manifest checksum or table list mismatch.")
+    provenance = manifest["provenance"]
+    if (provenance["crs"], provenance["distance_unit"], provenance["demand_unit"]) != (
+        CRS,
+        "m",
+        "trips/day",
+    ):
+        raise ValueError("Unsupported spatial A1 CRS or units.")
+    tables = {}
+    for name, schema in SCHEMAS.items():
+        path = safe_file(directory, name)
+        if checksum(path) != manifest["files"][name]["sha256"]:
+            raise ValueError(f"Spatial A1 checksum mismatch: {name}.")
+        table = pq.ParquetFile(path)
+        expected = with_model_provenance(schema, provenance)
+        if (
+            not table.schema_arrow.equals(schema)
+            or table.schema_arrow.metadata != expected.metadata
+        ):
+            raise ValueError(f"Spatial A1 schema or provenance mismatch: {name}.")
+        tables[name] = table
+    return manifest, tables
+
+
+def weight_candidates(a1_bundle, *, output_root=None):
+    """Publish the final D assignment from the spatial A1 and H0 origin demand."""
+    a1, tables = load_candidates(a1_bundle)
+    upstream = a1["provenance"]
+    source_parameters = upstream["model_history"][-1]["parameters"]
+    provenance = {
+        **upstream,
+        "stage": "D",
+        "model_history": [
+            *upstream["model_history"],
+            {
+                "stage": "D",
+                "model": "D0",
+                "implementation_version": 1,
+                "parameters": {
+                    **source_parameters,
+                    "distance_decay_m": DISTANCE_DECAY_M,
+                    "distance_decay_exponent": DISTANCE_DECAY_EXPONENT,
+                },
+            },
+        ],
+        "upstream": {**upstream["upstream"], "D.1": {"artifact_version": a1["version"]}},
+    }
+    cells = tables[CELL_FILE].read().to_pylist()
+    population = {row["cell_id"]: row["population"] for row in cells}
+    origin_totals = defaultdict(list)
+    cell_totals = defaultdict(list)
+    origin_by_cell = {}
+    for row in tables[ORIGIN_FILE].read().to_pylist():
+        cell_id, origin = row["cell_id"], row["origin_id"]
+        if cell_id not in population or origin_by_cell.setdefault(cell_id, origin) != origin:
+            raise ValueError("Spatial A1 origin mapping does not match the grid.")
+        trips = row["daily_trips"]
+        if trips is not None:
+            if not isfinite(trips) or trips < 0:
+                raise ValueError("Spatial A1 contains invalid daily trips.")
+            cell_totals[cell_id].append(trips)
+    demand_by_cell = {cell_id: fsum(amounts) for cell_id, amounts in cell_totals.items()}
+    for cell_id, trips in demand_by_cell.items():
+        if trips and population[cell_id] is not None and origin_by_cell[cell_id] is not None:
+            origin_totals[origin_by_cell[cell_id]].append(trips)
+
+    def schema(base):
+        return with_model_provenance(base, provenance)
+
+    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
+    with staging_directory(root / ".logbuch", ASSIGNMENT_COLLECTION) as stage:
+        assigned = _weight_paths(tables[PATH_FILE], origin_totals, source_parameters, stage, schema)
+        unassigned = []
+        for cell_id, amount in demand_by_cell.items():
+            origin = origin_by_cell[cell_id]
+            if not amount or origin in assigned:
+                continue
+            if population[cell_id] is None:
+                reason = "incomplete_ghsl"
+            elif origin is None:
+                reason = "no_mapped_connection"
+            else:
+                reason = "no_reachable_destination"
+            unassigned.append({"cell_id": cell_id, "reason": reason, "daily_trips": amount})
+        assigned_total = fsum(assigned.values())
+        unassigned_total = fsum(row["daily_trips"] for row in unassigned)
+        total = a1["daily_walking_departures"]
+        if not isclose(total, assigned_total + unassigned_total, abs_tol=1e-7):
+            raise ValueError("D.2 assignment does not reconcile with the A1 daily demand.")
+        write_rows(stage / UNASSIGNED_FILE, schema(UNASSIGNED), unassigned)
+        write_rows(
+            stage / COVERAGE_FILE,
+            schema(COVERAGE),
+            ({**row, "baseline_coverage_reason": row["coverage_reason"]} for row in cells),
+        )
+        copy_parquet(tables[SEGMENT_FILE], stage / SEGMENT_FILE, schema(SEGMENTS))
+        copy_parquet(tables[ORIGIN_FILE], stage / ORIGIN_FILE, schema(ORIGIN_ALLOCATIONS))
+        descriptor = {
+            "type": ASSIGNMENT_COLLECTION,
+            "provenance": provenance,
+            "diagnostics": a1["diagnostics"],
+            "daily_walking_departures": total,
+            "assigned_daily_trips": assigned_total,
+            "unassigned_daily_trips": unassigned_total,
+            "path_count": a1["path_count"],
+            "segment_count": a1["segment_count"],
+        }
+        version = publish_bundle(stage, descriptor)
+        return {
+            **descriptor,
+            "artifact_path": str(stage.parent / version),
+            "artifact_version": version,
+        }
+
+
+def _weight_paths(table, origin_totals, parameters, stage, schema):
+    assigned = {}
+    rows = (row for batch in table.iter_batches() for row in batch.to_pylist())
+    with (
+        ParquetRows(stage / PATH_FILE, schema(PATHS)) as paths,
+        ParquetRows(stage / WEIGHTS_FILE, schema(WEIGHTS)) as probabilities,
+    ):
+        for origin, group in groupby(rows, key=lambda row: row["origin_id"]):
+            candidates = list(group)
+            if origin in assigned or origin not in origin_totals:
+                raise ValueError("Spatial A1 paths must be grouped by a valid origin with demand.")
+            destinations = {row["destination_id"] for row in candidates}
+            if (
+                len(destinations) != len(candidates)
+                or len(candidates) > parameters["max_destinations"]
+            ):
+                raise ValueError("Spatial A1 contains duplicate or excess destination candidates.")
+            scores = []
+            for row in candidates:
+                length, attractiveness = row["path_length_m"], row["destination_attractiveness"]
+                if (
+                    row["destination_id"] == origin
+                    or not isfinite(length)
+                    or not 0 <= length <= parameters["walk_limit_m"]
+                    or attractiveness <= 0
+                ):
+                    raise ValueError("Spatial A1 contains an invalid candidate path.")
+                scores.append((length, row["destination_id"], attractiveness))
+            weights, weight_sum = destination_weights(scores, DISTANCE_DECAY_M)
+            departures = fsum(origin_totals[origin])
+            allocated = []
+            for row, weight in zip(candidates, weights, strict=True):
+                trips = departures * weight / weight_sum
+                paths.append({**row, "daily_trips": trips})
+                probabilities.append(
+                    {"path_id": row["path_id"], "selection_weight": weight / weight_sum}
+                )
+                allocated.append(trips)
+            assigned[origin] = fsum(allocated)
+    return assigned
