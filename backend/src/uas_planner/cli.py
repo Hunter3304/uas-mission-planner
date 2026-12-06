@@ -9,7 +9,8 @@ from pathlib import Path
 
 from uas_planner import __version__
 from uas_planner.core.area import BoundingBox
-from uas_planner.core.pedestrian_exposure import DESTINATION_LIMIT
+from uas_planner.core.pedestrian_candidates import DEFAULT_SEED, STRATEGIES
+from uas_planner.core.pedestrian_exposure import DESTINATION_LIMIT, WALK_LIMIT_M
 from uas_planner.storage.dataset import load_dataset, save_dataset
 from uas_planner.storage.logbook import RouteLogbook, export_batch
 
@@ -79,7 +80,23 @@ def parser():
     assignment.add_argument(
         "--model", default="D0", help="Destination model ID (default: %(default)s)"
     )
-    for preparation in (exposure, assignment):
+    candidates = commands.add_parser(
+        "study-pedestrian-candidates", help="Generate spatial A1 candidates from a saved H bundle"
+    )
+    candidates.add_argument("directory", type=Path)
+    candidates.add_argument("--demand-bundle", type=Path, required=True)
+    candidates.add_argument("--strategy", choices=STRATEGIES, default="knn")
+    candidates.add_argument("--walk-limit-m", type=float, default=WALK_LIMIT_M)
+    candidates.add_argument(
+        "--seed", type=int, default=DEFAULT_SEED, help="Stratified sampling seed"
+    )
+    candidates.add_argument("--output-root", type=Path)
+    weighting = commands.add_parser(
+        "study-pedestrian-weight", help="Apply D0 destination weights to a spatial A1 bundle"
+    )
+    weighting.add_argument("--a1-bundle", type=Path, required=True)
+    weighting.add_argument("--output-root", type=Path)
+    for preparation in (exposure, assignment, candidates):
         preparation.add_argument(
             "--max-destinations",
             type=int,
@@ -343,6 +360,27 @@ def main(argv=None):
                 max_destinations=args.max_destinations,
                 progress=lambda message: print(message, file=sys.stderr, flush=True),
             )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-candidates":
+            from uas_planner.acquisition.pedestrian_candidate_paths import prepare_candidates
+
+            result = prepare_candidates(
+                args.directory,
+                args.demand_bundle,
+                strategy=args.strategy,
+                max_destinations=args.max_destinations,
+                walk_limit_m=args.walk_limit_m,
+                seed=args.seed,
+                output_root=args.output_root,
+                progress=lambda message: print(message, file=sys.stderr, flush=True),
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-weight":
+            from uas_planner.acquisition.pedestrian_candidate_paths import weight_candidates
+
+            result = weight_candidates(args.a1_bundle, output_root=args.output_root)
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-exposure":
