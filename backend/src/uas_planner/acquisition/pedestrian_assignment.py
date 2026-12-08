@@ -46,6 +46,13 @@ UNASSIGNED_FILE = "walking_unassigned_demand.parquet"
 COVERAGE_FILE = "walking_coverage.parquet"
 WEIGHTS_FILE = "walking_path_weights.parquet"
 WEIGHTS = pa.schema([("path_id", pa.string()), ("selection_weight", pa.float64())])
+DESTINATION_SCORES_FILE = "destination_scores.parquet"
+DESTINATION_SCORES = pa.schema(
+    [("destination_id", pa.string()), ("destination_attractiveness", pa.float64())]
+)
+FLOAT_SCORE_PATHS = PATHS.set(
+    PATHS.get_field_index("destination_attractiveness"), DESTINATION_SCORES.field(1)
+)
 UNASSIGNED = pa.schema(
     [("cell_id", pa.string()), ("reason", pa.string()), ("daily_trips", pa.float64())]
 )
@@ -295,9 +302,16 @@ def prepare_assignment(
 
 
 def assignment_schemas(manifest):
-    if WEIGHTS_FILE in manifest["files"]:
-        return {**_SCHEMAS, WEIGHTS_FILE: WEIGHTS}
-    return _SCHEMAS
+    optional = {WEIGHTS_FILE: WEIGHTS, DESTINATION_SCORES_FILE: DESTINATION_SCORES}
+    return {
+        **_SCHEMAS,
+        **(
+            {PATH_FILE: FLOAT_SCORE_PATHS}
+            if manifest["provenance"].get("destination_attractiveness_storage") == "float64"
+            else {}
+        ),
+        **{name: schema for name, schema in optional.items() if name in manifest["files"]},
+    }
 
 
 def load_assignment(directory, *, study_sha256=None):

@@ -11,7 +11,7 @@ from uas_planner.core.pedestrian_exposure import destination_purposes, walking_g
 GPKG = "osm/features.gpkg"
 
 
-def study_osm(directory, manifest):
+def study_osm(directory, manifest, *, evidence=None):
     """Reuse all roads and destinations already saved in the study, then add POIs."""
     receipts = {record["path"]: record["sha256"] for record in manifest["files"]}
     bounds = tuple(manifest["config"]["bounds"][key] for key in ("west", "south", "east", "north"))
@@ -28,18 +28,21 @@ def study_osm(directory, manifest):
     ).to_crs(25832)
     roads = []
     destinations = {}
+
+    def remember(key, geometry, tags, uses):
+        if geometry is None or geometry.is_empty or not geometry.is_valid:
+            return
+        if uses:
+            destinations[key] = (geometry, uses)
+        if evidence is not None and (uses or tags.get("building")):
+            evidence[key] = (geometry, tags, uses)
+
     for row in frame.itertuples(index=False):
         tags = json.loads(row.tags_json)
         if "highway" in tags:
             roads.append((row.geometry, tags))
         uses = destination_purposes(tags)
-        if (
-            uses
-            and row.geometry is not None
-            and row.geometry.is_valid
-            and not row.geometry.is_empty
-        ):
-            destinations[(row.element_type, str(row.osm_id))] = (row.geometry, uses)
+        remember((row.element_type, str(row.osm_id)), row.geometry, tags, uses)
 
     supplemental = 0
     source_kind = "saved_geopackage"
@@ -80,11 +83,9 @@ def study_osm(directory, manifest):
                 )
                 if key in destinations:
                     continue
-                uses = destination_purposes(pbf_tags(row))
-                geom = row.geometry
-                if uses and geom is not None and geom.is_valid and not geom.is_empty:
-                    destinations[key] = (geom, uses)
-                    supplemental += 1
+                tags = pbf_tags(row)
+                remember(key, row.geometry, tags, destination_purposes(tags))
+                supplemental += key in destinations
         if checksum(path) != receipts[raw]:
             raise ValueError("Saved OSM PBF changed during preparation.")
     if checksum(gpkg) != receipts[GPKG]:

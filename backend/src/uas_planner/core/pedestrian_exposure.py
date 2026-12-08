@@ -147,6 +147,19 @@ def split_edge(start, end, cells, tree):
     return lengths, outside
 
 
+def surface_node_snapper(graph):
+    nodes = sorted(node for node in graph if node[2] == "0")
+    tree = STRtree(points([node[:2] for node in nodes])) if nodes else None
+
+    def snap(point):
+        if tree is None:
+            return None
+        indices = tree.query_nearest(point, max_distance=SNAP_LIMIT_M)
+        return nodes[int(min(indices))] if len(indices) else None
+
+    return nodes, snap
+
+
 def validate_destination_limit(max_destinations):
     if type(max_destinations) is not int or max_destinations < 1:
         raise ValueError("max_destinations must be a positive integer.")
@@ -204,24 +217,12 @@ def assign_walking_paths(
     unavailable = {i: "ghsl_coverage" for i, cell in enumerate(cells) if cell[2] is None}
     missed = Counter()
     unassigned = {}
-    surface_nodes = sorted(node for node in graph if node[2] == "0")
-    node_tree = STRtree(points([node[:2] for node in surface_nodes])) if surface_nodes else None
+    surface_nodes, snap = surface_node_snapper(graph)
     node_ids = (
         {node: str(i) for i, node in enumerate(surface_nodes)}
         if capture is not None or capture_origin is not None
         else {}
     )
-
-    def snap(point):
-        if node_tree is None:
-            return None
-        # STRtree nearest ties are unspecified. Resolve them by the sorted node order.
-        indices, distances = node_tree.query_nearest(
-            point, max_distance=SNAP_LIMIT_M, return_distance=True
-        )
-        if len(indices) == 0 or min(distances) > SNAP_LIMIT_M:
-            return None
-        return surface_nodes[int(min(indices))]
 
     for index, ((polygon, cell_id, _), departures) in enumerate(
         zip(cells, daily_departures, strict=True)

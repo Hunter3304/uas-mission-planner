@@ -23,6 +23,9 @@ from uas_planner.acquisition.pedestrian_assignment import (
 from uas_planner.acquisition.pedestrian_assignment import (
     COVERAGE,
     COVERAGE_FILE,
+    DESTINATION_SCORES,
+    DESTINATION_SCORES_FILE,
+    FLOAT_SCORE_PATHS,
     ORIGIN_FILE,
     PATH_FILE,
     SEGMENT_FILE,
@@ -61,6 +64,9 @@ from uas_planner.storage.logbook import data_root
 COLLECTION = "pedestrian-candidates"
 CELL_FILE = "exposure_cells.parquet"
 SPATIAL_PATHS = PATHS.remove(PATHS.get_field_index("daily_trips"))
+FLOAT_SCORE_SPATIAL_PATHS = FLOAT_SCORE_PATHS.remove(
+    FLOAT_SCORE_PATHS.get_field_index("daily_trips")
+)
 SPATIAL_CELLS = CELLS.append(pa.field("uncertain_path_shelter", pa.bool_()))
 SCHEMAS = {
     CELL_FILE: SPATIAL_CELLS,
@@ -225,7 +231,12 @@ def load_candidates(directory):
     ):
         raise ValueError("Unsupported spatial A1 CRS or units.")
     tables = {}
-    for name, schema in SCHEMAS.items():
+    schemas = (
+        {**SCHEMAS, PATH_FILE: FLOAT_SCORE_SPATIAL_PATHS}
+        if provenance.get("destination_attractiveness_storage") == "float64"
+        else SCHEMAS
+    )
+    for name, schema in schemas.items():
         path = safe_file(directory, name)
         if checksum(path) != manifest["files"][name]["sha256"]:
             raise ValueError(f"Spatial A1 checksum mismatch: {name}.")
@@ -240,11 +251,106 @@ def load_candidates(directory):
     return manifest, tables
 
 
-def weight_candidates(a1_bundle, *, output_root=None):
+def _read_facility_scores(directory, a1, paths):
+    directory = Path(directory).resolve()
+    manifest = read_json(safe_file(directory, "manifest.json"))
+    content = {key: value for key, value in manifest.items() if key != "version"}
+    if (
+        manifest.get("version") != signature(content)
+        or manifest.get("type") != "pedestrian-destination-attractiveness"
+        or manifest.get("profile") != "full_destination_scenario"
+        or manifest.get("scoring_rule") != "facility-based"
+        or manifest.get("a1_version") != a1["version"]
+    ):
+        raise ValueError("Facility scores must come from the full scoring run for this A1.")
+    name = "destination_attractiveness.parquet"
+    path = safe_file(directory, name)
+    if checksum(path) != manifest["files"][name]["sha256"]:
+        raise ValueError("Facility score checksum mismatch.")
+    rows = pq.read_table(path, columns=DESTINATION_SCORES.names)
+    if not rows.schema.equals(DESTINATION_SCORES, check_metadata=False):
+        raise ValueError("Unexpected facility score columns or types.")
+    scores = {}
+    for row in rows.to_pylist():
+        key, value = row["destination_id"], row["destination_attractiveness"]
+        if not key or key in scores or value is None or not isfinite(value) or value <= 0:
+            raise ValueError(f"Missing, duplicate, or invalid facility score for {key}.")
+        scores[key] = value
+    expected = {
+        key
+        for batch in paths.iter_batches(columns=["destination_id"])
+        for key in batch.column(0).to_pylist()
+    }
+    if scores.keys() != expected:
+        raise ValueError("Facility scores do not cover the exact A1 destination set.")
+    return scores, {"artifact_version": manifest["version"], "sha256": checksum(path)}
+
+
+def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
+    """Make a self-contained spatial A1 with the exact full-profile scores."""
+    manifest, tables = load_candidates(a1_bundle)
+    scores, receipt = _read_facility_scores(attractiveness_bundle, manifest, tables[PATH_FILE])
+    original = manifest["provenance"]
+    model = original["model_history"][-1]
+    provenance = {
+        **original,
+        "destination_attractiveness_storage": "float64",
+        "model_history": [
+            *original["model_history"][:-1],
+            {
+                **model,
+                "parameters": {
+                    **model["parameters"],
+                    "destination_attractiveness_rule": "full_destination_scenario",
+                },
+            },
+        ],
+        "upstream": {
+            **original["upstream"],
+            "base_D.1": {"artifact_version": manifest["version"]},
+            "destination_attractiveness": receipt,
+        },
+    }
+    descriptor = {
+        key: manifest[key]
+        for key in (
+            "type",
+            "daily_walking_departures",
+            "diagnostics",
+            "path_count",
+            "segment_count",
+        )
+    }
+    descriptor["provenance"] = provenance
+    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
+    with staging_directory(root / ".logbuch", COLLECTION) as stage:
+        for name, base in SCHEMAS.items():
+            if name != PATH_FILE:
+                copy_parquet(tables[name], stage / name, with_model_provenance(base, provenance))
+                continue
+            schema = with_model_provenance(FLOAT_SCORE_SPATIAL_PATHS, provenance)
+            index = schema.get_field_index("destination_attractiveness")
+            with pq.ParquetWriter(stage / name, schema, compression="zstd") as target:
+                for batch in tables[name].iter_batches():
+                    ids = batch.column(batch.schema.get_field_index("destination_id"))
+                    values = pa.array([scores[key] for key in ids.to_pylist()], type=pa.float64())
+                    columns = list(batch.columns)
+                    columns[index] = values
+                    target.write_batch(pa.RecordBatch.from_arrays(columns, schema=schema))
+        version = publish_bundle(stage, descriptor)
+        return {
+            **descriptor,
+            "artifact_version": version,
+            "artifact_path": str(stage.parent / version),
+        }
+
+
+def weight_candidates(a1_bundle, *, output_root=None, attractiveness_bundle=None):
     """Publish the final D assignment from the spatial A1 and H0 origin demand."""
     a1, tables = load_candidates(a1_bundle)
     upstream = a1["provenance"]
     source_parameters = upstream["model_history"][-1]["parameters"]
+    inline_float = upstream.get("destination_attractiveness_storage") == "float64"
     provenance = {
         **upstream,
         "stage": "D",
@@ -253,7 +359,7 @@ def weight_candidates(a1_bundle, *, output_root=None):
             {
                 "stage": "D",
                 "model": "D0",
-                "implementation_version": 1,
+                "implementation_version": 2 if inline_float else 1,
                 "parameters": {
                     **source_parameters,
                     "distance_decay_m": DISTANCE_DECAY_M,
@@ -263,6 +369,21 @@ def weight_candidates(a1_bundle, *, output_root=None):
         ],
         "upstream": {**upstream["upstream"], "D.1": {"artifact_version": a1["version"]}},
     }
+    facility_scores = None
+    if attractiveness_bundle is not None:
+        facility_scores, receipt = _read_facility_scores(
+            attractiveness_bundle, a1, tables[PATH_FILE]
+        )
+        provenance["upstream"]["destination_attractiveness"] = receipt
+        model = provenance["model_history"][-1]
+        model["implementation_version"] = 2
+        model["parameters"].update(
+            {
+                "destination_attractiveness_rule": "full_destination_scenario",
+                "destination_attractiveness_input_table": DESTINATION_SCORES_FILE,
+                "walking_paths_attractiveness_column": "legacy_a1_count",
+            }
+        )
     cells = tables[CELL_FILE].read().to_pylist()
     population = {row["cell_id"]: row["population"] for row in cells}
     origin_totals = defaultdict(list)
@@ -287,7 +408,24 @@ def weight_candidates(a1_bundle, *, output_root=None):
 
     root = data_root(output_root or environ.get("UAS_DATA_DIR"))
     with staging_directory(root / ".logbuch", ASSIGNMENT_COLLECTION) as stage:
-        assigned = _weight_paths(tables[PATH_FILE], origin_totals, source_parameters, stage, schema)
+        assigned = _weight_paths(
+            tables[PATH_FILE],
+            origin_totals,
+            source_parameters,
+            stage,
+            schema,
+            facility_scores=facility_scores,
+            path_schema=FLOAT_SCORE_PATHS if inline_float else PATHS,
+        )
+        if facility_scores is not None:
+            write_rows(
+                stage / DESTINATION_SCORES_FILE,
+                schema(DESTINATION_SCORES),
+                (
+                    {"destination_id": key, "destination_attractiveness": score}
+                    for key, score in sorted(facility_scores.items())
+                ),
+            )
         unassigned = []
         for cell_id, amount in demand_by_cell.items():
             origin = origin_by_cell[cell_id]
@@ -331,11 +469,13 @@ def weight_candidates(a1_bundle, *, output_root=None):
         }
 
 
-def _weight_paths(table, origin_totals, parameters, stage, schema):
+def _weight_paths(
+    table, origin_totals, parameters, stage, schema, *, facility_scores=None, path_schema=PATHS
+):
     assigned = {}
     rows = (row for batch in table.iter_batches() for row in batch.to_pylist())
     with (
-        ParquetRows(stage / PATH_FILE, schema(PATHS)) as paths,
+        ParquetRows(stage / PATH_FILE, schema(path_schema)) as paths,
         ParquetRows(stage / WEIGHTS_FILE, schema(WEIGHTS)) as probabilities,
     ):
         for origin, group in groupby(rows, key=lambda row: row["origin_id"]):
@@ -351,6 +491,8 @@ def _weight_paths(table, origin_totals, parameters, stage, schema):
             scores = []
             for row in candidates:
                 length, attractiveness = row["path_length_m"], row["destination_attractiveness"]
+                if facility_scores is not None:
+                    attractiveness = facility_scores[row["destination_id"]]
                 if (
                     row["destination_id"] == origin
                     or not isfinite(length)

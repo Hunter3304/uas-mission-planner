@@ -20,6 +20,7 @@ from uas_planner.acquisition.pedestrian_artifacts import (
 from uas_planner.acquisition.pedestrian_assignment import (
     COVERAGE,
     COVERAGE_FILE,
+    DESTINATION_SCORES_FILE,
     ORIGIN_FILE,
     PATH_FILE,
     SEGMENT_FILE,
@@ -61,6 +62,7 @@ _PACKAGE_SCHEMAS = {
 _PATH_COLUMNS = (
     "path_id",
     "origin_id",
+    "destination_id",
     "path_length_m",
     "destination_attractiveness",
     "daily_trips",
@@ -93,14 +95,20 @@ class SavedPedestrianExposure:
         return pq.ParquetFile(safe_file(self.directory, name))
 
 
-def _alternate_trips(paths, exponent):
+def _alternate_trips(paths, exponent, *, destination_scores=None):
     grouped = defaultdict(list)
     for path in paths:
         grouped[path["origin_id"]].append(path)
     trips = {}
     for group in grouped.values():
         candidates = [
-            (path["path_length_m"], path["path_id"], path["destination_attractiveness"])
+            (
+                path["path_length_m"],
+                path["path_id"],
+                path["destination_attractiveness"]
+                if destination_scores is None
+                else destination_scores[path["destination_id"]],
+            )
             for path in group
         ]
         weights, denominator = destination_weights(candidates, ALTERNATE_DECAY_M, exponent=exponent)
@@ -205,7 +213,16 @@ def _baseline(assignment, provider, provenance):
     )
     quantities = [{path["path_id"]: path["daily_trips"] for path in paths}]
     if exponent is not None:
-        quantities.append(_alternate_trips(paths, exponent))
+        scores = None
+        if (
+            isinstance(assignment, SavedDestinationAssignment)
+            and DESTINATION_SCORES_FILE in assignment.manifest["files"]
+        ):
+            scores = {
+                row["destination_id"]: row["destination_attractiveness"]
+                for row in _assignment_rows(assignment, DESTINATION_SCORES_FILE)
+            }
+        quantities.append(_alternate_trips(paths, exponent, destination_scores=scores))
     primary, *alternates = _replay_spatial(
         cells,
         paths,
