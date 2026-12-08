@@ -96,6 +96,27 @@ def parser():
     )
     weighting.add_argument("--a1-bundle", type=Path, required=True)
     weighting.add_argument("--output-root", type=Path)
+    weighting.add_argument("--attractiveness-bundle", type=Path)
+    rescore = commands.add_parser(
+        "study-pedestrian-rescore-a1", help="Embed full destination scores into a spatial A1 copy"
+    )
+    rescore.add_argument("--a1-bundle", type=Path, required=True)
+    rescore.add_argument("--attractiveness-bundle", type=Path, required=True)
+    rescore.add_argument("--output-root", type=Path)
+    attractiveness = commands.add_parser(
+        "study-pedestrian-attractiveness", help="Score fixed spatial A1 destinations"
+    )
+    attractiveness.add_argument("--a1-bundle", type=Path, required=True)
+    attractiveness.add_argument("--study", type=Path, required=True)
+    attractiveness.add_argument("--tag-mapping", type=Path, required=True)
+    attractiveness.add_argument("--rates", type=Path, required=True)
+    attractiveness.add_argument(
+        "--full-rate-table", type=Path, help="Enable full-destination scenario scoring"
+    )
+    attractiveness.add_argument("--output-root", type=Path, required=True)
+    attractiveness.add_argument(
+        "--attractiveness", choices=("legacy", "facility-based"), default="legacy"
+    )
     for preparation in (exposure, assignment, candidates):
         preparation.add_argument(
             "--max-destinations",
@@ -377,10 +398,36 @@ def main(argv=None):
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
+        if args.command == "study-pedestrian-attractiveness":
+            from uas_planner.acquisition.pedestrian_attractiveness import prepare_attractiveness
+
+            result = prepare_attractiveness(
+                args.a1_bundle,
+                args.study,
+                args.tag_mapping,
+                args.rates,
+                args.output_root,
+                mode=args.attractiveness,
+                full_rate_table=args.full_rate_table,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == "study-pedestrian-rescore-a1":
+            from uas_planner.acquisition.pedestrian_candidate_paths import rescore_candidates
+
+            result = rescore_candidates(
+                args.a1_bundle, args.attractiveness_bundle, output_root=args.output_root
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
         if args.command == "study-pedestrian-weight":
             from uas_planner.acquisition.pedestrian_candidate_paths import weight_candidates
 
-            result = weight_candidates(args.a1_bundle, output_root=args.output_root)
+            result = weight_candidates(
+                args.a1_bundle,
+                output_root=args.output_root,
+                attractiveness_bundle=args.attractiveness_bundle,
+            )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-exposure":
