@@ -124,11 +124,7 @@ def exposure_potential(
                 if arc.tail not in earliest or arc.head not in remaining_distance:
                     continue
                 lo = departure + earliest[arc.tail] / speed
-                hi = (
-                    departure
-                    + (budget - remaining_distance[arc.head] - lengths[arc.name])
-                    / speed
-                )
+                hi = departure + (budget - remaining_distance[arc.head] - lengths[arc.name]) / speed
                 if lo > hi:
                     continue
             else:
@@ -143,8 +139,7 @@ def exposure_potential(
                     last = (hi - phase) // day
                     candidates.update(phase + day * k for k in range(first, last + 1))
             costs[arc.name] = min(
-                edge_exposure(arc, clock, speed, windows, density)
-                for clock in candidates
+                edge_exposure(arc, clock, speed, windows, density) for clock in candidates
             )
     return shortest_distances(graph, target, costs, reverse=True)
 
@@ -209,15 +204,8 @@ def search(
     if ordering not in {"distance", "remaining_distance", "exposure", "combined"}:
         raise ValueError(f"Unknown queue ordering: {ordering}")
     if speed <= 0 or budget < 0:
-        raise ValueError(
-            "Require positive speed and a finite nonnegative distance budget."
-        )
-    if any(
-        length <= 0
-        for edges in graph.values()
-        for arc in edges
-        for _, length in arc.pieces
-    ):
+        raise ValueError("Require positive speed and a finite nonnegative distance budget.")
+    if any(length <= 0 for edges in graph.values() for arc in edges for _, length in arc.pieces):
         raise ValueError("Require strictly positive arc-piece lengths.")
     if any(value < 0 for cells in density.values() for value in cells.values()):
         raise ValueError("Exposure densities must be nonnegative.")
@@ -227,16 +215,8 @@ def search(
         return (*base, label.visited) if simple else base
 
     def bounds(label):
-        dl = (
-            remaining_distance.get(label.node, 0)
-            if remaining_distance is not None
-            else 0
-        )
-        el = (
-            remaining_exposure.get(label.node, 0)
-            if remaining_exposure is not None
-            else 0
-        )
+        dl = remaining_distance.get(label.node, 0) if remaining_distance is not None else 0
+        el = remaining_exposure.get(label.node, 0) if remaining_exposure is not None else 0
         return label.distance + dl, label.exposure + el
 
     serial = count()
@@ -258,9 +238,7 @@ def search(
     exposure_scale = (
         remaining_exposure.get(source, 0) if remaining_exposure is not None else 0
     ) or 1
-    seed = Label(
-        source, Fraction(0), Fraction(0), frozenset({source}) if simple else frozenset()
-    )
+    seed = Label(source, Fraction(0), Fraction(0), frozenset({source}) if simple else frozenset())
     live = {key(seed): seed}
     queue = [queue_entry(seed)]
     generated = inserted = 1
@@ -335,18 +313,13 @@ def search(
             if simple and arc.head in current.visited:
                 revisit_rejected += 1
                 continue
-            if (
-                remaining_distance is not None
-                and distance + remaining_distance[arc.head] > budget
-            ):
+            if remaining_distance is not None and distance + remaining_distance[arc.head] > budget:
                 lower_bound_rejected += 1
                 continue
             if label_limit is not None and generated >= label_limit:
                 complete = False
                 break
-            exposure = current.exposure + score(
-                arc, departure + current.distance / speed
-            )
+            exposure = current.exposure + score(arc, departure + current.distance / speed)
             state = Label(
                 arc.head,
                 distance,
@@ -370,9 +343,7 @@ def search(
             heappush(queue, queue_entry(state))
             peak_queue = max(peak_queue, len(queue))
             peak_states = max(peak_states, len(live))
-    return (
-        incumbents.routes() if prune_incumbents or seeded_feasible else pareto(terminal)
-    ), dict(
+    return (incumbents.routes() if prune_incumbents or seeded_feasible else pareto(terminal)), dict(
         generated=generated,
         inserted=inserted,
         retained=len(live),

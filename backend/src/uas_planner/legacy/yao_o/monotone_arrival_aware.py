@@ -79,11 +79,7 @@ def applicability(graph, departure, speed, windows, density, budget, contract):
             for u, outgoing in graph.items()
             for a in outgoing
         )
-        or any(
-            not isinstance(length, exact) or length <= 0
-            for a in arcs
-            for _, length in a.pieces
-        )
+        or any(not isinstance(length, exact) or length <= 0 for a in arcs for _, length in a.pieces)
     ):
         reasons.append("invalid_exact_arc_structure")
 
@@ -109,24 +105,19 @@ def applicability(graph, departure, speed, windows, density, budget, contract):
             if departure < cycle * day + lo <= finish
         )
         initial = next(
-            name
-            for lo, hi, name in layers
-            if lo <= (departure - base) % day + base < hi
+            name for lo, hi, name in layers if lo <= (departure - base) % day + base < hi
         )
         active = {initial, *(after for _, _, after in events)}
         for cell in cells:
             series = density.get(cell, {})
             invalid += sum(
-                not isinstance(series.get(key), exact) or series[key] < 0
-                for key in active
+                not isinstance(series.get(key), exact) or series[key] < 0 for key in active
             )
         if invalid:
             reasons.append("coverage_or_nonnegative_exact_density_unverified")
         else:
             for clock, before, after in events:
-                down = sum(
-                    density[cell][after] < density[cell][before] for cell in cells
-                )
+                down = sum(density[cell][after] < density[cell][before] for cell in cells)
                 decreases += down
                 checked.append(
                     dict(
@@ -224,10 +215,7 @@ def search(
         _, _, _, current = heappop(queue)
         current_front = skyline[current.node]
         index = bisect_left(current_front.distances, current.distance)
-        if (
-            index == len(current_front.paths)
-            or current_front.paths[index] is not current
-        ):
+        if index == len(current_front.paths) or current_front.paths[index] is not current:
             stale += 1
             continue
         if current.node == target:
@@ -257,9 +245,7 @@ def search(
             peak_queue = max(peak_queue, len(queue))
             peak_states = max(peak_states, states)
 
-    front = {
-        vector: reconstruct(label) for vector, label in skyline[target].routes().items()
-    }
+    front = {vector: reconstruct(label) for vector, label in skyline[target].routes().items()}
     return front, dict(
         mode="monotone",
         gate=gate,
