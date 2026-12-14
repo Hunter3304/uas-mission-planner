@@ -73,7 +73,18 @@ from uas_planner.storage.provenance import (
     bundle_evidence,
     file_evidence,
     read_manifest,
+    verified_manifest_bytes,
 )
+from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_lineage import (
+    A1_CONTRACT,
+    VALIDATION_FILE,
+    replay_command,
+    validate_h,
+)
+
+remember_source(__file__)
+
 
 COLLECTION = "pedestrian-candidates"
 CELL_FILE = "exposure_cells.parquet"
@@ -172,7 +183,19 @@ def publish_candidates(stage, demand, provenance, *, run, diagnostics=None, gaps
             "graph_type": "undirected_coordinate_and_layer",
         },
     )
-    version = run.publish(stage, descriptor, settings=settings, gaps=gaps)
+    options = {}
+    if run.contract:
+        descriptor["arc_count"] = pq.ParquetFile(stage / ARC_FILE).metadata.num_rows
+        options = {
+            "file_names": [*candidate_schemas(provenance), VALIDATION_FILE],
+            "validation": {
+                "check": "directed-path-and-segment-reconciliation",
+                "status": "passed",
+                "network_manifest_sha256": provenance["walking_network"]["manifest_sha256"],
+                **{name: descriptor[name] for name in ("path_count", "segment_count", "arc_count")},
+            },
+        }
+    version = run.publish(stage, descriptor, settings=settings, gaps=gaps, **options)
     return {**descriptor, "artifact_path": str(stage.parent / version), "artifact_version": version}
 
 
@@ -195,7 +218,13 @@ def prepare_candidates(
     parameters = candidate_parameters(strategy, max_destinations, walk_limit_m, seed)
     directory = Path(directory).resolve()
     root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
-    with artifact_run(root / ".logbuch", "study-pedestrian-candidates") as run:
+    options = {}
+    if walking_network is not None:
+        options = {
+            "contract": A1_CONTRACT,
+            "command": replay_command(A1_CONTRACT, parameters),
+        }
+    with artifact_run(root / ".logbuch", "study-pedestrian-candidates", **options) as run:
         return _prepare_candidates(
             directory, demand_bundle, parameters, root, progress, run, walking_network
         )
@@ -209,6 +238,9 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
     evidence.verify()
     demand = load_demand(demand_bundle, study_sha256=evidence.record["sha256"], run=run)
     attachments = None
+    if walking_network is not None:
+        h_input = next(item.record for item in run.inputs if item.record["role"] == "H")
+        validate_h(h_input, evidence.record["sha256"], verified_manifest_bytes)
     if walking_network is None:
         progress("Reading saved OSM roads and destinations for explicit legacy replay.")
         graph, destinations, source = study_osm(directory, manifest)
@@ -236,7 +268,7 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
     provenance = candidate_provenance(demand, parameters, source)
     if walking_network is not None:
         provenance["walking_network"] = network
-        provenance["model_history"][-1]["implementation_version"] = 3
+        provenance["model_history"][-1]["implementation_version"] = 4
     schemas = {
         name: with_model_provenance(schema, provenance)
         for name, schema in candidate_schemas(provenance).items()
@@ -307,7 +339,10 @@ def load_candidates(directory, *, run=None):
         raise ValueError("Unsupported spatial A1 bundle schema.")
     provenance = manifest["provenance"]
     schemas = candidate_schemas(provenance)
-    if manifest.get("version") != signature(content) or manifest["files"].keys() != schemas.keys():
+    inventory = set(schemas)
+    if manifest.get("contract") == A1_CONTRACT:
+        inventory.add(VALIDATION_FILE)
+    if manifest.get("version") != signature(content) or manifest["files"].keys() != inventory:
         raise ValueError("Spatial A1 manifest checksum or table list mismatch.")
     if (provenance["crs"], provenance["distance_unit"], provenance["demand_unit"]) != (
         CRS,
@@ -329,7 +364,11 @@ def load_candidates(directory, *, run=None):
             raise ValueError(f"Spatial A1 schema or provenance mismatch: {name}.")
         tables[name] = table
     if run is not None or "lineage" in manifest:
-        evidence = bundle_evidence("A1", directory, manifest, manifest_sha)
+        evidence = bundle_evidence(
+            "A1", directory, manifest, manifest_sha, exact=manifest.get("contract") == A1_CONTRACT
+        )
+        if manifest.get("contract") == A1_CONTRACT:
+            evidence.verify()
         if run is not None:
             run.add(evidence)
     return manifest, tables

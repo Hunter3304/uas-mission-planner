@@ -3,23 +3,29 @@
 from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
-from itertools import product
+from itertools import pairwise, product
 from json import loads
 from math import hypot, isclose, isfinite
 from pathlib import Path
 
 import networkx as nx
+from pyproj import Transformer
 from shapely import STRtree, points
 
 from uas_planner.acquisition.pedestrian_network import GPKG
+from uas_planner.core.geodata import safe_file
 from uas_planner.core.pedestrian_access import (
     INACTIVE,
     WP1_ENDPOINT_POLICY,
     WP1_POLICY,
     assess_access,
 )
-from uas_planner.core.pedestrian_exposure import SNAP_LIMIT_M
-from uas_planner.storage.provenance import file_evidence
+from uas_planner.core.pedestrian_exposure import SNAP_LIMIT_M, shelter_state
+from uas_planner.storage.provenance import bundle_evidence, read_manifest, verify_artifact
+from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_lineage import GRAPH_FILE, NETWORK_CONTRACT, TOPOLOGY_FILE
+
+remember_source(__file__)
 
 
 def floor_label(raw):
@@ -35,10 +41,24 @@ def floor_label(raw):
 def load_walking_network(path, study_sha256, study):
     """Verify the graph format and its source receipts before exposing it to routing."""
     path = Path(path).resolve()
-    raw = path.read_bytes()
-    evidence = file_evidence("walking_network", path, expected=sha256(raw).hexdigest())
+    if not path.is_dir():
+        raise ValueError("A1 requires a prospective WP1 walking network bundle directory.")
+    verified = verify_artifact(path)
+    bundle, manifest_sha256 = read_manifest(path)
+    if bundle.get("contract") != NETWORK_CONTRACT or manifest_sha256 != verified["manifest_sha256"]:
+        raise ValueError("A1 requires a verified prospective WP1 walking network bundle.")
+    evidence = bundle_evidence("walking_network", path, bundle, manifest_sha256, exact=True)
+    raw = safe_file(path, GRAPH_FILE).read_bytes()
+    graph_sha256 = sha256(raw).hexdigest()
+    if graph_sha256 != bundle["files"][GRAPH_FILE]["sha256"]:
+        raise ValueError("WP1 walking graph changed during load.")
     artifact = loads(raw)
     manifest = artifact["manifest"]
+    if (
+        any(manifest.get(key) != value for key, value in bundle["provenance"].items())
+        or manifest.get("topology_sha256") != bundle["files"][TOPOLOGY_FILE]["sha256"]
+    ):
+        raise ValueError("WP1 walking graph policy or source identity differs from its manifest.")
     if (
         manifest.get("policy") != WP1_POLICY
         or manifest.get("schema_version") != 4
@@ -69,9 +89,61 @@ def load_walking_network(path, study_sha256, study):
             "graph_type": "source_id_directed_multigraph",
             "policy": WP1_POLICY,
             "endpoint_policy": WP1_ENDPOINT_POLICY,
-            "sha256": evidence.record["sha256"],
+            "sha256": graph_sha256,
+            "artifact_version": bundle["version"],
+            "manifest_sha256": manifest_sha256,
         },
     )
+
+
+def validate_graph_topology(artifact, topology):
+    """Match physical arcs to their original ordered PBF node references and tags."""
+    ways, nodes = topology["source_ways"], topology["source_nodes"]
+    access = {
+        (kind, ident, direction): reason
+        for kind, ident, direction, reason in artifact["access_decisions"]
+    }
+    eligible_nodes = {node for node in nodes if access.get(("node", node, None)) == "allowed"}
+    expected = {
+        f"{way}:{index}:{direction}"
+        for way, (refs, _) in ways.items()
+        for direction in (1, -1)
+        if access.get(("way", way, direction)) == "allowed"
+        for index, (start, end) in enumerate(pairwise(map(str, refs)))
+        if start != end and start in eligible_nodes and end in eligible_nodes
+    }
+    physical = 0
+    for edge in artifact["graph"]["edges"]:
+        if "way" not in edge:
+            continue
+        refs, tags = ways[edge["way"]]
+        index, direction = edge["segment"], edge["direction"]
+        pair = tuple(str(ref) for ref in refs[index : index + 2])
+        ends = (edge["source"][0], edge["target"][0])
+        if (
+            edge["key"] not in expected
+            or ends != (pair if direction == 1 else pair[::-1])
+            or edge["shelter"] != shelter_state(tags)
+        ):
+            raise ValueError("WP1 physical arc differs from its original PBF way segment.")
+        expected.remove(edge["key"])
+        physical += 1
+    if expected:
+        raise ValueError("WP1 graph omits eligible PBF way segments.")
+    states = artifact["graph"]["nodes"]
+    ids = sorted({state["id"][0] for state in states}, key=int)
+    if not set(ids) <= eligible_nodes:
+        raise ValueError("WP1 node state has no eligible original PBF node.")
+    project = Transformer.from_crs(4326, 25832, always_xy=True)
+    xs, ys = project.transform(
+        [nodes[node][0] / 1e7 for node in ids], [nodes[node][1] / 1e7 for node in ids]
+    )
+    positions = dict(zip(ids, zip(xs, ys, strict=True), strict=True))
+    for state in states:
+        x, y = positions[state["id"][0]]
+        if hypot(x - state["x"], y - state["y"]) > 1e-7:
+            raise ValueError("WP1 node state differs from its projected source coordinates.")
+    return {"source_ways": len(ways), "source_nodes": len(nodes), "physical_arcs": physical}
 
 
 def decode_walking_graph(artifact):

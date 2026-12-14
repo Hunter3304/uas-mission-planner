@@ -10,10 +10,30 @@ from importlib import import_module
 from itertools import product
 from pathlib import Path
 
+import facility_refs
 import networkx as nx
+import source_topology
 import wp1_access
+from uas_planner.acquisition.pedestrian_directed import (
+    decode_walking_graph,
+    validate_graph_topology,
+)
 from uas_planner.core import pedestrian_access
 from uas_planner.core.geodata import checksum, safe_file
+from uas_planner.storage.artifacts import staging_directory
+from uas_planner.storage.provenance import artifact_run, file_evidence
+from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_lineage import (
+    GRAPH_FILE,
+    NETWORK_CONTRACT,
+    NETWORK_TYPE,
+    TOPOLOGY_FILE,
+    VALIDATION_FILE,
+    replay_command,
+)
+
+remember_source(__file__)
+
 
 V2_SCRIPTS = Path(__file__).resolve().parents[1] / "v2"
 sys.path.insert(0, str(V2_SCRIPTS))
@@ -190,14 +210,114 @@ def build_movements(v1, physical_graph, *, wp1=False):
     return graph, ledger
 
 
+def write_payload(path, payload):
+    with path.open("x", encoding="utf-8", newline="\n") as stream:
+        json.dump(payload, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        stream.write("\n")
+
+
+def prospective_network(study, output_root):
+    outputs = [GRAPH_FILE, TOPOLOGY_FILE, VALIDATION_FILE]
+    producer_sources = (
+        Path(__file__),
+        Path(v2.__file__),
+        V1_BUILDER,
+        Path(wp1_access.__file__),
+        Path(source_topology.__file__),
+        Path(facility_refs.__file__),
+    )
+    command = replay_command(NETWORK_CONTRACT)
+    with artifact_run(
+        output_root,
+        "build-wp1-walking-network",
+        contract=NETWORK_CONTRACT,
+        command=command,
+        source_paths=producer_sources,
+    ) as run:
+        study_path = safe_file(study, "study.json")
+        study_input = file_evidence("study", study_path)
+        manifest = json.loads(study_path.read_bytes())
+        study_input.verify()
+        paths = [name for name in manifest["osm_raw_paths"] if name.endswith(".pbf")]
+        if len(paths) != 1:
+            raise ValueError("A prospective network requires exactly one original PBF.")
+        (pbf_name,) = paths
+        gpkg_name = "osm/features.gpkg"
+        receipts = {item["path"]: item["sha256"] for item in manifest["files"]}
+        pbf, gpkg = safe_file(study, pbf_name), safe_file(study, gpkg_name)
+        pbf_input = file_evidence("osm_pbf", pbf, name=pbf_name)
+        gpkg_input = file_evidence("osm_gpkg", gpkg, name=gpkg_name)
+        if any(
+            item.record["sha256"] != receipts[item.record["name"]]
+            for item in (pbf_input, gpkg_input)
+        ):
+            raise ValueError("Original PBF or GeoPackage differs from the study receipt.")
+        run.add(study_input, pbf_input, gpkg_input)
+        topology = source_topology.read_source_topology(
+            pbf, gpkg, pbf_sha256=pbf_input.record["sha256"]
+        )
+        settings = {
+            "policy": pedestrian_access.WP1_POLICY,
+            "endpoint_policy": pedestrian_access.WP1_ENDPOINT_POLICY,
+            "decoder": "osm-pbf-dense-ordered-highway-refs-v1",
+            "inventory": "study-geopackage-highway-lines",
+            "crs": "EPSG:25832",
+            "bounds": manifest["config"]["bounds"],
+            "study_sha256": study_input.record["sha256"],
+            "pbf_path": pbf_name,
+            "pbf_sha256": pbf_input.record["sha256"],
+            "gpkg_sha256": gpkg_input.record["sha256"],
+        }
+        graph, movements, access = build_wp1(topology)
+        with staging_directory(output_root, NETWORK_TYPE) as stage:
+            write_payload(stage / TOPOLOGY_FILE, topology)
+            payload = {
+                "manifest": {
+                    **settings,
+                    "schema_version": 4,
+                    "topology_sha256": checksum(stage / TOPOLOGY_FILE),
+                },
+                "graph": nx.node_link_data(graph, edges="edges"),
+                "access_decisions": access,
+                "movements": movements,
+            }
+            write_payload(stage / GRAPH_FILE, payload)
+            del graph, access, movements
+            validation = validate_graph_topology(payload, topology)
+            decode_walking_graph(payload)
+            validation.update(
+                check="pbf-way-node-inventory-and-graph-arcs",
+                status="passed",
+                pbf_sha256=settings["pbf_sha256"],
+                topology_sha256=payload["manifest"]["topology_sha256"],
+                graph_sha256=checksum(stage / GRAPH_FILE),
+            )
+            version = run.publish(
+                stage,
+                {"type": NETWORK_TYPE, "provenance": settings},
+                file_names=outputs,
+                settings=settings,
+                validation=validation,
+            )
+    return {"artifact_path": str(stage.parent / version), "artifact_version": version}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("v1", "v2", "study", "output"):
-        parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--study", type=Path, required=True)
+    for name in ("v1", "v2", "output", "output-root"):
+        parser.add_argument(f"--{name}", type=Path)
     parser.add_argument(
         "--wp1", action="store_true", help="Apply the WP1 access and landing policy"
     )
     args = parser.parse_args()
+    if args.output_root is not None:
+        if not args.wp1 or any((args.v1, args.v2, args.output)):
+            parser.error("--output-root requires --wp1 and the original saved study only")
+        print(json.dumps(prospective_network(args.study, args.output_root), indent=2))
+        return
+    if not all((args.v1, args.v2, args.output)):
+        parser.error("comparison mode requires --v1, --v2 and --output")
     if checksum(args.v1) != v2.V1_SHA or checksum(args.v2) != V2_SHA:
         raise ValueError("Unexpected baseline artifact")
     baseline = json.loads(args.v1.read_bytes())

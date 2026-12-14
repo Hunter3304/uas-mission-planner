@@ -6,17 +6,22 @@ import struct
 import sys
 import zlib
 from pathlib import Path
+from types import SimpleNamespace
+from zipfile import ZipFile
 
 import geopandas as gpd
 import pytest
+import rasterio
 from pyproj import Transformer
 from shapely import LineString, Point, box
+from shapely.geometry import mapping
+from uas_planner.acquisition import pedestrian_demand
 from uas_planner.acquisition.pedestrian_assignment import load_assignment
 from uas_planner.acquisition.pedestrian_candidate_paths import ARC_FILE, load_candidates
-from uas_planner.acquisition.pedestrian_demand import HarmonizedDemand, save_demand
 from uas_planner.cli import main
-from uas_planner.core.geodata import checksum, write_json
-from uas_planner.storage.provenance import verify_artifact
+from uas_planner.core.geodata import checksum, signature, write_json
+from uas_planner.storage.provenance import pack_artifact, verify_artifact
+from uas_planner.storage.walking_lineage import GRAPH_FILE, TOPOLOGY_FILE
 
 
 def varint(value):
@@ -133,6 +138,19 @@ def saved_study(tmp_path, monkeypatch):
     ]
     gpd.GeoDataFrame(rows, crs=4326).to_file(gpkg, driver="GPKG")
     write_pbf(pbf, nodes, ways)
+    raster = study / "population.tif"
+    with rasterio.open(
+        raster,
+        "w",
+        driver="GTiff",
+        width=1,
+        height=1,
+        count=1,
+        dtype="float32",
+        crs="ESRI:54009",
+        transform=rasterio.transform.from_origin(100000, 100000, 100, 100),
+    ):
+        pass
     study_file = study / "study.json"
     write_json(
         study_file,
@@ -142,46 +160,25 @@ def saved_study(tmp_path, monkeypatch):
             "osm_raw_paths": ["osm/source.pbf"],
             "files": [
                 {"path": path.relative_to(study).as_posix(), "sha256": checksum(path)}
-                for path in (gpkg, pbf)
+                for path in (gpkg, pbf, raster)
             ],
         },
     )
-    v1, v2 = tmp_path / "v1.json", tmp_path / "v2.json"
-    write_json(
-        v1,
-        {
-            "manifest": {
-                "crs": "EPSG:25832",
-                "study_sha256": checksum(study_file),
-                "gpkg_sha256": checksum(gpkg),
-                "pbf_sha256": checksum(pbf),
-            },
-            "source_ways": ways,
-            "source_nodes": nodes,
-            "decisions": [],
-        },
-    )
-    write_json(v2, {})
-    monkeypatch.setattr(builder.v2, "V1_SHA", checksum(v1))
-    monkeypatch.setattr(builder, "V2_SHA", checksum(v2))
-    graph = tmp_path / "wp1.json"
+    network_root = tmp_path / "network"
     monkeypatch.setattr(
         sys,
         "argv",
         [
             "build_network.py",
             "--wp1",
-            "--v1",
-            str(v1),
-            "--v2",
-            str(v2),
             "--study",
             str(study),
-            "--output",
-            str(graph),
+            "--output-root",
+            str(network_root),
         ],
     )
     builder.main()
+    graph = next((network_root / "artifacts/pedestrian-walking-network").iterdir())
     project = Transformer.from_crs(4326, 25832, always_xy=True).transform
     xy = {key: project(*point) for key, point in geo.items()}
     x1, y1 = xy["1"]
@@ -197,32 +194,31 @@ def saved_study(tmp_path, monkeypatch):
         (box(x4 - 20, y4 - 20, x4 + 20, y4 + 20), "reverse", 5.0),
         (box(x1, y1 + 400, x1 + 10, y1 + 410), "unsnapped", 3.0),
     ]
-    trips = [10.0, 0.0, 0.0, 5.0, 3.0]
-    h = HarmonizedDemand(
-        cells,
-        {
-            cell_id: [
-                {
-                    "municipality_id": "test",
-                    "area_m2": polygon.area,
-                    "population": pop,
-                    "daily_trips": daily,
-                }
-            ]
-            for (polygon, cell_id, pop), daily in zip(cells, trips, strict=True)
-        },
-        trips,
-        {},
-        {
-            "stage": "H",
-            "model_history": [{"stage": "H", "model": "H0"}],
-            "study_sha256": checksum(study_file),
-            "crs": "EPSG:25832",
-            "demand_unit": "trips/day",
-            "geometry_encoding": "WKB",
+    # Keep a controlled metric grid for the route coverage assertions. The H
+    # producer still reads the actual municipal dataset, raster and rate CSV.
+    projection = box(x1 - 100, y1 - 100, x4 + 100, y1 + 500)
+    boundaries = tmp_path / "municipal.geojson"
+    gpd.GeoDataFrame(
+        {"ags": ["01234567"], "gen": ["Fixture"], "geometry": [projection.buffer(10)]},
+        crs=25832,
+    ).to_crs(4326).to_file(boundaries)
+    rates = tmp_path / "rates.csv"
+    rates.write_text("municipality_id,walking_trips_per_person_day\n01234567,1\n")
+    population = SimpleNamespace(
+        metric_population_cells=cells,
+        metadata={
+            "source": {"path": raster.name, "sha256": checksum(raster)},
+            "study_boundary_metric": mapping(projection),
+            "observed_estimated_people": 18.0,
         },
     )
-    h_bundle = save_demand(h, tmp_path / ".logbuch")
+    monkeypatch.setattr(
+        pedestrian_demand, "prepare_population_surface", lambda *_a, **_kw: population
+    )
+    monkeypatch.setenv("UAS_DATA_DIR", str(tmp_path))
+    h_bundle = pedestrian_demand.prepare_demand(
+        study, boundaries=boundaries, walking_rates=rates, boundary_release="fixture"
+    )["artifact_path"]
     command = [
         "study-pedestrian-candidates",
         str(study),
@@ -252,15 +248,17 @@ def test_wp1_a1_command_preserves_directed_arcs_and_compatible_tables(
     assert paths[0]["path_id"] == "1@0:3@0"
     assert paths[0]["path_length_m"] == pytest.approx(limit)
     assert paths[0]["destination_attractiveness"] == 1
-    assert manifest["provenance"]["walking_network"]["sha256"] == checksum(graph)
+    assert manifest["provenance"]["walking_network"]["sha256"] == checksum(graph / GRAPH_FILE)
     inputs = verify_artifact(result["artifact_path"])["provenance"]["inputs"]
     assert any(
-        row["role"] == "walking_network" and row["sha256"] == checksum(graph) for row in inputs
+        row["role"] == "walking_network"
+        and row["files"][GRAPH_FILE] == checksum(graph / GRAPH_FILE)
+        for row in inputs
     )
     assert result["diagnostics"]["directed_endpoint_decisions"]["review_barrier"] == 1
     assert (
         result["diagnostics"]["directed_endpoint_decisions"]["source_node_has_no_matching_arrival"]
-        == 2
+        == 1
     )
     coverage = {row["cell_id"]: row for row in tables["exposure_cells.parquet"].read().to_pylist()}
     assert coverage["reverse"]["coverage_reason"] == "no_reachable_destination"
@@ -316,20 +314,138 @@ def test_a1_requires_explicit_mode_and_rejects_wrong_or_damaged_wp1_graph(saved_
         main(command)
     assert missing.value.code == 2
     assert "--walking-network" in capsys.readouterr().err
-    artifact = json.loads(graph.read_bytes())
-    original = graph.read_bytes()
-    artifact["manifest"]["policy"] = "f11-public-pedestrian-v3"
-    write_json(graph, artifact)
-    assert main([*command, "--walking-network", str(graph)]) == 1
-    assert "requires a WP1 directed walking graph" in capsys.readouterr().err
-    artifact = json.loads(original)
-    artifact["manifest"]["study_sha256"] = "0" * 64
-    write_json(graph, artifact)
-    assert main([*command, "--walking-network", str(graph)]) == 1
-    assert "does not match the saved study" in capsys.readouterr().err
-    graph.write_bytes(original)
-    artifact = json.loads(original)
+    raw = graph / GRAPH_FILE
+    artifact = json.loads(raw.read_bytes())
+    original = raw.read_bytes()
+    unbound = graph.parent / "comparison.json"
+    write_json(unbound, artifact)
+    assert main([*command, "--walking-network", str(unbound)]) == 1
+    assert "requires a prospective WP1 walking network bundle" in capsys.readouterr().err
     artifact["graph"]["edges"][0]["length"] += 1
-    write_json(graph, artifact)
+    write_json(raw, artifact)
     assert main([*command, "--walking-network", str(graph)]) == 1
-    assert "Invalid WP1" in capsys.readouterr().err
+    assert "checksum mismatch: walking_network.json" in capsys.readouterr().err
+    raw.write_bytes(original)
+    topology = graph / TOPOLOGY_FILE
+    with topology.open("ab") as stream:
+        stream.write(b"altered")
+    assert main([*command, "--walking-network", str(graph)]) == 1
+    assert "checksum mismatch: decoded_topology.json" in capsys.readouterr().err
+
+
+def rewrite_record(bundle, edit):
+    """Update outer digests so negative tests reach contract and identity checks."""
+    manifest_path = bundle / "manifest.json"
+    record_path = bundle / "provenance.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    record = json.loads(record_path.read_bytes())
+    edit(manifest, record)
+    record_path.write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
+    manifest["lineage"]["files"]["provenance.json"] = checksum(record_path)
+    manifest.pop("version")
+    manifest["version"] = signature(manifest)
+    write_json(manifest_path, manifest)
+
+
+@pytest.mark.parametrize(
+    ("case", "message"),
+    [
+        ("missing-network", "required input roles differ"),
+        ("missing-producer-code", "required loaded producer modules are missing"),
+        ("wrong-upstream-version", "Upstream manifest identity"),
+        ("wrong-upstream-manifest", "Upstream manifest identity"),
+        ("missing-arc-table", "required artifact inventory differs"),
+        ("legacy-attribution", "A1 network attribution differs"),
+        ("different-configuration", "A1 replay command differs"),
+    ],
+)
+def test_directed_a1_rejects_rehashed_incomplete_or_inconsistent_records(
+    saved_study, capsys, case, message
+):
+    command, network, _ = saved_study
+    capsys.readouterr()
+    assert main([*command, "--walking-network", str(network)]) == 0
+    bundle = Path(json.loads(capsys.readouterr().out)["artifact_path"])
+
+    def edit(manifest, record):
+        index = next(
+            i for i, row in enumerate(record["inputs"]) if row["role"] == "walking_network"
+        )
+        if case == "missing-network":
+            del record["inputs"][index]
+        elif case == "missing-producer-code":
+            record["producer"]["loaded_modules"] = {}
+        elif case == "wrong-upstream-version":
+            record["inputs"][index]["version"] = "0" * 64
+        elif case == "wrong-upstream-manifest":
+            record["inputs"][index]["manifest_sha256"] = "0" * 64
+        elif case == "missing-arc-table":
+            manifest["files"].pop(ARC_FILE)
+            (bundle / ARC_FILE).unlink()
+        elif case == "legacy-attribution":
+            manifest["provenance"]["walking_network"]["graph_type"] = (
+                "undirected_coordinate_and_layer"
+            )
+            record["settings"] = manifest["provenance"]
+        else:
+            record["execution"]["argv"][-1] = "11"
+
+    rewrite_record(bundle, edit)
+    with pytest.raises(ValueError, match=message):
+        verify_artifact(bundle)
+
+
+def test_pbf_is_the_source_of_node_tags_and_ordered_way_refs(saved_study):
+    _, network, _ = saved_study
+    manifest = json.loads((network / "manifest.json").read_bytes())
+    topology = json.loads((network / TOPOLOGY_FILE).read_bytes())
+    assert topology["source_nodes"]["5"][2]["barrier"] == "gate"
+    assert topology["source_ways"]["10"][0] == [1, 2]
+    graph = json.loads((network / GRAPH_FILE).read_bytes())
+    assert any(
+        row[:2] == ["node", "5"] and row[-1] == "review_barrier"
+        for row in graph["access_decisions"]
+    )
+    proof = verify_artifact(network)
+    assert proof["provenance"]["validation"]["pbf_sha256"] == manifest["provenance"]["pbf_sha256"]
+    assert proof["verification"]["required_lineage"] == "verified"
+    assert proof["verification"]["numerical_reproducibility"] == "not_tested"
+
+
+def test_each_topology_pass_checks_the_actual_pbf_bytes(saved_study):
+    command, _, _ = saved_study
+    decoder = importlib.import_module("source_topology")
+    pbf = Path(command[1]) / "osm/source.pbf"
+    for read, wanted in ((decoder.decode_ways, {10}), (decoder.decode_nodes, {5})):
+        with pytest.raises(ValueError, match="PBF bytes read by the topology decoder"):
+            read(pbf, wanted, pbf_sha256="0" * 64)
+
+
+def test_loaded_producer_code_cannot_be_attributed_to_replacement_source(tmp_path, monkeypatch):
+    from types import ModuleType
+
+    from uas_planner.storage.walking_execution import attest_loaded, remember_source
+
+    path = tmp_path / "producer.py"
+    original = b"def policy():\n    return 'original'\n"
+    path.write_bytes(original)
+    module = ModuleType("test_walking_loaded_producer")
+    module.__file__ = str(path)
+    exec(compile(original, str(path), "exec"), vars(module))
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    assert attest_loaded({path: (path.name, original)})[path.name] == checksum(path)
+    remember_source(path)
+    path.write_bytes(b"def policy():\n    return 'replacement'\n")
+    with pytest.raises(ValueError, match="changed after import"):
+        attest_loaded({path: (path.name, path.read_bytes())})
+
+
+def test_prospective_network_zip_checks_delivery_and_member_inventory(saved_study, tmp_path):
+    _, network, _ = saved_study
+    archive = tmp_path / "walking-network.zip"
+    receipt = pack_artifact(network, archive)
+    assert verify_artifact(archive, receipt=receipt["receipt_path"]) == verify_artifact(network)
+    with ZipFile(archive, "a") as package:
+        package.writestr("unlisted.json", "{}")
+    with pytest.raises(ValueError, match="member inventory differs"):
+        verify_artifact(archive)

@@ -1,10 +1,14 @@
 """Static public-pedestrian access policy for the source-ID WP1 experiment."""
 
+import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import groupby
 
 import networkx as nx
 from uas_planner.core.pedestrian_access import assess_access, way_access
+from uas_planner.storage.walking_execution import remember_source
+
+remember_source(__file__)
 
 
 def revisits_node(refs):
@@ -18,6 +22,7 @@ def rebuild_physical(v1, *, v1_builder_path):
     """Reuse the original geometry builder with resolved access and direction inputs."""
     spec = spec_from_file_location("f11_v1_geometry", v1_builder_path)
     builder = module_from_spec(spec)
+    sys.modules[spec.name] = builder
     spec.loader.exec_module(builder)
 
     ways, nodes = v1["source_ways"], v1["source_nodes"]

@@ -1,6 +1,10 @@
 """Static public-pedestrian access policy shared by WP1 and A1 attachment."""
 
 from uas_planner.core.pedestrian_exposure import FOOT_ACCESS, NO_ACCESS, is_walkable
+from uas_planner.storage.walking_execution import remember_source
+
+remember_source(__file__)
+
 
 WP1_POLICY = "f11-public-pedestrian-v3-wp1"
 WP1_ENDPOINT_POLICY = "source-approach-floor-v1"

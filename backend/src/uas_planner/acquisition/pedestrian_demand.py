@@ -31,6 +31,11 @@ from uas_planner.storage.provenance import (
     file_evidence,
     read_manifest,
 )
+from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_lineage import demand_command
+
+remember_source(__file__)
+
 
 COLLECTION = "pedestrian-demand"
 CRS = "EPSG:25832"
@@ -261,7 +266,9 @@ def load_demand(directory, *, study_sha256=None, run=None):
     if not isclose(fsum(departures), manifest["daily_walking_departures"]):
         raise ValueError("Saved pedestrian demand does not reconcile with its manifest.")
     if run is not None or "lineage" in manifest:
-        evidence = bundle_evidence("H", directory, manifest, manifest_sha)
+        evidence = bundle_evidence(
+            "H", directory, manifest, manifest_sha, exact=bool(run and run.contract)
+        )
         if run is not None:
             run.add(evidence)
     return HarmonizedDemand(
@@ -292,7 +299,14 @@ def prepare_demand(
     if boundaries is None:
         raise ValueError("Municipal boundaries are required to prepare walking demand.")
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
-    with artifact_run(root / ".logbuch", "study-pedestrian-demand") as run:
+    command = ()
+    if demand_adjustment is None or type(demand_adjustment) is ScaledDemand:
+        command = demand_command(
+            boundary_release,
+            "--walking-rates" if walking_rates else "--mid-workbook",
+            1.0 if demand_adjustment is None else demand_adjustment.factor,
+        )
+    with artifact_run(root / ".logbuch", "study-pedestrian-demand", command=command) as run:
         study = file_evidence("study", safe_file(directory, "study.json"))
         rates = file_evidence(
             "walking_rates" if walking_rates else "sae", walking_rates or sae_data
