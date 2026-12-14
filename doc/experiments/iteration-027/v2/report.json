@@ -1,0 +1,128 @@
+{
+  "additional_disconnects": {
+    "excluded_node+transition: reachable": 87,
+    "excluded_node+transition: separate_components": 68,
+    "excluded_node+transition: unmapped": 30,
+    "excluded_node: separate_components": 848,
+    "excluded_node: unmapped": 1,
+    "transition: reachable": 485,
+    "transition: separate_components": 188,
+    "transition: unmapped": 1050
+  },
+  "distance_probes": {
+    "K20 incompatible_chain: longer": 3,
+    "K20 incompatible_chain: unmapped": 27,
+    "K20 node_foot_no: longer": 340,
+    "K20 node_foot_no: separate_components": 21,
+    "K20 node_foot_no: unmapped": 9,
+    "K20 oneway:foot_yes: direction_only": 17,
+    "K20 oneway:foot_yes: unmapped": 14,
+    "K20 split_267283338: same": 1,
+    "K20 split_267283338: unmapped": 1,
+    "K20 split_26882835: longer": 6,
+    "K20 split_26882835: shorter": 11,
+    "K20 split_26882835: unmapped": 2,
+    "K6 sensitive: direction_only": 6,
+    "K6 sensitive: longer": 16,
+    "K6 sensitive: separate_components": 7,
+    "K6 sensitive: unmapped": 5,
+    "K6 split_267283338: same": 1,
+    "K6 split_26882835: shorter": 2,
+    "K6 split_26882835: unmapped": 2
+  },
+  "endpoint_reasons": {
+    "absent_endpoint": 250,
+    "absent_endpoint+denied_endpoint": 1,
+    "absent_endpoint+entry_evidence_required": 1,
+    "ambiguous_ground_approach": 81,
+    "denied_endpoint": 2448,
+    "denied_endpoint+entry_evidence_required": 11,
+    "entry_evidence_required": 2126,
+    "no_eligible_arrival": 14
+  },
+  "graph_counts": {
+    "largest_weak_component": 206839,
+    "movements": {
+      "blocked_incompatible_floors": 130,
+      "equivalent_floor_tokens": 2,
+      "incline_supported_stair_landing": 420,
+      "retained_v1_portal": 5348,
+      "retained_v1_state": 8271,
+      "review_different_layer": 1098,
+      "review_multilevel": 274,
+      "review_unknown_floor": 492,
+      "review_unknown_floor_context": 132,
+      "review_unknown_floor_interior": 18,
+      "shared_building_passage_ground_approach": 8,
+      "shared_outdoor_ground_approach": 144
+    },
+    "physical_arcs": 466011,
+    "states": 222059,
+    "strong_components": 2672,
+    "transfer_arcs": 14193,
+    "weak_components": 2669
+  },
+  "hashes": {
+    "geometry": "25e9361f09b26f6bb0daef42d3e68cd0553e1065efcfac57c1223cb22e513059",
+    "k20": "633f95bb834cb0fbd522a99f8fe91afb1ea904be6abafd6b1ebb1527d92252c5",
+    "k6_paths": "9fa51d8d6f6e7a01aabd3bb8f1b81c272da1d65f80ee4e5b6b9fc3647a921abc",
+    "v1": "15a8b1e89d68b89f423a785a0cdc5b6d54d8259446738ce2a4ebb0e934ae243d",
+    "v2": "7d32f168915ec951def52fe4195f32486b03d123a4904b30c07f8d9676254f28",
+    "validator": "036c692fa8ffb32b48e06101ce2959d157b72b383afefc24c9954582b9add75d"
+  },
+  "matrix": {
+    "direction_only": {
+      "frozen_stored_paths": 0,
+      "relative_to_v1": -0.41379310344827586,
+      "v1": 29,
+      "v2": 17,
+      "v2_minus_v1": -12
+    },
+    "reachable": {
+      "frozen_stored_paths": 206601,
+      "relative_to_v1": 0.026035454494264112,
+      "v1": 195349,
+      "v2": 200435,
+      "v2_minus_v1": 5086
+    },
+    "separate_components": {
+      "frozen_stored_paths": 0,
+      "relative_to_v1": -0.5664410402565015,
+      "v1": 2807,
+      "v2": 1217,
+      "v2_minus_v1": -1590
+    },
+    "unmapped": {
+      "frozen_stored_paths": 0,
+      "relative_to_v1": -0.4139733840304182,
+      "v1": 8416,
+      "v2": 4932,
+      "v2_minus_v1": -3484
+    }
+  },
+  "max_solver_delta_m": 2.7284841053187847e-12,
+  "stair_probe_using_v1_anchors": {
+    "distance_m": null,
+    "status": "separate_components"
+  },
+  "status_changes": {
+    "direction_only -> direction_only": 17,
+    "direction_only -> unmapped": 12,
+    "reachable -> reachable": 194719,
+    "reachable -> unmapped": 630,
+    "separate_components -> reachable": 574,
+    "separate_components -> separate_components": 1125,
+    "separate_components -> unmapped": 1108,
+    "unmapped -> reachable": 5142,
+    "unmapped -> separate_components": 92,
+    "unmapped -> unmapped": 3182
+  },
+  "status_changes_using_v1_anchors": {
+    "direction_only -> direction_only": 29,
+    "reachable -> reachable": 195349,
+    "separate_components -> reachable": 779,
+    "separate_components -> separate_components": 2028,
+    "unmapped -> unmapped": 8416
+  },
+  "threshold_crossings": {}
+}

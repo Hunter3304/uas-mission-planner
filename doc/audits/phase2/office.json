@@ -1,0 +1,30 @@
+{
+  "negative_values": [
+    "0",
+    "false",
+    "no",
+    "none",
+    "off"
+  ],
+  "pbf_office_tags": {
+    "node": 13074,
+    "way": 2671,
+    "relation": 62
+  },
+  "pbf_negative": [],
+  "gpkg_office": 183,
+  "gpkg_negative": 0,
+  "frozen_features": 19840,
+  "work_assignments": 6739,
+  "frozen_office": 1920,
+  "work_predicate_disagreements": [],
+  "selected_destinations": 12728,
+  "verified_path_scores_and_purposes": 206601,
+  "frozen_negative": [],
+  "facility_rows": 18794,
+  "facility_negative": 0,
+  "synthetic_no": [
+    "work"
+  ],
+  "synthetic_without": []
+}

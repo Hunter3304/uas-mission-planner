@@ -5,7 +5,7 @@ from math import fsum, isclose, isfinite
 import pyarrow as pa
 
 from uas_planner.core.geodata import signature
-from uas_planner.storage.artifacts import ParquetRows, publish_bundle, write_rows
+from uas_planner.storage.artifacts import ParquetRows, write_rows
 
 S, F, INTEGER = pa.string(), pa.float64(), pa.int64()
 PATHS = pa.schema(
@@ -158,7 +158,7 @@ def ledger_rows(windows, base_minutes, *, demand, assigned, unassigned):
             }
 
 
-def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin_ids):
+def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin_ids, run, gaps):
     def cell_rows():
         for polygon, cell_id, population in cells:
             reason = reasons[cell_id]
@@ -201,7 +201,7 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
         ORIGIN_ALLOCATIONS,
         walking_origin_rows(shares, origin_ids),
     )
-    return publish_bundle(
+    return run.publish(
         stage,
         {
             "type": "pedestrian",
@@ -241,4 +241,10 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
             "municipal_inputs": {key: model["coverage"][key] for key in ("sae", "boundaries")},
             "timezone": "Europe/Berlin",
         },
+        settings={
+            "model_version": model["version"],
+            "allocation": model["allocation"],
+            "profiles": model["source"]["profiles"],
+        },
+        gaps=gaps,
     )

@@ -1,0 +1,3 @@
+Prior report SHA-256 1fa92b05842e180699e2fde0331e0142a0800a3ef6bd48573228ee2145ae474f
+Prior phase2/SHA256SUMS SHA-256 bf7830ccfb5f31c68bd57be4a97505813eea236e9e7419c8ceee089449d04b38
+To recover the prior report, remove the F11 recheck subsection through the blank line preceding the historical F11 heading and restore the F11 matrix row from phase2-row.txt. Replace the report digest in phase2/SHA256SUMS with the prior SHA-256 to recover its prior contents.

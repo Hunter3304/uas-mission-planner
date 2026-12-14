@@ -56,12 +56,17 @@ from uas_planner.core.pedestrian_exposure import (
 )
 from uas_planner.storage.artifacts import (
     ParquetRows,
-    publish_bundle,
     staging_directory,
     with_model_provenance,
     write_rows,
 )
 from uas_planner.storage.logbook import data_root
+from uas_planner.storage.provenance import (
+    artifact_run,
+    bundle_evidence,
+    file_evidence,
+    read_manifest,
+)
 
 COLLECTION = "pedestrian-candidates"
 CELL_FILE = "exposure_cells.parquet"
@@ -132,7 +137,7 @@ def copy_parquet(source, target, schema):
             writer.write_batch(batch.replace_schema_metadata(schema.metadata))
 
 
-def publish_candidates(stage, demand, provenance, *, diagnostics=None):
+def publish_candidates(stage, demand, provenance, *, run, diagnostics=None, gaps=()):
     descriptor = {
         "type": COLLECTION,
         "provenance": provenance,
@@ -141,7 +146,19 @@ def publish_candidates(stage, demand, provenance, *, diagnostics=None):
         "path_count": pq.ParquetFile(stage / PATH_FILE).metadata.num_rows,
         "segment_count": pq.ParquetFile(stage / SEGMENT_FILE).metadata.num_rows,
     }
-    version = publish_bundle(stage, descriptor)
+    version = run.publish(
+        stage,
+        descriptor,
+        settings={
+            **provenance,
+            "walking_network": {
+                "builder": "uas_planner.core.pedestrian_exposure.walking_graph",
+                "access_policy": "uas_planner.core.pedestrian_exposure.is_walkable",
+                "graph_type": "undirected_coordinate_and_layer",
+            },
+        },
+        gaps=gaps,
+    )
     return {**descriptor, "artifact_path": str(stage.parent / version), "artifact_version": version}
 
 
@@ -159,19 +176,36 @@ def prepare_candidates(
     """Prepare A1 using the selected strategy, without weighting any path."""
     parameters = candidate_parameters(strategy, max_destinations, walk_limit_m, seed)
     directory = Path(directory).resolve()
+    root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
+    with artifact_run(root / ".logbuch", "study-pedestrian-candidates") as run:
+        return _prepare_candidates(directory, demand_bundle, parameters, root, progress, run)
+
+
+def _prepare_candidates(directory, demand_bundle, parameters, root, progress, run):
     study = safe_file(directory, "study.json")
-    study_sha256 = checksum(study)
-    demand = load_demand(demand_bundle, study_sha256=study_sha256)
+    evidence = file_evidence("study", study)
+    run.add(evidence)
+    manifest = read_json(study)
+    evidence.verify()
+    demand = load_demand(demand_bundle, study_sha256=evidence.record["sha256"], run=run)
     progress("Reading saved OSM roads and destinations.")
-    graph, destinations, source = study_osm(directory, read_json(study))
+    graph, destinations, source = study_osm(directory, manifest)
     if not graph or not destinations:
         raise ValueError("The saved OSM sources yielded no usable walking network or destinations.")
+    osm_hashes = source.get("sha256", {})
+    run.add(
+        *(
+            file_evidence("osm", safe_file(directory, name), expected=digest, name=name)
+            for name, digest in osm_hashes.items()
+        )
+    )
+    gaps = () if osm_hashes else ("OSM source bytes were not identified by the loader.",)
     provenance = candidate_provenance(demand, parameters, source)
     schemas = {name: with_model_provenance(schema, provenance) for name, schema in SCHEMAS.items()}
-    root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
     origin_ids = {}
     progress(
-        f"Selecting {strategy} walking candidates on {graph.number_of_edges():,} mapped edges."
+        f"Selecting {parameters['strategy']} walking candidates "
+        f"on {graph.number_of_edges():,} mapped edges."
     )
     with staging_directory(root / ".logbuch", COLLECTION) as stage:
         with (
@@ -189,7 +223,7 @@ def prepare_candidates(
                 demand.departures,
                 graph,
                 destinations,
-                max_destinations=max_destinations,
+                max_destinations=parameters["max_destinations"],
                 select_destinations=destination_selector(graph, parameters),
                 capture=capture,
                 capture_origin=origin_ids.__setitem__,
@@ -212,14 +246,14 @@ def prepare_candidates(
             schemas[ORIGIN_FILE],
             walking_origin_rows(demand.shares, origin_ids),
         )
-        if checksum(study) != study_sha256:
-            raise ValueError("Study changed during candidate preparation.")
-        return publish_candidates(stage, demand, provenance, diagnostics=diagnostics)
+        return publish_candidates(
+            stage, demand, provenance, run=run, diagnostics=diagnostics, gaps=gaps
+        )
 
 
-def load_candidates(directory):
+def load_candidates(directory, *, run=None):
     directory = Path(directory).resolve()
-    manifest = read_json(safe_file(directory, "manifest.json"))
+    manifest, manifest_sha = read_manifest(directory)
     content = {key: value for key, value in manifest.items() if key != "version"}
     if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
         raise ValueError("Unsupported spatial A1 bundle schema.")
@@ -250,12 +284,16 @@ def load_candidates(directory):
         ):
             raise ValueError(f"Spatial A1 schema or provenance mismatch: {name}.")
         tables[name] = table
+    if run is not None or "lineage" in manifest:
+        evidence = bundle_evidence("A1", directory, manifest, manifest_sha)
+        if run is not None:
+            run.add(evidence)
     return manifest, tables
 
 
-def _read_facility_scores(directory, a1, paths):
+def _read_facility_scores(directory, a1, paths, *, run):
     directory = Path(directory).resolve()
-    manifest = read_json(safe_file(directory, "manifest.json"))
+    manifest, manifest_sha = read_manifest(directory)
     content = {key: value for key, value in manifest.items() if key != "version"}
     if (
         manifest.get("version") != signature(content)
@@ -285,13 +323,25 @@ def _read_facility_scores(directory, a1, paths):
     }
     if scores.keys() != expected:
         raise ValueError("Facility scores do not cover the exact A1 destination set.")
-    return scores, {"artifact_version": manifest["version"], "sha256": checksum(path)}
+    run.add(bundle_evidence("destination_attractiveness", directory, manifest, manifest_sha))
+    return scores, {
+        "artifact_version": manifest["version"],
+        "sha256": manifest["files"][name]["sha256"],
+    }
 
 
 def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
     """Make a self-contained spatial A1 with the exact full-profile scores."""
-    manifest, tables = load_candidates(a1_bundle)
-    scores, receipt = _read_facility_scores(attractiveness_bundle, manifest, tables[PATH_FILE])
+    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
+    with artifact_run(root / ".logbuch", "study-pedestrian-rescore-a1") as run:
+        return _rescore_candidates(a1_bundle, attractiveness_bundle, root, run)
+
+
+def _rescore_candidates(a1_bundle, attractiveness_bundle, root, run):
+    manifest, tables = load_candidates(a1_bundle, run=run)
+    scores, receipt = _read_facility_scores(
+        attractiveness_bundle, manifest, tables[PATH_FILE], run=run
+    )
     original = manifest["provenance"]
     model = original["model_history"][-1]
     provenance = {
@@ -324,7 +374,6 @@ def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
         )
     }
     descriptor["provenance"] = provenance
-    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
     with staging_directory(root / ".logbuch", COLLECTION) as stage:
         for name, base in SCHEMAS.items():
             if name != PATH_FILE:
@@ -339,7 +388,7 @@ def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
                     columns = list(batch.columns)
                     columns[index] = values
                     target.write_batch(pa.RecordBatch.from_arrays(columns, schema=schema))
-        version = publish_bundle(stage, descriptor)
+        version = run.publish(stage, descriptor, settings=provenance)
         return {
             **descriptor,
             "artifact_version": version,
@@ -347,7 +396,7 @@ def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
         }
 
 
-def _decay_settings(model, config, offset_unit):
+def _decay_settings(model, config, offset_unit, *, run):
     if model not in {"D0", "M4", "legacy"}:
         raise ValueError(f"Unknown destination model: {model}")
     if model == "D0" and config is None:
@@ -367,6 +416,7 @@ def _decay_settings(model, config, offset_unit):
             offset_unit = "km"
     config = Path(config)
     raw = config.read_bytes()
+    run.add(file_evidence("distance_decay_config", config, expected=sha256(raw).hexdigest()))
     document = loads(raw)
     if not isinstance(document, dict) or not isinstance(document.get("parameters"), dict):
         raise ValueError("Distance decay JSON must contain a function and parameters object.")
@@ -411,8 +461,18 @@ def weight_candidates(
     decay_offset_unit=None,
 ):
     """Publish the final D assignment from the spatial A1 and H0 origin demand."""
-    model_id, decay_parameters = _decay_settings(model, decay_config, decay_offset_unit)
-    a1, tables = load_candidates(a1_bundle)
+    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
+    with artifact_run(root / ".logbuch", "study-pedestrian-weight") as run:
+        model_id, decay_parameters = _decay_settings(
+            model, decay_config, decay_offset_unit, run=run
+        )
+        return _weight_candidates(
+            a1_bundle, attractiveness_bundle, model_id, decay_parameters, root, run
+        )
+
+
+def _weight_candidates(a1_bundle, attractiveness_bundle, model_id, decay_parameters, root, run):
+    a1, tables = load_candidates(a1_bundle, run=run)
     upstream = a1["provenance"]
     source_parameters = upstream["model_history"][-1]["parameters"]
     inline_float = upstream.get("destination_attractiveness_storage") == "float64"
@@ -436,7 +496,10 @@ def weight_candidates(
     facility_scores = None
     if attractiveness_bundle is not None:
         facility_scores, receipt = _read_facility_scores(
-            attractiveness_bundle, a1, tables[PATH_FILE]
+            attractiveness_bundle,
+            a1,
+            tables[PATH_FILE],
+            run=run,
         )
         provenance["upstream"]["destination_attractiveness"] = receipt
         model = provenance["model_history"][-1]
@@ -470,7 +533,6 @@ def weight_candidates(
     def schema(base):
         return with_model_provenance(base, provenance)
 
-    root = data_root(output_root or environ.get("UAS_DATA_DIR"))
     with staging_directory(root / ".logbuch", ASSIGNMENT_COLLECTION) as stage:
         assigned = _weight_paths(
             tables[PATH_FILE],
@@ -526,7 +588,7 @@ def weight_candidates(
             "path_count": a1["path_count"],
             "segment_count": a1["segment_count"],
         }
-        version = publish_bundle(stage, descriptor)
+        version = run.publish(stage, descriptor, settings=provenance)
         return {
             **descriptor,
             "artifact_path": str(stage.parent / version),

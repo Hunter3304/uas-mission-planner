@@ -20,9 +20,10 @@ from uas_planner.acquisition.pedestrian_attractiveness_full import (
 )
 from uas_planner.acquisition.pedestrian_candidate_paths import PATH_FILE, load_candidates
 from uas_planner.acquisition.pedestrian_network import study_osm
-from uas_planner.core.geodata import checksum, read_json
+from uas_planner.core.geodata import checksum, read_json, safe_file
 from uas_planner.core.pedestrian_exposure import surface_node_snapper
-from uas_planner.storage.artifacts import publish_bundle, staging_directory, write_rows
+from uas_planner.storage.artifacts import staging_directory, write_rows
+from uas_planner.storage.provenance import artifact_run, file_evidence
 
 COLLECTION = "pedestrian-destination-attractiveness"
 A1_VERSION = "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262"
@@ -502,7 +503,22 @@ def score_destinations(
 def prepare_attractiveness(
     a1_bundle, study, mapping, rates, output_root, *, mode="legacy", full_rate_table=None
 ):
-    manifest, tables = load_candidates(a1_bundle)
+    out = Path(output_root).resolve()
+    with artifact_run(out, "study-pedestrian-attractiveness") as run:
+        return _prepare_attractiveness(
+            a1_bundle,
+            study,
+            mapping,
+            rates,
+            out,
+            mode=mode,
+            full_rate_table=full_rate_table,
+            run=run,
+        )
+
+
+def _prepare_attractiveness(a1_bundle, study, mapping, rates, out, *, mode, full_rate_table, run):
+    manifest, tables = load_candidates(a1_bundle, run=run)
     if manifest["version"] != A1_VERSION:
         raise ValueError("This iteration requires the fixed Hannover stratified K20 5 km A1.")
     provenance = manifest["provenance"]
@@ -510,17 +526,30 @@ def prepare_attractiveness(
     study_file = study / "study.json"
     if checksum(study_file) != provenance["study_sha256"]:
         raise ValueError("Study does not match the fixed spatial A1.")
+    run.add(file_evidence("study", study_file, expected=provenance["study_sha256"]))
     expected = target_scores(tables[PATH_FILE])
     input_files = [Path(path) for path in (mapping, rates, full_rate_table) if path is not None]
     input_hashes = {path.name: checksum(path) for path in input_files}
     if len(input_hashes) != len(input_files):
         raise ValueError("Attractiveness configuration filenames must be distinct.")
+    run.add(
+        *(
+            file_evidence("attractiveness_configuration", path, expected=input_hashes[path.name])
+            for path in input_files
+        )
+    )
     rules, coefficients = read_rules(mapping, rates)
     full_rules = load_full_rules(full_rate_table) if full_rate_table else None
     features = {}
     graph, _, source = study_osm(study, read_json(study_file), evidence=features)
     if source["sha256"] != provenance["source"]["sha256"]:
         raise ValueError("OSM source does not match the fixed spatial A1.")
+    run.add(
+        *(
+            file_evidence("osm", safe_file(study, name), expected=digest, name=name)
+            for name, digest in source["sha256"].items()
+        )
+    )
     totals, types, details = score_destinations(
         expected,
         graph,
@@ -571,14 +600,13 @@ def prepare_attractiveness(
         ]
         for name, schema in SCHEMAS.items()
     }
-    out = Path(output_root).resolve()
     with staging_directory(out, COLLECTION) as stage:
         for (name, schema), rows in zip(SCHEMAS.items(), (totals, types, details), strict=True):
             write_rows(stage / name, schema, rows)
         (stage / "validation.json").write_text(
             json.dumps(validation, indent=2) + "\n", encoding="utf-8"
         )
-        version = publish_bundle(
+        version = run.publish(
             stage,
             {
                 "type": COLLECTION,
@@ -599,6 +627,11 @@ def prepare_attractiveness(
                 "inputs": input_hashes,
                 "row_counts": dict(zip(SCHEMAS, map(len, (totals, types, details)), strict=True)),
                 "schemas": schema_manifest,
+            },
+            settings={
+                "mode": mode,
+                "profile": FULL_PROFILE if full_rules is not None else PURPOSE,
+                "crs": provenance["crs"],
             },
             file_names=[*SCHEMAS, "validation.json"],
         )

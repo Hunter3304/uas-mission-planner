@@ -1,0 +1,143 @@
+{
+  "destination_decisions": {
+    "entry_evidence_required": 73,
+    "facility_floor_undetermined": 144,
+    "facility_group_evidence_incomplete": 80,
+    "nearby_same_floor_entrance_unlinked": 41,
+    "no_eligible_linked_entrance": 1
+  },
+  "graph_counts": {
+    "largest_weak_component": 207131,
+    "movements": {
+      "blocked_different_landings": 18,
+      "blocked_incompatible_floors": 126,
+      "incline_supported_stair_landing": 596,
+      "retained_v1_portal": 5348,
+      "retained_v1_state": 8291,
+      "review_different_layer": 1046,
+      "review_multilevel": 54,
+      "review_unknown_floor": 332,
+      "review_unknown_floor_context": 132,
+      "review_unknown_floor_interior": 18,
+      "review_unresolved_landing": 266,
+      "same_vertical_landing": 2,
+      "shared_building_passage_ground_approach": 8,
+      "shared_outdoor_ground_approach": 144
+    },
+    "physical_arcs": 466011,
+    "states": 222092,
+    "strong_components": 2614,
+    "transfer_arcs": 14389,
+    "weak_components": 2611
+  },
+  "hashes": {
+    "endpoint_policy": "e71b4463c2c48c0d172059dd806de34b40e5084b3717807b22c7dd14d458aa22",
+    "facility_companion": "42f44902191316851334b92785d9fa62ef730128a8713ee1d5f4a95e99275dbf",
+    "facility_extract": "b1741e36317802f95ca26ea9d14fd976554f2fedfd82fc118c103afec31021c1",
+    "v1": "15a8b1e89d68b89f423a785a0cdc5b6d54d8259446738ce2a4ebb0e934ae243d",
+    "v2": "7d32f168915ec951def52fe4195f32486b03d123a4904b30c07f8d9676254f28",
+    "v2_screen": "17df32a33ed076c1658f326cbf69fc9ff5d5b2e9888dc3f4808d22e218c01c0a",
+    "v3": "ec67069da7f40c60fd7e35b2170f10b7910f0d7482cf7a91a794d9153b8dec62",
+    "validator": "6ea1f02dd6a1f345cd42a899e4d02214dd529f95cfeab8935f5fdf5f939246c4"
+  },
+  "k20": {
+    "direction_only": 17,
+    "reachable": 198760,
+    "separate_components": 1206,
+    "unmapped": 6618
+  },
+  "max_solver_delta_m": 2.7284841053187847e-12,
+  "network_status_with_source_entrance": {},
+  "od_distance_probes": {
+    "K20: direction_only": 17,
+    "K20: longer": 347,
+    "K20: same": 1,
+    "K20: separate_components": 21,
+    "K20: shorter": 11,
+    "K20: unmapped": 55,
+    "K6: direction_only": 6,
+    "K6: longer": 16,
+    "K6: same": 1,
+    "K6: separate_components": 7,
+    "K6: shorter": 2,
+    "K6: unmapped": 7
+  },
+  "stair_od": {
+    "endpoint": {
+      "facilities": [
+        {
+          "facility": "way/1553635230",
+          "floor": "2",
+          "nearby_unlinked": [
+            {
+              "distance_m": 29.558320233682227,
+              "node": "14135124007",
+              "reachability_as_diagnostic_only": "separate_components"
+            },
+            {
+              "distance_m": 49.91667172370512,
+              "node": "14135124009",
+              "reachability_as_diagnostic_only": "separate_components"
+            },
+            {
+              "distance_m": 53.34911979169094,
+              "node": "14132899270",
+              "reachability_as_diagnostic_only": "separate_components"
+            },
+            {
+              "distance_m": 61.02977027361915,
+              "node": "14155902454",
+              "reachability_as_diagnostic_only": "separate_components"
+            }
+          ],
+          "status": "nearby_same_floor_entrance_unlinked"
+        }
+      ],
+      "status": "nearby_same_floor_entrance_unlinked"
+    },
+    "path_id": "109239:46576",
+    "v3_status": "unmapped",
+    "v3_status_using_v1_anchors": "separate_components"
+  },
+  "status_changes": {
+    "direction_only -> direction_only": 17,
+    "reachable -> reachable": 198760,
+    "reachable -> unmapped": 1675,
+    "separate_components -> separate_components": 1206,
+    "separate_components -> unmapped": 11,
+    "unmapped -> unmapped": 4932
+  },
+  "status_changes_with_v2_endpoint_policy": {
+    "direction_only -> direction_only": 17,
+    "reachable -> reachable": 200435,
+    "separate_components -> separate_components": 1217,
+    "unmapped -> unmapped": 4932
+  },
+  "threshold_crossings": {},
+  "v2_unmapped_recheck": {
+    "unmapped": 4932
+  },
+  "v2_unmapped_remaining_reasons": {
+    "absent_endpoint": 119,
+    "absent_endpoint+denied_endpoint": 1,
+    "denied_endpoint": 2435,
+    "denied_endpoint+entry_evidence_required": 9,
+    "denied_endpoint+facility_floor_undetermined": 4,
+    "denied_endpoint+facility_group_evidence_incomplete": 10,
+    "denied_endpoint+nearby_same_floor_entrance_unlinked": 1,
+    "entry_evidence_required": 689,
+    "entry_evidence_required+facility_floor_undetermined": 18,
+    "entry_evidence_required+facility_group_evidence_incomplete": 5,
+    "entry_evidence_required+nearby_same_floor_entrance_unlinked": 3,
+    "facility_floor_undetermined": 1313,
+    "facility_group_evidence_incomplete": 84,
+    "nearby_same_floor_entrance_unlinked": 238,
+    "no_eligible_linked_entrance": 3
+  },
+  "v3_with_v2_endpoint_policy": {
+    "direction_only": 17,
+    "reachable": 200435,
+    "separate_components": 1217,
+    "unmapped": 4932
+  }
+}

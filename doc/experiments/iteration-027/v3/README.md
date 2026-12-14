@@ -1,0 +1,47 @@
+# Iteration 027 F11 experimental v3
+
+This follow-up addresses stair landing transfers and destination entrance evidence. The graph remains an isolated experiment. The frozen graph, experimental v1 and v2, and the formal A1 producer remain the comparison baseline and downstream workflow.
+
+## Stair landing correction
+
+Split a shared OSM node into approach states when it has separate incident ways and at least one multi-floor stair or tagged ramp. Do this even if v1 represented every approach with one node state. Evaluate the landing of each vertical approach before applying a state or level-token match to a cross-way turn. An explicit node floor must agree with the way and with any supported incline inference. Infer a landing from incline only at an endpoint of a connector spanning two adjacent explicit floors. Unknown or contradictory landing evidence requires review.
+
+Movement along the same physical way remains available in its recorded direction. V3 retains all 466,011 v2 physical directed arcs and their source references, lengths, and shelter values. The graph contains 222,092 states and 14,389 transfer arcs. Its ledger records 18 rejected movements between different resolved landings. That is a count of v3 decisions, not a count of confirmed historically traveled false turns.
+
+Full-graph fixtures reject turns between different landings with identical `0;1` tags and with `0;1` versus `1;0`. They accept matching resolved landings and reject cases with incompatible or missing evidence. The known stair landings, all three building-passage approaches, the same-level tunnel, and the bridge portal from v2 still pass. The independent physical-arc comparison and 491 historical distance probes passed. Two v3 builds produced the same SHA-256, `ec67069da7f40c60fd7e35b2170f10b7910f0d7482cf7a91a794d9153b8dec62`.
+
+## Endpoint evidence and reachability
+
+The facility scan recovered the raw tags and relevant node references for all 18,794 facilities in the historical destination companion. For a newly reviewed multi-level or unresolved destination, a candidate needs a source-supported facility-to-entrance link, one matching explicit floor, an eligible arrival state, and a distance within 150 m of the facility representative point. A qualifying link can be an original entrance node on a facility way, an explicitly named entrance node member of a facility relation, or a facility node that is itself a matching network node. Nearby entrances are diagnostic hints. They do not produce new access edges. A historical destination grouping can use a new entrance only if its contributing facilities substantiate one common arrival state.
+
+The screen preserves denied or ambiguous historical source identities and retains the v2 origin approach policy. It keeps existing ground destination anchors outside the targeted review. The new review identifies when a previously used ground anchor has upper-floor facility evidence but lacks a qualifying entrance. Directed network reachability is checked after endpoint selection.
+
+| Screen of 206,601 K20 pairs | v2 | V3 graph with v2 endpoint policy | V3 with entrance review |
+|---|---:|---:|---:|
+| Reachable without distance limit | 200,435 | 200,435 | 198,760 |
+| Different weak components | 1,217 | 1,217 | 1,206 |
+| Direction only | 17 | 17 | 17 |
+| Unmapped | 4,932 | 4,932 | 6,618 |
+
+With the v2 endpoint policy, every OD retained its previous reachability classification. The stricter entrance evidence changes the classification of 1,686 previously mapped ODs to unmapped. That includes 1,675 previously reachable ODs and 11 previously in separate components. None of the 4,932 previously unmapped pairs gained a source-supported complete match. Their updated reason combinations are in the [aggregate report](report.json) and per-OD screen. The endpoint policy succeeds on synthetic positive controls with a linked same-floor entrance and reports network reachability independently. The Hannover results identify remaining evidence and access gaps.
+
+For `109239:46576`, source facility way `1553635230` is tagged `level=2`. The PBF records its original polygon references. None joins the four nearby same-level entrance candidates to the facility, including entrance `14135124009` on footway `1553635229`. All four candidate approaches also lie in different weak components from the origin. The destination remains unmapped, and the historical level-2 anchor remains unreachable. This case needs both facility-to-entrance evidence and a reachable public approach.
+
+## Reproduce
+
+Run from the repository root with the archived Hannover inputs, both baseline graph artifacts, and the v2 screen available. Use new paths for outputs.
+
+```powershell
+$python = 'backend/.venv/Scripts/python.exe'
+$case = 'doc/experiments/iteration-027/v3'
+$geo = '../../outputs/hannover-a1-k20-s50-seed42-geometry'
+$v1 = '../../tmp/f11-iteration027-network.json'
+$v2 = '../../tmp/f11-iteration027-v2.json'
+$v3 = '../../tmp/f11-iteration027-v3-network.json'
+$facilityData = '../../tmp/f11-iteration027-v3-facilities.json'
+& $python -B "$case/build_network.py" --v1 $v1 --v2 $v2 --study data/hannover-part1-v4 --output $v3
+& $python -B "$case/facility_refs.py" --study data/hannover-part1-v4 --companion "$geo/destination_facility_snapping.parquet" --output $facilityData
+& $python -B "$case/check.py" --v1 $v1 --v2 $v2 --v3 $v3 --v2-screen ../../tmp/f11-iteration027-v2-comparison/k20-screen.csv --audit doc/audits/f11-recheck --geometry "$geo/nodes.parquet" --companion "$geo/destination_facility_snapping.parquet" --facilities $facilityData --output ../../tmp/f11-iteration027-v3-verified
+```
+
+The verification output contains the full K20 screen, the reviewed destination decisions, distance probes, and the aggregate report. The execution uses the frozen extract's dense-node PBF format. Assigning new entrances in formal A1 or integrating the graph into production is outside the scope of this follow-up.

@@ -37,6 +37,7 @@ from uas_planner.storage.artifacts import (
     write_rows,
 )
 from uas_planner.storage.logbook import data_root
+from uas_planner.storage.provenance import bundle_evidence, read_manifest
 
 COLLECTION = "pedestrian-assignment"
 PATH_FILE = "walking_paths.parquet"
@@ -314,10 +315,10 @@ def assignment_schemas(manifest):
     }
 
 
-def load_assignment(directory, *, study_sha256=None):
+def load_assignment(directory, *, study_sha256=None, run=None):
     """Verify a saved D result and make its tables available without H or OSM."""
     directory = Path(directory).resolve()
-    manifest = read_json(safe_file(directory, "manifest.json"))
+    manifest, manifest_sha = read_manifest(directory)
     content = {key: value for key, value in manifest.items() if key != "version"}
     if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
         raise ValueError("Unsupported pedestrian assignment artifact schema.")
@@ -341,4 +342,8 @@ def load_assignment(directory, *, study_sha256=None):
         # Parquet standardizes the names of nested list elements on write.
         if not actual.equals(schema) or actual.metadata != expected.metadata:
             raise ValueError(f"Pedestrian assignment schema or provenance mismatch: {name}.")
+    if run is not None or "lineage" in manifest:
+        evidence = bundle_evidence("D", directory, manifest, manifest_sha)
+        if run is not None:
+            run.add(evidence)
     return SavedDestinationAssignment(directory, manifest)

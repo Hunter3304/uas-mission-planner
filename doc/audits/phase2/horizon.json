@@ -1,0 +1,252 @@
+{
+  "graph": "2215290679411d372887e65567f4466921313f45a1ef97a1920605d955f5a0de",
+  "scenario": {
+    "agl_m": 100,
+    "building_unknown_height": "unresolved",
+    "clearance_m": 0,
+    "mission_end": "2026-10-07T11:37:13.788316+02:00",
+    "mission_start": "2026-10-07T11:30:00+02:00",
+    "nhn_msl_offset_m": 0,
+    "nhn_msl_uncertainty_m": 0,
+    "research_geometry": "derived",
+    "research_geometry_buffer_m": 20,
+    "research_height_m": 30,
+    "scenario": "civil",
+    "speed_m_s": 30,
+    "timezone": "Europe/Berlin",
+    "vertical_clearance_m": 0,
+    "vertical_reference_policy": "nhn_as_msl_assumption",
+    "zone_assessments": {}
+  },
+  "seconds": 433.788316,
+  "layers": 31,
+  "features": 324,
+  "non_null_properties": {
+    "legal_ref": 324,
+    "generated_name_EN": 324,
+    "lower_limit_unit": 324,
+    "external_reference": 324,
+    "name": 324,
+    "generated_name_DE": 324,
+    "lower_limit_altitude": 324,
+    "lower_limit_alt_ref": 324,
+    "type_code": 324,
+    "type_code_detail": 9,
+    "upper_limit_alt_ref": 4,
+    "upper_limit_altitude": 4,
+    "upper_limit_unit": 4
+  },
+  "runs": {
+    "b90a7700b7a4488c810b85b6eb588702": {
+      "code": "0.3.0+sha256:f3619c59a28764b4bbfbd9f10997f9d6e964838ab8b4c73dc84071960d4926d2",
+      "result_sha256": "f8f96fb8c55287e1435829e864dcbf5e40af6489c542e29722d3db1acef3e6ac",
+      "request_sha256": "edd889a34826e7b7613a641db300551f070260441f4ec80f3a9b4d392cecb6fc",
+      "algorithm": "dijkstra",
+      "mode": "research",
+      "weights": {
+        "distance": 0.1,
+        "pedestrian_exposure": 0.9
+      },
+      "timing": {
+        "mode": "automatic",
+        "departure": "2026-10-07T11:30:00+02:00",
+        "estimated_arrival": "2026-10-07T11:40:27.245462+02:00",
+        "cruise_time_s": 627.2454613260288,
+        "estimated_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:40:27.245462+02:00"
+        },
+        "assessed_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:40:27.245462+02:00"
+        },
+        "provisional_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:37:13.788316+02:00"
+        },
+        "passes": [
+          {
+            "pass": 1,
+            "status": "success",
+            "assessed_interval": {
+              "mission_start": "2026-10-07T11:30:00+02:00",
+              "mission_end": "2026-10-07T11:37:13.788316+02:00"
+            },
+            "length_m": 18817.363839780865,
+            "complete_interval_state": "permitted",
+            "rechecked_interval": {
+              "mission_start": "2026-10-07T11:30:00+02:00",
+              "mission_end": "2026-10-07T11:40:27.245462+02:00"
+            }
+          }
+        ],
+        "cruise_only": true,
+        "zero_duration_rule": null
+      },
+      "counts": {
+        "prohibited": 0,
+        "conditional_allowed": 0,
+        "not_applicable": 0,
+        "unresolved": 324
+      },
+      "coverage": {
+        "status": "unverified",
+        "scope": {
+          "west": 9.650495867959657,
+          "south": 52.32042221571155,
+          "east": 10.068841103123809,
+          "north": 52.45032927853548
+        },
+        "mission_start": "2026-10-07T11:30:00+02:00",
+        "mission_end": "2026-10-07T11:40:27.245462+02:00",
+        "temporary_layer_acquired": true,
+        "temporary_features": 0,
+        "reviewed_notices": 0,
+        "notam_completeness": "unverified",
+        "oldest_dipul_retrieval": "2026-10-05T17:54:53.280645+00:00",
+        "age_at_mission_days": 1.6493833258680557,
+        "source_freshness": "within_configured_age",
+        "reason": "A static snapshot and reviewed notices do not prove complete temporary/NOTAM coverage."
+      },
+      "extra_s": 193.4571453260288,
+      "rounding_s": 6.739711579939467e-07
+    },
+    "fe1fed2d988c44cea1ca016d02a3e4be": {
+      "code": "0.3.0+sha256:206964263fd7202a9009bea44ee6e636a42678c23ac60e31370c42708e0bae91",
+      "result_sha256": "6c14a23b203c09552ad5f2ba0c75ebd52bf1ddc66b444d3ee180e97057b2f09b",
+      "request_sha256": "57efd56f2ceb6851dae4ce2bd20ebe0b367573286b148f999a6a5a081302d4ec",
+      "algorithm": "astar",
+      "mode": "research",
+      "weights": {
+        "distance": 0.1,
+        "pedestrian_exposure": 0.9
+      },
+      "timing": {
+        "mode": "automatic",
+        "departure": "2026-10-07T11:30:00+02:00",
+        "estimated_arrival": "2026-10-07T11:40:27.245462+02:00",
+        "cruise_time_s": 627.2454613260288,
+        "estimated_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:40:27.245462+02:00"
+        },
+        "assessed_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:40:27.245462+02:00"
+        },
+        "provisional_interval": {
+          "mission_start": "2026-10-07T11:30:00+02:00",
+          "mission_end": "2026-10-07T11:37:13.788316+02:00"
+        },
+        "passes": [
+          {
+            "pass": 1,
+            "status": "success",
+            "assessed_interval": {
+              "mission_start": "2026-10-07T11:30:00+02:00",
+              "mission_end": "2026-10-07T11:37:13.788316+02:00"
+            },
+            "length_m": 18817.363839780865,
+            "complete_interval_state": "permitted",
+            "rechecked_interval": {
+              "mission_start": "2026-10-07T11:30:00+02:00",
+              "mission_end": "2026-10-07T11:40:27.245462+02:00"
+            }
+          }
+        ],
+        "cruise_only": true,
+        "zero_duration_rule": null
+      },
+      "counts": {
+        "prohibited": 0,
+        "conditional_allowed": 0,
+        "not_applicable": 0,
+        "unresolved": 324
+      },
+      "coverage": {
+        "status": "unverified",
+        "scope": {
+          "west": 9.650495867959657,
+          "south": 52.32042221571155,
+          "east": 10.068841103123809,
+          "north": 52.45032927853548
+        },
+        "mission_start": "2026-10-07T11:30:00+02:00",
+        "mission_end": "2026-10-07T11:40:27.245462+02:00",
+        "temporary_layer_acquired": true,
+        "temporary_features": 0,
+        "reviewed_notices": 0,
+        "notam_completeness": "unverified",
+        "oldest_dipul_retrieval": "2026-10-05T17:54:53.280645+00:00",
+        "age_at_mission_days": 1.6493833258680557,
+        "source_freshness": "within_configured_age",
+        "reason": "A static snapshot and reviewed notices do not prove complete temporary/NOTAM coverage."
+      },
+      "extra_s": 193.4571453260288,
+      "rounding_s": 6.739711579939467e-07
+    }
+  },
+  "synthetic": {
+    "notice": {
+      "explicit_status": "success",
+      "validation": true,
+      "explicit_end": "2026-10-07T10:00:10+02:00",
+      "transition_s": 12,
+      "seconds": 14.428090415820634,
+      "arrival": "2026-10-07T10:00:14.428091+02:00",
+      "recheck": "blocked",
+      "automatic_status": "invalid_endpoint",
+      "automatic_first": {
+        "pass": 1,
+        "status": "success",
+        "assessed_interval": {
+          "mission_start": "2026-10-07T10:00:00+02:00",
+          "mission_end": "2026-10-07T10:00:11.666667+02:00"
+        },
+        "length_m": 432.842712474619,
+        "complete_interval_state": "blocked",
+        "rechecked_interval": {
+          "mission_start": "2026-10-07T10:00:00+02:00",
+          "mission_end": "2026-10-07T10:00:14.428091+02:00"
+        }
+      }
+    },
+    "consent": {
+      "explicit_status": "success",
+      "validation": true,
+      "explicit_end": "2026-10-07T10:00:10+02:00",
+      "transition_s": 12,
+      "seconds": 14.428090415820634,
+      "arrival": "2026-10-07T10:00:14.428091+02:00",
+      "recheck": "blocked",
+      "automatic_status": "invalid_endpoint",
+      "automatic_first": {
+        "pass": 1,
+        "status": "success",
+        "assessed_interval": {
+          "mission_start": "2026-10-07T10:00:00+02:00",
+          "mission_end": "2026-10-07T10:00:11.666667+02:00"
+        },
+        "length_m": 432.842712474619,
+        "complete_interval_state": "blocked",
+        "rechecked_interval": {
+          "mission_start": "2026-10-07T10:00:00+02:00",
+          "mission_end": "2026-10-07T10:00:14.428091+02:00"
+        }
+      }
+    }
+  },
+  "replay": {
+    "sha256": "38233f99691bffd748addc2225454f79d4331c83e5d3be743ff44802eb2a43dc",
+    "exposure": "7e82c95d88503185599db581e9a81a2ef1f9195f02afa1df5e388fc20ec65449",
+    "budget_s": 486.6666666666667,
+    "routes_s": [
+      485.82410508865235,
+      485.8241050886535,
+      485.8241050886731,
+      485.8241050886743,
+      485.8241050886951,
+      485.82410508871817
+    ]
+  }
+}

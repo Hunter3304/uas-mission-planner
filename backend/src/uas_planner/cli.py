@@ -167,6 +167,7 @@ def parser():
     )
     route_score.add_argument("--departure", required=True, help="ISO timestamp with UTC offset")
     route_score.add_argument("--speed-m-s", type=float, required=True)
+    route_score.add_argument("--output-root", type=Path, help="Publish the score with provenance")
     optimization = commands.add_parser(
         "study-pedestrian-optimize", help="Plan a flight using a selected E bundle"
     )
@@ -362,12 +363,32 @@ def parser():
     logbook = commands.add_parser("logbook-export", help="Export a saved experiment batch")
     logbook.add_argument("--experiment-id", required=True)
     logbook.add_argument("--output", type=Path, required=True, help="Directory for CSV and GeoJSON")
+    verify = commands.add_parser(
+        "artifact-provenance-verify", help="Verify a bundle or delivery ZIP"
+    )
+    verify.add_argument("artifact", type=Path)
+    verify.add_argument("--receipt", type=Path)
+    pack = commands.add_parser(
+        "artifact-provenance-pack", help="Package a bundle and write a delivery receipt"
+    )
+    pack.add_argument("directory", type=Path)
+    pack.add_argument("output", type=Path)
     return result
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command in {"artifact-provenance-verify", "artifact-provenance-pack"}:
+            from uas_planner.storage.provenance import pack_artifact, verify_artifact
+
+            result = (
+                verify_artifact(args.artifact, receipt=args.receipt)
+                if args.command == "artifact-provenance-verify"
+                else pack_artifact(args.directory, args.output)
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
         if args.command == "logbook-export":
             print(
                 json.dumps(export_batch(RouteLogbook(), args.experiment_id, args.output), indent=2)
@@ -486,11 +507,24 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-score-route":
-            from uas_planner.acquisition.route_exposure_replay import score_saved_route
+            from uas_planner.acquisition.route_exposure_replay import (
+                publish_route_score,
+                score_saved_route,
+            )
             from uas_planner.core.geodata import read_json
 
-            result = score_saved_route(
-                args.exposure_bundle, read_json(args.route), args.departure, args.speed_m_s
+            result = (
+                score_saved_route(
+                    args.exposure_bundle, read_json(args.route), args.departure, args.speed_m_s
+                )
+                if args.output_root is None
+                else publish_route_score(
+                    args.exposure_bundle,
+                    args.route,
+                    args.departure,
+                    args.speed_m_s,
+                    args.output_root,
+                )
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0

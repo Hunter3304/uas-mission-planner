@@ -1,0 +1,716 @@
+{
+  "head": "9582ed8b2997c9b1bb5fbeea312e4f1a81402580",
+  "python": "3.13.13 (tags/v3.13.13:01104ce, Apr  7 2026, 19:25:48) [MSC v.1944 64 bit (AMD64)]",
+  "system": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "pyarrow": "26.0.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "pyogrio": "0.13.0",
+    "rasterio": "1.5.1",
+    "pyproj": "3.8.0",
+    "shapely": "2.1.2",
+    "pytest": "9.1.1",
+    "networkx": "3.7"
+  },
+  "artifacts": {
+    "K6": {
+      "path": "data/.logbuch/artifacts/pedestrian/9a06cee550057e58b17aede2600c2cc763a02c4307c44bf47f485423b83ce90a",
+      "files": {
+        "exposure_M0.parquet": "075ad34d6f7c094d84f2924cc99c7d072fe5d74c9798a1363a97c72fdfd9b045",
+        "exposure_cells.parquet": "ab9b4830daa1a78ae54d429840845d52ee5bccde558d1dd4febf9e22dbcb8501",
+        "walking_demand_ledger.parquet": "961c179ddbf8bf744067c97dd3924d65d7387d05bdb6980c05cea4f305601d34",
+        "walking_paths.parquet": "9fa51d8d6f6e7a01aabd3bb8f1b81c272da1d65f80ee4e5b6b9fc3647a921abc",
+        "walking_segments.parquet": "ab4749be9b95d1cf73dedaed0c0c07f9bce7c291372a5ad110e03eced7fbb36a"
+      },
+      "version": "9a06cee550057e58b17aede2600c2cc763a02c4307c44bf47f485423b83ce90a",
+      "manifest_sha256": "ae6323f2e3200dd38539428ea4d1ab5f8f38511a13ac76e1934cdcb866613d7e",
+      "unavailable": []
+    },
+    "A2": {
+      "path": "data/.logbuch/artifacts/flight-graphs/2215290679411d372887e65567f4466921313f45a1ef97a1920605d955f5a0de",
+      "files": {
+        "edge_cell_intersections.parquet": "4c1ecd1f8497003b0096793ec0a6a9bc1b7b930dd4ca1c14503e00901f4c4be6",
+        "flight_edges.parquet": "85963326dab9b8ed73119e12b63e5bdbfe8f2a3737e0c0bbd3208f006e076c6a",
+        "flight_nodes.parquet": "bc92c6a4f01dc226a4949c758cacf233e805072bbc86294107455ad6b89781f5"
+      },
+      "version": "2215290679411d372887e65567f4466921313f45a1ef97a1920605d955f5a0de",
+      "manifest_sha256": "8b620f04136fb0ce38740ad0bd1561c3d1742baca9d01f6c0fdbbccbffe117cf",
+      "unavailable": []
+    },
+    "K20": {
+      "path": "../../praxis/78/Experiment/pedestrian-sensitivity/iteration-024/D/D.1/hannover-d1-a1-stratified-equal-k20-5000m.zip",
+      "zip_sha256": "633f95bb834cb0fbd522a99f8fe91afb1ea904be6abafd6b1ebb1527d92252c5",
+      "files": {
+        "exposure_cells.parquet": "7d3499faca7b7921f6fd1004993dc0cfa36a42c39c53a3f752234f0b16b002e7",
+        "walking_origin_allocations.parquet": "dfd59e24cc87d2511eb5a49469e5959debebba7c337f92a27bd4ad6d4e279812",
+        "walking_paths.parquet": "1b863f79e8dec106064b4ce08f2d891738007d0d9dbc88577f8cd97be8b38419",
+        "walking_segments.parquet": "6f6f5b53f81156a8b99ae4bb3f70a0bbc54bf6ee3cf66d309e1d32d601d29e02"
+      },
+      "version": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+      "manifest_sha256": "03c951c9638ff4601cb4ca88312a72d4ed17669c4707ca59a53751dfc1285a7d",
+      "unavailable": [],
+      "upstream": {
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043"
+      },
+      "models": [
+        "H0",
+        "stratified"
+      ],
+      "config_sha256": "5abb579debc67087f6a190b130ccf621704c5c080c00a8eba4a72c1ef499368d"
+    },
+    "geometry": {
+      "path": "../../outputs/hannover-d1-a1-stratified-equal-k20-5000m-seed42-geometry-companion.zip",
+      "zip_sha256": "1fb309bca74e70572dc82121050b6b1744c8bb7088632f982ba1db477e6c669b",
+      "files": {
+        "README.txt": "50db1d7f9f92b125eda278f881b4bee5f9fc642db05315176e4d91704fb60d6c",
+        "paths.parquet": "75f4f67f90ec3d7e63c747eff645963647cf0f9a85627062359768ebf9fe33ce",
+        "edges.parquet": "8b3869d6de4c8983f4aab85c583d9f0693575474fd52f576b2260f325c924e60",
+        "nodes.parquet": "25e9361f09b26f6bb0daef42d3e68cd0553e1065efcfac57c1223cb22e513059",
+        "population_cell_snapping.parquet": "0fabeebdbbc74cd080e28379e837ffef7bbba3f2f1b73e510e9b0127cedbbbb2",
+        "destination_facility_snapping.parquet": "42f44902191316851334b92785d9fa62ef730128a8713ee1d5f4a95e99275dbf",
+        "build_companion.py": "2689db947c8974e65fca8d2ca7ad323085e56e24f4b75760742077b26d4820b1"
+      },
+      "manifest_sha256": "82e1288a56af9f84bb93973395b081853a524f4f95027628517f56285384cb29",
+      "unavailable": []
+    },
+    "facility": {
+      "path": "../../tmp/uas-iteration-025-full-final/artifacts/pedestrian-destination-attractiveness/a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8",
+      "files": {
+        "destination_attractiveness.parquet": "17034a59cc46774526fc436f4e465c985794e23647f48f91f76a46fadab1d4e4",
+        "destination_attractiveness_by_type.parquet": "9cb0c48fef692f154e903170cd4e6ce2a6f4c1402db160c3932635b11f26e781",
+        "destination_attractiveness_features.parquet": "4e5978f387b35214b90b0f2b923fda8ffe1e653882239740b4fc818212bd7581",
+        "validation.json": "befe9aa42359e0a923e7eabfe2171104954dab326717eaa1ace458ca4602256f"
+      },
+      "version": "a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8",
+      "manifest_sha256": "1381e89cf1405cf0650bf7e90790dd6127745f78129cfb5c21431a9ee9a29f57",
+      "unavailable": []
+    },
+    "shopping": {
+      "path": "../../tmp/uas-iteration-025-shopping-delivery/artifacts/pedestrian-destination-attractiveness/bd388169aa697d4b940f351c077a762bb450fce3a57bb2121bae8273eb9c4748",
+      "files": {
+        "destination_attractiveness.parquet": "ae5d0b3149a32d6dacf58767dbe98e7ee3b6b5180248ca34103f0be3c4417998",
+        "destination_attractiveness_by_type.parquet": "ccebceef1638b144e1e193bf89b123c84897193425c1adc454e4c6c92d34e37a",
+        "destination_attractiveness_features.parquet": "93ca3905f8975bdd5f9763a6da604fc46bd4e065616e6f3190db2b2439a693c7",
+        "validation.json": "885f440b282f508ad393bdebdb84eb494692c104286717a5d43ef92f96af9ada"
+      },
+      "version": "bd388169aa697d4b940f351c077a762bb450fce3a57bb2121bae8273eb9c4748",
+      "manifest_sha256": "afbe7303ca808873b43378a023f2e1756793d5837a106f2452fea060661dc29c",
+      "unavailable": []
+    },
+    "facility_A1": {
+      "path": "../../tmp/uas-iteration-025-a1/D.1/hannover-d1-a1-stratified-equal-k20-5000m-NEW-facility-attractiveness.zip",
+      "zip_sha256": "dd5fabaec147aeb84e82fa56aa2d78248455694a63610addb78ec32bb24df2af",
+      "files": {
+        "exposure_cells.parquet": "2407ebc605b37ec02b988f55aad7e14ce7e90384c713e41abe5dbd0ece69f2c9",
+        "walking_origin_allocations.parquet": "fbd3e99c0ad6d7205bbd75eda6a40fa932989b0cf0c527f8f6ee897ea032bd8f",
+        "walking_paths.parquet": "20f88abaee0c336a0b5ff02deacd392cf8b462fe0a42ad939a70c94ba43df582",
+        "walking_segments.parquet": "aa1d9d24df8a42559d6cd1241a5575b162a0e7cb35adee3e5a617ae9ce8db519"
+      },
+      "version": "57bba37edfa1114b13cd529fd6881e70420c265345bd2ebc3d646dfaf3c734ad",
+      "manifest_sha256": "cfbb1ef81e03d97df39b87dd6cda68d365c25f83572d1d24099de4bb414247b2",
+      "unavailable": [],
+      "upstream": {
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043",
+        "base_D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "destination_attractiveness": "a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8"
+      },
+      "models": [
+        "H0",
+        "stratified"
+      ],
+      "config_sha256": "5585e907a647fd9d224d4f8af5c2e1b46a9d341b29d7dcc65c9fff4287b1865c"
+    },
+    "facility_D2": {
+      "path": "../../tmp/uas-iteration-025-d2/D.2/hannover-d2-stratified-equal-k20-5000m-facility-based.zip",
+      "zip_sha256": "d429f3a46d44e8b47feea9d1827776f201cc467556f8cb829f7f1ebaf3812311",
+      "files": {
+        "destination_scores.parquet": "be184485b8144140e446065169010efde71765d9907a32fc04f5224caca9f2b4",
+        "walking_coverage.parquet": "62bf12c517ed9886c2f3195d6072d21c510fc0ff56530c32d67d69d2f2ec1992",
+        "walking_origin_allocations.parquet": "109d160306cf1be8c072bc429ce08c3a0d4638897a28ffc0eb348f59b173145d",
+        "walking_path_weights.parquet": "293f9a6a1fc3b9ce379bddf104011eae09990821431e68365b0d4e3034a12f25",
+        "walking_paths.parquet": "576e49b493856958b403eda226cb8332f172a4eab5dab7ceb97a96703d37dc07",
+        "walking_segments.parquet": "97023ffea0602b61d47d26ddabee1b7943fd3815b5c28b5c24386ff9ab7ba0e1",
+        "walking_unassigned_demand.parquet": "a07ed3c284f6c907ebf976256ead21017aa72c51912fef4baab6e983a92e9af7"
+      },
+      "version": "ce579321d80435c7b4220a5d1bdda72fb97084da751f7497eca5cd3eb09c3b42",
+      "manifest_sha256": "e9e6e1e708b8eff7a175a10fecbd75558e168aecc66e39cbb2ab90bb7328991c",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043",
+        "destination_attractiveness": "a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "D0"
+      ],
+      "config_sha256": "228e51edb6a5a6ea2362a37e4d4dc22ea9b508033a59fd2f13b3224f1ccc9396"
+    },
+    "D0_91f2dcf9": {
+      "path": "../../tmp/iteration-026-verify/D0/.logbuch/artifacts/pedestrian-assignment/91f2dcf9c0afc01b546cf9f60b37eb160c00a583ceb87873078654df63f82883",
+      "files": {
+        "walking_coverage.parquet": "c31d1586e95088d20abc3dc9160c80b0755102781dc9cf4745e54291ce04de41",
+        "walking_origin_allocations.parquet": "08ef0494a6dee57887da601cebba5c45a054b6b5c735a768d65a3f119ad9f237",
+        "walking_path_weights.parquet": "48ef8c10dc689eee2563418240062ceb38905c183061ea19a695bff70fc00fc1",
+        "walking_paths.parquet": "67e386304828b7d593dd5fe2eb3d6737c528ed020976fb82712a59349d783b5f",
+        "walking_segments.parquet": "17ea4c27244ebdde7adc8e3d95119b1dc556426841a5929471cd0b3bf427e015",
+        "walking_unassigned_demand.parquet": "a1fd337c1a74842d256b3f56f1976fe1465c66530a88345112bb0b6f4b3241ab"
+      },
+      "version": "91f2dcf9c0afc01b546cf9f60b37eb160c00a583ceb87873078654df63f82883",
+      "manifest_sha256": "96ba8a4137f42cbc4288891dde6d9823f75d9eb709ed1d2314111cafcaff6272",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "D0"
+      ],
+      "config_sha256": "51b00c9f51ed07af049522ad40c00f5bd1df3d480277247e90f1e9e47c613700"
+    },
+    "E-B2-selected-v1.1_238cc270": {
+      "path": "../../tmp/iteration-026-verify/E-B2-selected-v1.1/.logbuch/artifacts/pedestrian-exposure/238cc2701c59b5386eec8d022902702d76afc636d9e3d0b933b7b6ed88913c98",
+      "files": {
+        "exposure.parquet": "1a9337f650e39c531f5edc8847e06d5916cd4bf0492f71a36fc944c7bf275453",
+        "exposure_cells.parquet": "ba16c58ae1c83565e60c9f364ccd231756de64a61ba48618a442df56ff7cdc19",
+        "walking_demand_ledger.parquet": "5bc16ceb74b87cb386cf9fb95ab3fbbffbe6f4277c2bdfe3ebb3ef018962161d",
+        "walking_origin_allocations.parquet": "8eedcf4e809cff379dc145b9b29a7df2ecc9e0b61e5a3bf5e411a1a54a42b2d0",
+        "walking_paths.parquet": "6ba4433da4f0758d4347d9bccf5aa5b1f01229b7009a577c59ae89202d840c36",
+        "walking_segments.parquet": "bebdcc096917ab83ab3eb4b71cd1db9e8acb520e2a44dadcba7fa7d6bce3fb82"
+      },
+      "version": "238cc2701c59b5386eec8d022902702d76afc636d9e3d0b933b7b6ed88913c98",
+      "manifest_sha256": "1e45c4027458c5eed1eb5f34483171317a2a97bdae908e524ea1e0294d9e735c",
+      "unavailable": [],
+      "upstream": {
+        "D": "8f032fdea34d340ac395af2658c4e6b9903f87c3b63449b713807e1a38dd3083"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4",
+        "E0"
+      ],
+      "config_sha256": "45582416a3c439bf99a0a80304d5953f473f42e7bed54b19940b6d447b3d2f22"
+    },
+    "E-B2-selected-v1.1_7e82c95d": {
+      "path": "../../tmp/iteration-026-verify/E-B2-selected-v1.1/.logbuch/artifacts/pedestrian-exposure/7e82c95d88503185599db581e9a81a2ef1f9195f02afa1df5e388fc20ec65449",
+      "files": {
+        "exposure.parquet": "b1dd6d61931ccda2bd3212d98708055a0b1da6e84152c229b7f5a96c8274a001",
+        "exposure_cells.parquet": "8a9a34d65ef04a285c560a1ec3fa25cadd1bc964ba0dcf11b4fd65bd27240670",
+        "walking_demand_ledger.parquet": "0ee669f90e257599d93ab9820837d13126b111b9ab1a8b69b1c48f31d6b331ff",
+        "walking_origin_allocations.parquet": "59b3d747f39df27154925f903604b92a8883be0672c47cf6c97dcaca2ef03ed6",
+        "walking_paths.parquet": "8cc8d98017c00b0b3e97f69bb86005525444eea75d64591dbef4199adf98704b",
+        "walking_segments.parquet": "dfa8d7d2614c6fbc45d5b4e7fe1764523aeeba09695e7923d6d50b00978dbb26"
+      },
+      "version": "7e82c95d88503185599db581e9a81a2ef1f9195f02afa1df5e388fc20ec65449",
+      "manifest_sha256": "0aa909f926ad09393269add7db54ab03fc571d2d731c90350ff3067dd5888be2",
+      "unavailable": [],
+      "upstream": {
+        "D": "8f032fdea34d340ac395af2658c4e6b9903f87c3b63449b713807e1a38dd3083"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4",
+        "E2"
+      ],
+      "config_sha256": "4ef23bc931ea7675b289f37090193835d5c31e9c323ee0d23de859db6b35ee41"
+    },
+    "E-B2-selected-v1.1_8e27d502": {
+      "path": "../../tmp/iteration-026-verify/E-B2-selected-v1.1/.logbuch/artifacts/pedestrian-exposure/8e27d50218bb5376e0c1b0e0510b1941253aa787d6f7f25592f53ec6ca1a74aa",
+      "files": {
+        "exposure.parquet": "688ab39de41109d1dd238945e722da33e5b010eb6d8a2374ebfa6be2e813bc1f",
+        "exposure_cells.parquet": "9327037e397355e6a4108af682d86079636c20c42d0d0fe1531b75208d9651c8",
+        "walking_demand_ledger.parquet": "62da3e8b1379be72d4b97becb5189a1e63cc3ce377adeb21e8efc9530a485574",
+        "walking_origin_allocations.parquet": "c4ab3d07f4bd4d9a07f04376bb9b1152e4aa574a9068ccfa0685e357853b1844",
+        "walking_paths.parquet": "34fc440b2630be994dc5b354a7677b6297aae1c270d43ed2629ec96c4bbf5701",
+        "walking_segments.parquet": "61560d013ca958ea6c914581b7def0f2f3d5b736fb3f8461295ffb355dbe3f2c"
+      },
+      "version": "8e27d50218bb5376e0c1b0e0510b1941253aa787d6f7f25592f53ec6ca1a74aa",
+      "manifest_sha256": "7a338d6b21dce14920bc8611507ef53789929cbe1731293121df7437293232e9",
+      "unavailable": [],
+      "upstream": {
+        "D": "8f032fdea34d340ac395af2658c4e6b9903f87c3b63449b713807e1a38dd3083"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4",
+        "E1"
+      ],
+      "config_sha256": "381b2593b3b205c217487be16d308e9cd7755a0aa8564dde40f14c6d7b9f3380"
+    },
+    "E-D0_90721b81": {
+      "path": "../../tmp/iteration-026-verify/E-D0/.logbuch/artifacts/pedestrian-exposure/90721b812964cb1c90eb8a924997e6b949dd4fd3e15b34e5edef29b1fc0bc8d2",
+      "files": {
+        "exposure.parquet": "a2f752fa4afe37d4b0a2e9f72db11716e90cddd1347f4f9464db8499add95f7d",
+        "exposure_cells.parquet": "b592054dbd877aa051ea44834898d809f97e5ddbc0ec58c264bc367f66eaab4c",
+        "walking_demand_ledger.parquet": "69b63440194b7db59b236deeed762b83ed912a9d7887294136318e81cf2d9dc4"
+      },
+      "version": "90721b812964cb1c90eb8a924997e6b949dd4fd3e15b34e5edef29b1fc0bc8d2",
+      "manifest_sha256": "20b454c02a05617a397c144f525167f11231f7401f5ed0f60691ccda49053600",
+      "unavailable": [],
+      "upstream": {
+        "D": "91f2dcf9c0afc01b546cf9f60b37eb160c00a583ceb87873078654df63f82883"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "D0",
+        "E0"
+      ],
+      "config_sha256": "bea1e22b765398f39a54c5f61a8bdba2f3ea06b3024f4a610a40e8d707b560fa"
+    },
+    "E-M4_b35118ec": {
+      "path": "../../tmp/iteration-026-verify/E-M4/.logbuch/artifacts/pedestrian-exposure/b35118eca853cfaa33b33cab884297359c09df3af0e13d10eee6c7602c4a3b31",
+      "files": {
+        "exposure.parquet": "0272de71aa4b42bf8ea622644b909c68cb856f399079c421e272a5fc193bd0af",
+        "exposure_cells.parquet": "b9ef0cc004194f676645d584f4651f3da858e91e15ad96bcc4b32e42c5cfc313",
+        "walking_demand_ledger.parquet": "79fcecca1ade2f5ba3e3a0cdce3c5f1ec21817d5bd48ec803a19489eb6e027f2"
+      },
+      "version": "b35118eca853cfaa33b33cab884297359c09df3af0e13d10eee6c7602c4a3b31",
+      "manifest_sha256": "f2fee4e380f01324528494c74407ed7e4f83d1fa7ceb0bcc08e216c174ff77d3",
+      "unavailable": [],
+      "upstream": {
+        "D": "06700874d1298461f6203b1525e5ab3e4ffadcf1aae31c93eb3833aa7d81300b"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4",
+        "E0"
+      ],
+      "config_sha256": "cd324a6204623ce7c3ec44929858f6deed27f4e72adc503bf07cb71170e9360a"
+    },
+    "facility-D0_9cc67415": {
+      "path": "../../tmp/iteration-026-verify/facility-D0/.logbuch/artifacts/pedestrian-assignment/9cc67415ae3746c9fa28b8c3ac9c0db6e5aec2ebcf41ea6a3ebced44ece5411f",
+      "files": {
+        "walking_coverage.parquet": "2002661117bc443497a60c48a7e17b7df4bac454f137eb3160bfb40cddaeac26",
+        "walking_origin_allocations.parquet": "9c540deff775ef0546b8b108be050adc0f0cb6cf002bc6d0f8b3530a613554a2",
+        "walking_path_weights.parquet": "2ef3d161e327adf9653fc6b6a4506966a71c43adb56a02fe12de865d7396147d",
+        "walking_paths.parquet": "bc155e98223d469e9434d143b6f2aa9672eb5dbbd245f9cf82215b63d4da74fe",
+        "walking_segments.parquet": "fc5970c4facc78ded9c89390b6d9e50874ea9dc14fb13c6398ac3c44ca00a129",
+        "walking_unassigned_demand.parquet": "1cf2ef95ea520ce49b851d65b90a6ef81c3b346a7e8cf9589584a2e5d013a5ff"
+      },
+      "version": "9cc67415ae3746c9fa28b8c3ac9c0db6e5aec2ebcf41ea6a3ebced44ece5411f",
+      "manifest_sha256": "55fcc4d328022e4994988119acb3a8f92a5429d2dfe72747d4736a7ae9c62bfb",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "57bba37edfa1114b13cd529fd6881e70420c265345bd2ebc3d646dfaf3c734ad",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043",
+        "base_D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "destination_attractiveness": "a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "D0"
+      ],
+      "config_sha256": "cc1f82a8c83809e27cd70481848f1526bafa4731b32ea54c90ba7de45c9e9d24"
+    },
+    "legacy_b5eb7107": {
+      "path": "../../tmp/iteration-026-verify/legacy/.logbuch/artifacts/pedestrian-assignment/b5eb7107f6af461dcc817558caecbde5d708f24796e8718795f630ec8e9ef606",
+      "files": {
+        "walking_coverage.parquet": "47ee8ae661ccb874a38a3608fa3a3130118b45d6bd114143c9116dea8c6fc9ad",
+        "walking_origin_allocations.parquet": "032b470ddf1f11842443f09a612d660e5dddd192ac35754402c53124828f4742",
+        "walking_path_weights.parquet": "aeeb9d1dc87711181027ff8ddcf00f49280bb6f2ca41faa530c60dba05ff064a",
+        "walking_paths.parquet": "377304ff8d972379b71582ecb30c6a4ee7b3ca33ee4a43dc7385f4059e1c17bb",
+        "walking_segments.parquet": "9bf9d76df875c34f85b8e4db2500e91bc5e9cd98a7646b7e15e070fe2676d7b8",
+        "walking_unassigned_demand.parquet": "b1d38d21a89257c2b24f31008b6f4d0eee11ec5f7417ea2b43133969e90510bc"
+      },
+      "version": "b5eb7107f6af461dcc817558caecbde5d708f24796e8718795f630ec8e9ef606",
+      "manifest_sha256": "9604844e0282afb31c71d2f5f3905bd69f752985bf813c05bebf557b532e90b5",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "legacy"
+      ],
+      "config_sha256": "6de381efde22593d6870d20982d9ed5bf41614ee2a75e0e62fb2a9e8242bcca8"
+    },
+    "M4_06700874": {
+      "path": "../../tmp/iteration-026-verify/M4/.logbuch/artifacts/pedestrian-assignment/06700874d1298461f6203b1525e5ab3e4ffadcf1aae31c93eb3833aa7d81300b",
+      "files": {
+        "walking_coverage.parquet": "a1c95a3a89e9c8d45d11adc7f4b5556969acaecf71b8b02864b89951f0f205ac",
+        "walking_origin_allocations.parquet": "1a0e35d3a6668194fc607ddca53827629ff6a0ab998ea145396e7cbc00ab4816",
+        "walking_path_weights.parquet": "c6641346263a6ad61e12dc94f9db4ba51488ff45ca9024c96a0d16087fb2dc30",
+        "walking_paths.parquet": "fc63e91a2077394f1dd479027a23644a7b61f8c1400981ffb07572814c718018",
+        "walking_segments.parquet": "e6982444b413255ab0195335eb104cbe39f1f88f9ddf873e627d6d3d5eaf8d98",
+        "walking_unassigned_demand.parquet": "a479f5f38726ab9582f8e35fd840a3780241be829e939f72e58dba0a51cf3347"
+      },
+      "version": "06700874d1298461f6203b1525e5ab3e4ffadcf1aae31c93eb3833aa7d81300b",
+      "manifest_sha256": "c4368a0b0d2dc436b642c35a0bd5f4ff2fa5e0e63998c5b36094f588e2827b67",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4"
+      ],
+      "config_sha256": "4df850942487a15fef681af5bb1e085ef8a5f306e70b639414ec4b0c3dea5960"
+    },
+    "M4_8f032fde": {
+      "path": "../../tmp/iteration-026-verify/M4/.logbuch/artifacts/pedestrian-assignment/8f032fdea34d340ac395af2658c4e6b9903f87c3b63449b713807e1a38dd3083",
+      "files": {
+        "walking_coverage.parquet": "a1c95a3a89e9c8d45d11adc7f4b5556969acaecf71b8b02864b89951f0f205ac",
+        "walking_origin_allocations.parquet": "1a0e35d3a6668194fc607ddca53827629ff6a0ab998ea145396e7cbc00ab4816",
+        "walking_path_weights.parquet": "60fbac532aac4880cb9c8d1f2d16da0277d8960eb34b8334fd927bdcee5ef0fd",
+        "walking_paths.parquet": "dffcaae2f35afb6810a2a8e0e7952cc56e5f5bee79b07b773e1e097a6ba529b5",
+        "walking_segments.parquet": "e6982444b413255ab0195335eb104cbe39f1f88f9ddf873e627d6d3d5eaf8d98",
+        "walking_unassigned_demand.parquet": "a479f5f38726ab9582f8e35fd840a3780241be829e939f72e58dba0a51cf3347"
+      },
+      "version": "8f032fdea34d340ac395af2658c4e6b9903f87c3b63449b713807e1a38dd3083",
+      "manifest_sha256": "5dc85bb571106fa78918a5fcb644c0600dccb73897ccf22cee9f913c764df767",
+      "unavailable": [],
+      "upstream": {
+        "D.1": "9a550b20b3b60a0d5607d0f625e7504ab70e2598b945863d1a960eb30633d262",
+        "H": "d49c860dc7c579f904e4529be1c348b1221216f147563e9b0edb9f618c713043"
+      },
+      "models": [
+        "H0",
+        "stratified",
+        "M4"
+      ],
+      "config_sha256": "4df850942487a15fef681af5bb1e085ef8a5f306e70b639414ec4b0c3dea5960"
+    },
+    "D3": {
+      "path": "../../tmp/iteration-026-verify/D.3/benchmark",
+      "files": {
+        "od_allocation.parquet": "9c87d858380119468ddbe5ea2303b070a497f9d9bfc61035d7f01c08a3bafe54"
+      },
+      "version": "B2_D3_OD_selected_v1",
+      "manifest_sha256": "5c9edcaf9b6b4d52e53bacb1af3e7244992484fde82987e661ee625d60e821f8",
+      "unavailable": [
+        "official_person_time_by_distance.csv",
+        "distance_bins.csv",
+        "calibration_response.csv",
+        "origin_summary.parquet",
+        "weighted_ecdf.csv",
+        "official_person_time.csv",
+        "unassigned_demand.csv",
+        "calibration_summary.csv",
+        "verification.json"
+      ],
+      "h0_as_reported": {
+        "path": "outputs/mobility_profiles/B2_H0_cross_regional_v1",
+        "manifest_sha256": "8fab082dd8e90cd676354a5d8f28dd61b943653b9b10e738dfce84dcbd31276e",
+        "rate": 0.6673575980556617,
+        "basis": "resident non-rbW main-mode walk trips/person/day"
+      },
+      "code_as_reported": {
+        "git_head": "062649df29428619e4a6fe14f0f6bc7297be619a",
+        "notebook_code_sha256": "19f650546ee8d73bed1f6dead1e6e1e1cdd8adbdcb15dd08151f31592235fbdf",
+        "od_loader_sha256": "fcb7a292d11eab64561b19d78effbe1feaa4ee397626db4185232302f80240d0"
+      }
+    }
+  },
+  "sources": {
+    "iteration-025-attraction-rates.csv": {
+      "working_sha256": "aa3b0d70e8b841d23fe7db1e08ca2c9f4a9feab313a880393160eac2a5c1e95f",
+      "LF_and_git_blob_sha256": "a7e993ca06e429c15d86d266f6572dc83736c1dd7b451e097f6b93e5e7cf47d2"
+    },
+    "iteration-025-full-profile.csv": {
+      "working_sha256": "83106c796530cf8ea384c2eda2fe787d7e28b2f46dc40cc4543fc1fbf86836ee",
+      "LF_and_git_blob_sha256": "c1e2aa11c5887a9dab13bbb6b59370fc32f68988e71432b7c21fd80ac60d9e25"
+    },
+    "iteration-025-osm-tag-mapping.csv": {
+      "working_sha256": "0c5bab22fdd25607ec4f33c33360cd618bcb854b8e92dce1977064de2bc9c46a",
+      "LF_and_git_blob_sha256": "e6bae38bfde0250c42a16813b21505567e965350e4c2d7aac08f1b6bcc69d0e5"
+    },
+    "study": {
+      "path": "data/hannover-part1-v4/study.json",
+      "sha256": "6b8a4cfadcc11395d186ee03d0d5a1da237697a624ee6f5c806f2a1e66e0898e",
+      "signature": "eb4c5e9238d085ffcc55bcade380d3918b6335471231f1f39b0cb3b6955b72d0",
+      "files": {
+        "raw/ghsl.zip": "736d07c99453834235d62c2c9eab9f37450809d6621b9ea8d6255e4ae7f44dd1",
+        "raw/dipul-capabilities.xml": "6ddfe24f0d6937f67db8ebf78c8754f467089ba1bfbcd33b23391901a9fa868c",
+        "raw/dipul-bahnanlagen-schema.xml": "92b22af7dfc1cf25f17c88c987d71a728bec51085553c5fbb0ee71025b533b0a",
+        "raw/dipul-bahnanlagen-000.geojson": "d74a312460abebe398769655a0277260661b1aaa223078e1a5db1c709ec2bdde",
+        "raw/dipul-behoerden-schema.xml": "17e03bf13e8b2eee27fbe4f3ddefcb6ed31dff8e66a8e7bc9c3fa4509e8d1559",
+        "raw/dipul-behoerden-000.geojson": "9586361211386850142306ee103585bfe547869aff9d48909c46c0b800ec3e16",
+        "raw/dipul-binnenwasserstrassen-schema.xml": "a3f7210ad6715de5414ae9fe363b4f1c2f6e99a048655db24a56bc7f69c154c2",
+        "raw/dipul-binnenwasserstrassen-000.geojson": "0f17df6be4117821644f5c79052a0c37c504a0c2ce458246ca9d18b145727ab4",
+        "raw/dipul-bundesautobahnen-schema.xml": "5c87c9cbd1c3a98676ab0b1878d523ff06b0512179fc59cc4d0abc62110cf0db",
+        "raw/dipul-bundesautobahnen-000.geojson": "e28756c858fb150bb56df13adbd396cf668a6accdab9c99f3173d12610ac3ca4",
+        "raw/dipul-bundesstrassen-schema.xml": "46ebb38717225bb6b9eafbb5d5a8fc13c5479479781189994794f1815cb8d59e",
+        "raw/dipul-bundesstrassen-000.geojson": "0485ec879d6ecda9d4b2e9aa5d9ede08851ad4e647055d4e5b9cadb841d50d17",
+        "raw/dipul-diplomatische_vertretungen-schema.xml": "aec24da7f04877ae94882c62985d71544697230ce56ceadbd5ae5648f1a218a0",
+        "raw/dipul-diplomatische_vertretungen-000.geojson": "d446ca487dc6dc37d202d065488cb6b00b0931ffae38ca56a3541a4ca71bbe39",
+        "raw/dipul-ffh-gebiete-schema.xml": "79c4e904be17ab3593a3f71554c09071c6e28b3d93e056b4c3b02a1dfc763317",
+        "raw/dipul-ffh-gebiete-000.geojson": "15463e9a1ffba5c2c6d49112c613795ff66e01a0849ed03951a1bc39cc37f17e",
+        "raw/dipul-flugbeschraenkungsgebiete-schema.xml": "e44adf31628c67326f940ebcf94b6de64850b138aa50849394cd5116c930e16b",
+        "raw/dipul-flugbeschraenkungsgebiete-000.geojson": "5ea1a5deb40fd2d7b4c99fe752fd046f1bc50af0e6717a6e4672c362127d36a4",
+        "raw/dipul-flughaefen-schema.xml": "a0aebd8cb314b4cb73d9dd2cad8b787a695382f15342cbf59718ac9d3fdde2bb",
+        "raw/dipul-flughaefen-000.geojson": "96a2bb92fff525cb4bb134bdd498ca100e9833ebbbed7e4a8284d057e9c9e3fb",
+        "raw/dipul-flugplaetze-schema.xml": "6b6046e87a6b7b2c9def02a046612bce7a161f258652042f6685928819bb38fe",
+        "raw/dipul-flugplaetze-000.geojson": "cd86568becd8ca5a660d03325990cb7f955838e1ce957d63863125e57d73cc87",
+        "raw/dipul-freibaeder-schema.xml": "0b5e8871f64c14dcc2cbe1d9155a44e0d196ff8439fee81a1051b41195fc88dd",
+        "raw/dipul-freibaeder-000.geojson": "5afac41d4617ead00c70f7a751bb95dcaaa9ee9e7191bb49138ad73942cb8c1b",
+        "raw/dipul-industrieanlagen-schema.xml": "94181a8942b372ee7b7b541a15593e8d421c258da5f13a50ebfce502b9c5db91",
+        "raw/dipul-industrieanlagen-000.geojson": "d82224e70ee80f30c3f2ecf6346d39ac9d5767e951bd6b94a9e81adb86778ec9",
+        "raw/dipul-internationale_organisationen-schema.xml": "2b8bfab16f46ec526b4eb6a372040c0211561b198142eaf3fafd87882370092f",
+        "raw/dipul-internationale_organisationen-000.geojson": "a00d76a76b3aaf91c234bb8eb87a2c9dc363ccfca1bff344e9a05d1acbe8b2fc",
+        "raw/dipul-justizvollzugsanstalten-schema.xml": "ee59d44c463a2be9521573862b74a4267cd05ece1e6033d8865e8973db0fb2f1",
+        "raw/dipul-justizvollzugsanstalten-000.geojson": "6979c2e44f81a9aa906abb2326aee4a84cdd85660b3d2a247c5dc9956d2c6679",
+        "raw/dipul-kontrollzonen-schema.xml": "f9c1481c9d3f791cbd3cd49e953305a799923644e295ecec10b1e091f204f196",
+        "raw/dipul-kontrollzonen-000.geojson": "ba44d10bc14dbda1e1fca03c44f3fd4b4ead42a1cd46b7525ca08bcfb74a0d09",
+        "raw/dipul-kraftwerke-schema.xml": "35a91ed5acea40741c99ad266db04353ea17db9259304b77087e8558a11acabc",
+        "raw/dipul-kraftwerke-000.geojson": "15ffe03d26622f6a4b309b46fbeb6a0e7ac2525d1ab62e144e03873c294744e6",
+        "raw/dipul-krankenhaeuser-schema.xml": "ab4d224e098dbb9377a55afc35fe24459513eeaa9fc583480a9b26c64628b2f4",
+        "raw/dipul-krankenhaeuser-000.geojson": "759d2ac33685c8b4ca35d255f6e5dedde20ae9c326ef0ffaaff80a79e2110bb0",
+        "raw/dipul-labore-schema.xml": "a08d683eae830d6566024e650cf0d4db68bf8520aafdb6c1e0722cc6a7f14933",
+        "raw/dipul-labore-000.geojson": "dfba9bd8f24e8cd8ae77a98e9f6fdb4eed38d8eda7c726e6b6cb4ecdffc8cf46",
+        "raw/dipul-militaerische_anlagen-schema.xml": "555a02b786789082848314a01bfcce28072ac81f0319c83aa5fe09ebce221f42",
+        "raw/dipul-militaerische_anlagen-000.geojson": "079203295239d3edc0ba5abde11972ac829be9a9974741d5f47de4cc9197e7c3",
+        "raw/dipul-nationalparks-schema.xml": "33088c8f1a00fae44cc6922447af330208b1db829b4edae17009c13fe3ef4a62",
+        "raw/dipul-nationalparks-000.geojson": "ed5d76766376d6404997acce9f342bab3b330d012a0fe6b517c9ee022d6b2fe5",
+        "raw/dipul-naturschutzgebiete-schema.xml": "b03deca3380c36eebac949e535d4f52baad35ad36856f5f46cd975f597bfa95c",
+        "raw/dipul-naturschutzgebiete-000.geojson": "2f210f005eee6f66e7adaf2521b62cc623d9c2e421f6f784dcf7b3d7c8e7ce0c",
+        "raw/dipul-polizei-schema.xml": "ac6bd534ab55a1e5483889085debd5f9587b666bf5286055e05d3059454374cb",
+        "raw/dipul-polizei-000.geojson": "79957223bad7ea5be84668b2680bf6022d77cb4dc91230b33982faa8822dcd79",
+        "raw/dipul-schifffahrtsanlagen-schema.xml": "ae82286829d09d0163af461a4f66fff81e2ef8a183e6a87a476b2d6ebf6eaa49",
+        "raw/dipul-schifffahrtsanlagen-000.geojson": "667544389792d73a14321913e007135cfa26e65249634b885272d9383a40cfba",
+        "raw/dipul-seewasserstrassen-schema.xml": "06fd6cd057816037bfa01906bafdd11570b48a7535c6f1a9335cca87b16fdef8",
+        "raw/dipul-seewasserstrassen-000.geojson": "077c69cd8b6e0d2390c8c44103c8ff1b2e927523722c3e6e984c7da9d7b3a390",
+        "raw/dipul-sicherheitsbehoerden-schema.xml": "db7327c0e4bb59d57d637315adf9f471af99ccb333418a130617ab78894f969a",
+        "raw/dipul-sicherheitsbehoerden-000.geojson": "309ae62090e95213af76f6b332a698da74cc57558d1f1818f06c1c5c8e7a701d",
+        "raw/dipul-stromleitungen-schema.xml": "1caf799381d924d250fdf1c0b6f6b7715e5e0d2d69db181c49844c672487cff5",
+        "raw/dipul-stromleitungen-000.geojson": "98114f0d1125ab5a5555a1379013b70001710ee16b453a80aa68509f16eb7eb1",
+        "raw/dipul-temporaere_betriebseinschraenkungen-schema.xml": "d9800215d8a60dc007d7e8337545b0587052d5f1bc1d4d4217ffc2b9a965347b",
+        "raw/dipul-temporaere_betriebseinschraenkungen-000.geojson": "5a010722b0b158202c11b7f87b1c59e245020dc94fb34bddf4a99240878e2933",
+        "raw/dipul-umspannwerke-schema.xml": "eaea33f53bf1327c2e83751cc10cb8dcabbb33ded745e62ccc6b214f19748c62",
+        "raw/dipul-umspannwerke-000.geojson": "8b23b229785e7f0f4794f5f283762c48354ee05f7becee1f424d09b526a5cca6",
+        "raw/dipul-vogelschutzgebiete-schema.xml": "8292cf075e241f2b93426c87847c2f8c4c9cf73718eb3f2a686e1d3f4925c87a",
+        "raw/dipul-vogelschutzgebiete-000.geojson": "2c23dedc2f14dfb109da260ce7124c2215f1158ff8c18ccf4254d6145d117d01",
+        "raw/dipul-windkraftanlagen-schema.xml": "aa0c36f20bf70cd3e3895ad7d9fadb34f3c49bd12236bd1528ea236fc4e3e208",
+        "raw/dipul-windkraftanlagen-000.geojson": "64824887b9978366cc8956a039ca53fc36e452e04b6ec71ca17bf58087f9e03c",
+        "raw/dipul-wohngrundstuecke-schema.xml": "684580150532e2cf82dec0bd246519217fe0c5472d62bf2d3a72d797e30c4f24",
+        "raw/dipul-wohngrundstuecke-000.geojson": "6bb2b6d002dacb56a489a3e8c8dc4c0ef091c59ce8864f9590103e5e69cb179e",
+        "raw/osm-source.md5": "4cf3a506b4ad9dd348a1430589fdaf9eda90b7f4097e1e8271a2db3b8bc7e7bb",
+        "raw/osm-source.osm.pbf": "2ab20a995e07d54afcf919b77fd379aa2043923e5c9fa8a84378b930b5b1dd6d",
+        "raw/osm-source.poly": "ab6ba13b983e63b7110914446d5ee82d578df4659fa393f1fe2368058c300b80",
+        "population.tif": "9843e547638a9d362112aa769f858526e2efef3e4543d76b272236054cc91864",
+        "osm/features.gpkg": "6678ed0b55cb58dbfc23b570dda5474d42da78f984563cae910cde673e65e8a6",
+        "osm/metadata.json": "ca8d54729c7febbccb96edc221ebe97400e147161d5ea9e10d88ab1762df5d4c"
+      },
+      "config_sha256": "9e01c5e812ad2f29e1673853d36114b27704e21f404be4e2933e661ee313df8d"
+    },
+    "terrain": {
+      "path": "data/hannover-part2-terrain-v1/terrain.json",
+      "sha256": "fddb68566fc21416d078adc574ebd65337fd919ea8b145c78a3e1c9e696e2686",
+      "signature": "613b4ca4562ab7e47b6cf548717d2407af0f544b52aa2ac8cd590db86802bf7c",
+      "files": {
+        "dgm1-544000-5796000.tif": "57037cc8a793e64161bcd0bfbba7d039f3dd0e646703153bcd46caea03079085",
+        "dgm1-544000-5798000.tif": "e5dfd19070d16156e84dfc0855cdcec9ae0d896d640b667a0cca1f1ed7322745",
+        "dgm1-544000-5800000.tif": "71793bb52ed2a719f05543bf08e6ba3acc4c80a869c9ac949ec1742f98f97d6a",
+        "dgm1-544000-5802000.tif": "7c828c318f1ac642b010516098eb7c8b6e8865828833de4cde6a903b4e77a8eb",
+        "dgm1-544000-5804000.tif": "1cadd44651a59ec2aeedb6588352282fb7ad76ce475140b8d7b5c7d748468416",
+        "dgm1-544000-5806000.tif": "207c1fd8dabbd0891c83edeb491f80f6fe9754282005fc831f6c09878585a3ce",
+        "dgm1-544000-5808000.tif": "403247f6332a46f101d13b5fbf4bb7816f176352f9cb08d4cdb8a4b51db1501c",
+        "dgm1-544000-5810000.tif": "8bd354f608282b1f0b7ea5b99e754143e33ff3dce50d56180f0e1c1eb3c92b4a",
+        "dgm1-546000-5796000.tif": "acdb2429f565d4bb3a4b37bb133cc2aa28412af4f26e9c09fc71a8465530bd43",
+        "dgm1-546000-5798000.tif": "2b2f67b21ee495227c72f009b132c161c170e6b2f8d8a16a084379b3c7ed5957",
+        "dgm1-546000-5800000.tif": "98a53ba3fab227d26535526db5601843b8b341538d56b7445b4adc1446a48f7f",
+        "dgm1-546000-5802000.tif": "527ea6f16400e0902c611c56019ee1a055b64f1097ea5dab26f6e4fb9bb6ecff",
+        "dgm1-546000-5804000.tif": "36e1d91c7b49b87b077fb7d83d270c97577c58c19e97f5664842ba1466bb9018",
+        "dgm1-546000-5806000.tif": "068053aa3671a0b76378099a89db45d4eaefde64fe28d5e54128b2428cd972b6",
+        "dgm1-546000-5808000.tif": "64178acce74cc37b6eb58f670bfe3fd648451d6a6a7e931247f5aa96ee416f5d",
+        "dgm1-546000-5810000.tif": "5cb340028a168d83bfe070b0e95020383caca01297f80b3c71d4e3da433278ce",
+        "dgm1-548000-5796000.tif": "d376a86b5209a8ac3cdce0f3ba6eed5bde094466fb992e5fba2386147d225457",
+        "dgm1-548000-5798000.tif": "decb24df7f8cf807e3168dcd7137378843e35cff1c0d3e68a34efd55d9e2654c",
+        "dgm1-548000-5800000.tif": "a72dc6d69b9cc35000a5caeff25042c9691c89c3ebf691dc4525b22644c28881",
+        "dgm1-548000-5802000.tif": "c6b6ee53776d0f929a80f88b7a9242fe8776e4485f97ef6d260703394d4cdcea",
+        "dgm1-548000-5804000.tif": "e917b720642b6ad7e49f8f101c940e75fc25da41ec039e1e0e5b3078e568c981",
+        "dgm1-548000-5806000.tif": "3fd30f3080e38d96381611d7f774eca0e9c2939914e96bd51450fd365136504a",
+        "dgm1-548000-5808000.tif": "9077e7124c80c460656310af16254ba57b82e44563d18f05880a14fbaf77de10",
+        "dgm1-548000-5810000.tif": "5e486107d69b5b11997f302d0a3f9ee7c587b32ce9a80ad624beb168d6637d64",
+        "dgm1-550000-5796000.tif": "dcc46fea52d5ad57f36902045db15ae1e3a78a0b9450f56b449d2612b8d5871b",
+        "dgm1-550000-5798000.tif": "f038f1e04cd3d2417b55fdca96512acff085d9dc997ded64c9456ac60aa5ca2c",
+        "dgm1-550000-5800000.tif": "46b90475d27bcea1ddfa3ffe9d046e65af8b51d5de569f3df1b79ffcc994e85e",
+        "dgm1-550000-5802000.tif": "1a7fb3d8f6eca0a7c3a92c6acbf50f5381a6502c4a0b57ab6184dd607a2adeeb",
+        "dgm1-550000-5804000.tif": "0cfaa32891e43f1d16db8a6d04af61df8c5072bff52c381fdba093f2a354380d",
+        "dgm1-550000-5806000.tif": "8c06a19a265545c6b596d004ecb28b0e6c27fdeb9360fe4114c75d5a0d08b384",
+        "dgm1-550000-5808000.tif": "f4414400272c0ec2f1436ed1d9ae9d2d42f89a35a26e0b81272b9f2f691704ff",
+        "dgm1-550000-5810000.tif": "7c2e64c736a7a8d3da6be2a292dd535fb07e04e649e62337094bd621caaa162f",
+        "dgm1-552000-5796000.tif": "a9a1834bda4528062b5d7e1cc70c510c24627d11afa80dc86771b85f08028e90",
+        "dgm1-552000-5798000.tif": "b72189731e0514b8ccc65d1d1423c247935b14d2e45aa4bb85517c3b70802973",
+        "dgm1-552000-5800000.tif": "acd63815cac20557e4863760b00c48f4dda28fa408e4a9be91bf77dee4d357fa",
+        "dgm1-552000-5802000.tif": "64c8a7a5700604f44b99ca16be2e57d10b9e6ecd9c1e44ae0f8e61cf0660172f",
+        "dgm1-552000-5804000.tif": "4e84f61da7d7e99b35fa067368c78758d221aca4764941211f403c48838fc0a1",
+        "dgm1-552000-5806000.tif": "2a6151f79876cefa480fd32857082e128f00769c410676dba8165c00666455f2",
+        "dgm1-552000-5808000.tif": "3456b71dd51afe01262555b7c2790cd8dcab1ad55069b2c18a3577044f9519a9",
+        "dgm1-552000-5810000.tif": "162da4f36cbee900c07edb84335a265993f95ece3469331fc8d8e521533a152d",
+        "dgm1-554000-5796000.tif": "a45b3a51b3cdf12429ae408760183297803debe88700580f263215b16d0afb8c",
+        "dgm1-554000-5798000.tif": "3ea1fb68cc9b31e6c9ad9a6cad15bf763a10a65c7b373874b893a7cd5d408662",
+        "dgm1-554000-5800000.tif": "19a676d9ecf0f77527c9bab91a2e2186d5c853ff34fa0d2436fff52c9977dc7c",
+        "dgm1-554000-5802000.tif": "f4e32f3492a6c880527ab4277bedc14ef0140e543988090e74ff3bc6ef1b5343",
+        "dgm1-554000-5804000.tif": "577d4a173b6cd3f21f9fc6e5e67912f746cd03f60e5a40bd9bf48eb2081f9999",
+        "dgm1-554000-5806000.tif": "482357c0b35d4832c8ae6fc519fc8b128822af7d7322bc9b5a6be1f0e4628b6e",
+        "dgm1-554000-5808000.tif": "fe0dd93e5be55527f806d830c09d89efb0d77563952a7019f6f9f66b438a67e0",
+        "dgm1-554000-5810000.tif": "81d0b6cce5e1905c25cefc51bd4ffd2ed9cadf28ed29d2892d60cc960ba420b5",
+        "dgm1-556000-5796000.tif": "01b0ef0b75382c4ae79bc5e174482f6f8751f7c0c12b62724e6e4ba4ccd1087c",
+        "dgm1-556000-5798000.tif": "2a98aa410ac2f1220f55f8153949fd57d0c7dcda67118a6519ead4f80441412f",
+        "dgm1-556000-5800000.tif": "5ae1588855c0b82a8e1cbdbb71e9159e27a33941845acb940ab87e299a969611",
+        "dgm1-556000-5802000.tif": "90547047a8a267c7ec4d9703504daba2706f6ad4b2816c54abc3afecfef2bfc3",
+        "dgm1-556000-5804000.tif": "b7c24f9da665b602ce417c61d21fedf32bea39cc33fabb9b44e105152cc8efb4",
+        "dgm1-556000-5806000.tif": "16a6bb4e222214abf6d602cb86fc13a1bb6a66e7cacd69d9955bc904e3fefee9",
+        "dgm1-556000-5808000.tif": "75c02b6a012834a4ae9469da59289e6d448fd07f50ce2c99582aab3f6a6e2bf0",
+        "dgm1-556000-5810000.tif": "b181686fe7fb87991e6a6db7fb42909cd5fe37b91466db689da4979b97d31e46",
+        "dgm1-558000-5796000.tif": "a433d68f14a4e74ca517157701dd9983e4ce3644c54c1d1356daae693ea4c664",
+        "dgm1-558000-5798000.tif": "3c46a1bc72df337fde67ab7f2c575db8e63e956eb27eb38e5e45227e86323a59",
+        "dgm1-558000-5800000.tif": "60fa643bc2d20237f36b5b016121090f4ff77e2c5b43aa54c00945b40ef7a48d",
+        "dgm1-558000-5802000.tif": "1f0a5a090dc01e609fc932cc30fa1a3faf958d4a9002ea1a0f96bc362ea6a73a",
+        "dgm1-558000-5804000.tif": "0dc60618226093edb404a10adf2112c0a0f8e970ce37463a3bbed8c2c27e47e9",
+        "dgm1-558000-5806000.tif": "af8e913cfac5561c8a1b274134ea590fbe7f9bc03929e3bb94a77a19cb630e9f",
+        "dgm1-558000-5808000.tif": "80c89bf21335a18d04c18b0f3f554cc1d9e664d1561fc9448d7725844761d27b",
+        "dgm1-558000-5810000.tif": "6fc7d913beae10060ce34f64e2bdf7254e4b557b772114b1eb42a6cfeb68adcb",
+        "dgm1-560000-5796000.tif": "b47d6228eae293bed0d3e446684cbb46914caadc216a2b9d2b21e0acbd763725",
+        "dgm1-560000-5798000.tif": "206c44ca58f04b2ae1921db8ab0d21d016d338bd6e3b534726e0d67c79c87d9d",
+        "dgm1-560000-5800000.tif": "ff3ee294c659efcd66f9e3948a3c3ef62ac56309df6bb59b95fe6deb96cc2e42",
+        "dgm1-560000-5802000.tif": "0e4a2ef11bbea5f8d5bd644f2a94d14b89707565695d8160cf01deda1b9f9292",
+        "dgm1-560000-5804000.tif": "18f5e5c28501592f190c65b30ab080c3ab2f300addf8facef476752394ab09c4",
+        "dgm1-560000-5806000.tif": "d03874379502a12658f517e3c6e95191b07a0ca1c69910961da05ac3a0246a3c",
+        "dgm1-560000-5808000.tif": "69a303faf8a3f882911d904dda31d71fe274c6248b75cec97870c4a5801745b1",
+        "dgm1-560000-5810000.tif": "87b21b10e22a64b1353731ca0cbf6034547ce9dc8e32b1ef8b26e1dc42a421f0",
+        "dgm1-562000-5796000.tif": "4025235d3af1ded161ec709a6c53ba6f40a1f38e2b777f047c1a7562073385e8",
+        "dgm1-562000-5798000.tif": "7a2cfb9c768bb0ae1c93d8f251081da97220e83b627800a6282bf00d38fbcce2",
+        "dgm1-562000-5800000.tif": "64784b60673f110473a06b71908c1dd7eb19934cb86ef9bbe6fa96837f4c0395",
+        "dgm1-562000-5802000.tif": "cdc9e92034e175f408cd20f73c5f68bbf71b4201bb003d0ca6e7208cbd065693",
+        "dgm1-562000-5804000.tif": "c50ecf4a9537393af96cbe6d343d08bf2bc303369e417eb512098576c91b9000",
+        "dgm1-562000-5806000.tif": "1f05478b08d8161a9d9288d5edb5c0c1a74ea40eebccb7430d0105ae7ec84a73",
+        "dgm1-562000-5808000.tif": "1efe3c1cddf297c85ca24603981449db65055b616d6a07583ef0c477be11dee4",
+        "dgm1-562000-5810000.tif": "0136ac7e79f18e356601806a51f8656185a26ea30cb29348cf42e98b871db05d",
+        "dgm1-564000-5796000.tif": "00f0fdd442c2399d7a10fe682494c5f794728b3a67b57fee197277b7a7d67051",
+        "dgm1-564000-5798000.tif": "597a9e129a03204ff874f466f3667c7f49f73b941c1873dfb1e1a685f2b34f44",
+        "dgm1-564000-5800000.tif": "af9a506c778a021e91dc823a7267449a872152591d5cd4b2817928349353f89e",
+        "dgm1-564000-5802000.tif": "a46837bb184f8768adb512bc5327905a99aa667dc4a48a9223b3a1afcea69a36",
+        "dgm1-564000-5804000.tif": "d797e354ca5d291375d0a03d4b03474763387f1d5dc477f230b8e12c0c0f2c12",
+        "dgm1-564000-5806000.tif": "7ce3d0cff3cd01dad6b323f7be80dc5c530e5869aae4d43c030ea443cb125778",
+        "dgm1-564000-5808000.tif": "2b23e97278ab39c0d74c35823e4f356be514a35afbceb9d8f0a90a9b11bbea70",
+        "dgm1-564000-5810000.tif": "a1e854cae6785dcd15ba5c7412609d83407ffb07bd3917df883a485278bd00cf",
+        "dgm1-566000-5796000.tif": "de2ac416d22cfcb2af92368122b30058ff88b57ce3108db0bc06d7fca9883a1b",
+        "dgm1-566000-5798000.tif": "19de9e6586705054fa8f26471bdce6bc4d75190527366d2e89a96503d3116693",
+        "dgm1-566000-5800000.tif": "0dc612ceb506b377e1ca8e78f1de24081a93e1d07c50643ee5ac6d63eacaab5d",
+        "dgm1-566000-5802000.tif": "bd90d21dd9d7ee327ba88cf6e001717c143908c45d6628339c70da11c0407856",
+        "dgm1-566000-5804000.tif": "8e4a5dd4cf5fe76f0c2935c14b6a09baf513585b9121e3aa14d74a353c60f2ad",
+        "dgm1-566000-5806000.tif": "4ed75a94146d0a05a6fe5d952cc17f049a4b0d95e4068a134b7492850e1bce4f",
+        "dgm1-566000-5808000.tif": "fed13efc7f3b3e8b89c85ce7ddbc926eb748b4d8b314868b9ab655d05a2ea2e9",
+        "dgm1-566000-5810000.tif": "b75d440fa4aa30d7574c99e70472ce16343bae7fdf84ed78e33587e2d2929315",
+        "dgm1-568000-5796000.tif": "902dc9ff853cf8f12fc980128af4f9d63d02f3b9c8b3f8515389704f37beaaef",
+        "dgm1-568000-5798000.tif": "c45982750f3459b9d05a57ddc9cb3356772ae7b4a6dbfc36d683dba98c9ba246",
+        "dgm1-568000-5800000.tif": "ab934960452d7bf18790c4e213b6bddfd94458a704a8a0da34a13a2c140d299b",
+        "dgm1-568000-5802000.tif": "9c171762afee446ea181e7b77776d72483ace8d41f8059d244b1655e04660b83",
+        "dgm1-568000-5804000.tif": "6fbe840f8a810728a9df55359c7031e4f0abb016ed224c50f7f3d0c05d4e0c72",
+        "dgm1-568000-5806000.tif": "ddb16c4babee1469c54b7ec2cc7f3cbca7343a08db15b40098eb1d9727816a12",
+        "dgm1-568000-5808000.tif": "8ded71285402cf1026354763e409c1bf9e00d325a80518fe81cf5d330a9af009",
+        "dgm1-568000-5810000.tif": "3c603eac3a26a1a60ddcbc5247d4c447dab4a221e9aa6d8dc9b972807f0d23fa",
+        "dgm1-570000-5796000.tif": "f5329719e44249405fbe5dd3a3df358d36595e0de7f2a1d15d1062fe5c02b463",
+        "dgm1-570000-5798000.tif": "1dfe410e751883f3f29a9f31d86addf749ed4050848aa7cf18a973d175ecf5fe",
+        "dgm1-570000-5800000.tif": "fad6db1c4bec08c4c625fc9572ba1279c2cd50d63b649fb1d17aa72c94e82975",
+        "dgm1-570000-5802000.tif": "182343a8c6b17463b3283e62c57dd57ade6661f60ded7ae458e7b47cf963d61a",
+        "dgm1-570000-5804000.tif": "0af683c7345a18df2f91cca20eb72942f4f90bcf24c5b3640749cf70021fe811",
+        "dgm1-570000-5806000.tif": "efd264aa08a267420935f3b9893216eec1c8ec14ee8eb7ed7cab0fc918787454",
+        "dgm1-570000-5808000.tif": "e908b19a77801f0650ce61ec1b0e67dd16bce5556b7f3912e93a6c44a748cd63",
+        "dgm1-570000-5810000.tif": "cbc48cf2405a4d0ec3b699288d50138509404e79df7a63ee1eb04d07d09e63e2",
+        "dgm1-572000-5796000.tif": "ce2db61fa5afe8c18ca5209bbc030885fc8d13519e367667ae676c1c704a9a24",
+        "dgm1-572000-5798000.tif": "d14635249853855c68b2e14539a5971bbbdc54571c5452bcd22b773e68d4a0a8",
+        "dgm1-572000-5800000.tif": "eea9cb00d42704ab3328b5d84583c9c257f492a40927ee11731de568bf6badda",
+        "dgm1-572000-5802000.tif": "35ea78d6e2627a6d0bb8c733fb873b010145365e07530ed3136af150607773ce",
+        "dgm1-572000-5804000.tif": "91896cca382c0c48b006e6268f93f033917e793bc825dfc87ac55f7c952c7c7d",
+        "dgm1-572000-5806000.tif": "85e8f848639711bcb549a1a3ede68c4bda4c2503513fabf36e690acbd5a2b4c1",
+        "dgm1-572000-5808000.tif": "93e415880b657042f07ec6bb880aa624a8b53300e628c09783986bcc09245171",
+        "dgm1-572000-5810000.tif": "89ee18c07272f997c542c1cf79b52a0e3498815399a2a935aa6c71a5dfce73a7"
+      }
+    },
+    "boundaries": {
+      "path": "data/.pedestrian-inputs/vg250-hannover.gml",
+      "sha256": "1c328f829cbf465c147c028ab291e713a8cf917c1c3de85701c6e6376eec208a"
+    },
+    "sae": {
+      "path": "data/.pedestrian-inputs/MiD23_SAE_Gemeindedaten.xlsx",
+      "sha256": "036acf4cd3cf3993a8e8f0547130500fcc245087519180487bc3902a5b40462f"
+    },
+    "GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.tif": "2257e7522ceb7b43721021cefc84c1a6b19b0332b6bd7cd707abff63af4398bd",
+    "crop_window": [
+      7507,
+      8723,
+      323,
+      135
+    ]
+  },
+  "git": {
+    "cc312e1": {
+      "commit": "cc312e10b5a5c2b95599fd5d68fd74e0391995a5",
+      "python_sha256": "82bc0bfd008805d146754c0ecc0b1291b6b346091aa6cd0a47d8ebd5daa2d53c"
+    },
+    "33616b7": {
+      "commit": "33616b7d69a4ebd787cf88b990801f1a11ed4f3a",
+      "python_sha256": "82bc0bfd008805d146754c0ecc0b1291b6b346091aa6cd0a47d8ebd5daa2d53c"
+    },
+    "ab43e47": {
+      "commit": "ab43e472d24039ced840642cf88323ce35ee426f",
+      "python_sha256": "f3619c59a28764b4bbfbd9f10997f9d6e964838ab8b4c73dc84071960d4926d2"
+    },
+    "4c72f39": {
+      "commit": "4c72f39c2ddb9d392ed07776744d0846b4b56ca5",
+      "python_sha256": "f3619c59a28764b4bbfbd9f10997f9d6e964838ab8b4c73dc84071960d4926d2"
+    },
+    "958a649": {
+      "commit": "958a649465078369c32ff7a23606eba757e4efc0",
+      "python_sha256": "b58a258beb232fc0db7b8181bc69484a11c175fe20d252556e3969c5f8630b81"
+    },
+    "a4564de": {
+      "commit": "a4564de787f2fa15a23b796ebec4c84e41d6a77e",
+      "python_sha256": "945299396f7e15f92408ceb6f4f9e761f3e6d77202b0b2a5e2bb4695fb2695b6"
+    },
+    "f7eed9e": {
+      "commit": "f7eed9e9849bd5c3586be0d482eb5602c0536e4a",
+      "python_sha256": "52098ab37d650527467980cb03686089ec4fcb9bb1ed23ac5f1558acffd2e645"
+    },
+    "3a8a002": {
+      "commit": "3a8a00215bedac0ad04fc87ba35be9f5b6d55976",
+      "python_sha256": "630883052908b5f02067c9ea6fa55c0c7b9c4b3985077d1c3f9c61e80c83836a"
+    },
+    "90f9ebc": {
+      "commit": "90f9ebc59b81b1cee48a23e7da6e9c736dc1ef87",
+      "python_sha256": "630883052908b5f02067c9ea6fa55c0c7b9c4b3985077d1c3f9c61e80c83836a"
+    },
+    "0a437ed": {
+      "commit": "0a437ed22a54f398bcea1e471cd469ab15824878",
+      "python_sha256": "60d4900fc04354f135f1263f87d3c0cef3e6c96a820288771119568b2a5c3f73"
+    },
+    "64159f5": {
+      "commit": "64159f511da4e75863d23cffac1999963b867b9b",
+      "python_sha256": "60d4900fc04354f135f1263f87d3c0cef3e6c96a820288771119568b2a5c3f73"
+    },
+    "HEAD": {
+      "commit": "9582ed8b2997c9b1bb5fbeea312e4f1a81402580",
+      "python_sha256": "2e159e7eb213808bb959e22524b89b2a19a319d25953838531d744e21d3646d8"
+    }
+  },
+  "inspected_files": {
+    "backend/src/uas_planner/core/regional.py": "a209aa28c5435066d2e3a8a87ecb1cd894f8153f52fbb887d8bb8cc6e7d716b3",
+    "backend/src/uas_planner/core/restrictions.py": "5d538d1dc5f34ba3df4a9846f9756982a477909a843c0d5a7c6c3f46adb058de",
+    "backend/src/uas_planner/core/flight_interval.py": "8ac9daeea007de861ba08b592dca074979edfd82c0a376a74474a284c605d1b1",
+    "backend/src/uas_planner/core/regional_routing.py": "c3698cc0c3911e5d94935e3d4920a6323563fdcaf2beb8aa67288554abd8c520",
+    "backend/src/uas_planner/core/pedestrian_exposure.py": "d93f763d87ec01941c183d640a7a76ef8cd8ade361c7e3fa15237b56814600c7",
+    "backend/src/uas_planner/acquisition/pedestrian_network.py": "666623cb6a24d534129b60b4061adcf328c822579481ce7cbb162e191c849776",
+    "backend/src/uas_planner/acquisition/pedestrian_exposure.py": "f47322415a948500b82567de7e2bbf308a641afef48ef365e83b7eb2047870fe",
+    "backend/src/uas_planner/acquisition/pedestrian_a1_export.py": "7ed94ea87135ee0d782ad20c4c0f149710448b7c29cf32e7667d584a1f4b1d21",
+    "backend/src/uas_planner/acquisition/pedestrian_candidate_paths.py": "2e7ba3919cbfaca4dccd1ff2d5219b66eebc2af1ed9a6ba5d1abd545569f3d18",
+    "backend/src/uas_planner/storage/artifacts.py": "f75e517aa4e6cf485fc2a6f572811e617a447f27b924046d6cc343a9b558a0fb",
+    "backend/tests/test_flight_interval.py": "2b6fa66b6581cfc27c3254c345e7f716774b0147721f7ab41d4e5f19a49d314e",
+    "backend/tests/test_restrictions.py": "5c0edbb49195276d78220ff4e1910dd7899e4b15d093f263b189f28ded882af0"
+  }
+}

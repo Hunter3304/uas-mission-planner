@@ -1,0 +1,29 @@
+{
+  "paths": 431,
+  "segments": 60697,
+  "edge_exits": 50170,
+  "max_exit_error_m": 9.094947017729282e-13,
+  "triples": [
+    [
+      -52038,
+      -51988,
+      -51976,
+      19
+    ],
+    [
+      51976,
+      51988,
+      52038,
+      11
+    ]
+  ],
+  "k6_uncertain": 4,
+  "k20_uncertain": 30,
+  "uncertain_on_graph": false,
+  "A2_joined": 3673,
+  "max_density_error": 0.0,
+  "product_key": "96812f7899f2f5c801055d0256cf90670e4929f1d6eca03c297885cb4d359397",
+  "logged_layer": "1795027829684400700:7602292:10-13",
+  "current_product_size": 7602727,
+  "current_product_sha256": "6cd96fd7bf0a76c23cc538c57b22c5be2c1ca1e0581ec49c3fb714cc54c010e8"
+}

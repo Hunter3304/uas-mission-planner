@@ -11,9 +11,12 @@ from shapely.geometry import shape
 from shapely.ops import transform
 
 from uas_planner.acquisition.pedestrian_exposure import CELL_FILE, EXPOSURE_FILE, load_exposure
+from uas_planner.core.geodata import read_json, write_json
 from uas_planner.core.mid_profiles import WINDOWS
 from uas_planner.core.pedestrian_routing import REFERENCE_DENSITY
 from uas_planner.legacy.yao_o.route_exposure import evaluate, ordered_pieces
+from uas_planner.storage.artifacts import staging_directory
+from uas_planner.storage.provenance import artifact_run, file_evidence
 
 
 class _DensityLookup(dict):
@@ -24,9 +27,9 @@ class _DensityLookup(dict):
         return self
 
 
-def score_saved_route(exposure_directory, route, departure, speed_m_s):
+def score_saved_route(exposure_directory, route, departure, speed_m_s, *, run=None):
     """Score one WGS84 flight line under both reference time policies."""
-    bundle = load_exposure(exposure_directory)
+    bundle = load_exposure(exposure_directory, run=run)
     geometry = shape(route.get("geometry") or route)
     if geometry.geom_type != "LineString" or geometry.is_empty:
         raise ValueError("A nonempty WGS84 LineString is required.")
@@ -69,3 +72,32 @@ def score_saved_route(exposure_directory, route, departure, speed_m_s):
         "reference_density_people_per_km2": REFERENCE_DENSITY,
         **scores,
     }
+
+
+def publish_route_score(exposure_directory, route_path, departure, speed_m_s, output_root):
+    """Run both scoring policies and bind the result to the supplied route and exposure."""
+    collection = "pedestrian-route-score"
+    with artifact_run(output_root, "study-pedestrian-score-route") as run:
+        geometry = file_evidence("input_route", route_path)
+        run.add(geometry)
+        route = read_json(route_path)
+        geometry.verify()
+        result = score_saved_route(exposure_directory, route, departure, speed_m_s, run=run)
+        with staging_directory(output_root, collection) as stage:
+            write_json(stage / "score.json", result)
+            version = run.publish(
+                stage,
+                {"type": collection},
+                file_names=["score.json"],
+                settings={
+                    "policies": ["static", "traversal"],
+                    "departure": result["departure"],
+                    "speed_m_s": result["speed_m_s"],
+                    "reference_density_people_per_km2": REFERENCE_DENSITY,
+                },
+            )
+        return {
+            **result,
+            "artifact_path": str(stage.parent / version),
+            "artifact_version": version,
+        }

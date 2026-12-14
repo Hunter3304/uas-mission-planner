@@ -4,13 +4,14 @@ from dataclasses import dataclass
 from math import fsum, isclose, isfinite
 from os import environ
 from pathlib import Path
+from shutil import copyfile
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 from shapely import from_wkb
 
 from uas_planner.acquisition.pedestrian_inputs import estimate_departures, validate_rate_source
-from uas_planner.core.geodata import checksum, read_json, safe_file, signature
+from uas_planner.core.geodata import checksum, safe_file, signature
 from uas_planner.core.pedestrian_demand import (
     DemandAdjustment,
     ScaledDemand,
@@ -24,6 +25,12 @@ from uas_planner.storage.artifacts import (
     write_rows,
 )
 from uas_planner.storage.logbook import data_root
+from uas_planner.storage.provenance import (
+    artifact_run,
+    bundle_evidence,
+    file_evidence,
+    read_manifest,
+)
 
 COLLECTION = "pedestrian-demand"
 CRS = "EPSG:25832"
@@ -56,6 +63,7 @@ class HarmonizedDemand:
     coverage: dict
     provenance: dict
     artifact_version: str | None = None
+    saved_manifest: tuple | None = None
 
 
 def _municipal_walking_demand(population, sae_data, mobility_statistics, **inputs):
@@ -151,7 +159,7 @@ def demand_grid_key(cells):
     return signature([(cell_id, polygon.wkb_hex) for polygon, cell_id, _ in cells])
 
 
-def save_demand(result, logbook_directory):
+def save_demand(result, logbook_directory, *, run=None, gaps=()):
     """Write demand and its exact grid as an immutable, versioned bundle."""
     grid_provenance = dict(result.provenance)
     grid_provenance.pop("grid_sha256", None)
@@ -180,25 +188,41 @@ def save_demand(result, logbook_directory):
                 for share in shares
             ),
         )
-        version = publish_bundle(
-            stage,
-            {
-                "type": COLLECTION,
-                "provenance": provenance,
-                "coverage": result.coverage,
-                "daily_walking_departures": fsum(result.departures),
-            },
-        )
+        descriptor = {
+            "type": COLLECTION,
+            "provenance": provenance,
+            "coverage": result.coverage,
+            "daily_walking_departures": fsum(result.departures),
+        }
+        if run is not None:
+            version = run.publish(stage, descriptor, settings=provenance, gaps=gaps)
+        else:
+            if result.saved_manifest is not None:
+                directory, original, manifest_sha256 = result.saved_manifest
+                if (
+                    "lineage" in original
+                    and all(original.get(key) == value for key, value in descriptor.items())
+                    and all(
+                        checksum(stage / name) == receipt["sha256"]
+                        for name, receipt in original["files"].items()
+                    )
+                ):
+                    bundle_evidence("H", directory, original, manifest_sha256).verify()
+                    descriptor["lineage"] = original["lineage"]
+                    for name in descriptor["lineage"]["files"]:
+                        copyfile(safe_file(directory, name), stage / name)
+            version = publish_bundle(stage, descriptor)
         return stage.parent / version
 
 
-def load_demand(directory, *, study_sha256=None):
+def load_demand(directory, *, study_sha256=None, run=None):
     """Restore a saved H result without its original raster, workbook or network."""
-    manifest = read_json(safe_file(directory, "manifest.json"))
-    version = manifest.pop("version", None)
+    directory = Path(directory).resolve()
+    manifest, manifest_sha = read_manifest(directory)
+    version = manifest.get("version")
     if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
         raise ValueError("Unsupported pedestrian demand artifact schema.")
-    if version != signature(manifest):
+    if version != signature({key: value for key, value in manifest.items() if key != "version"}):
         raise ValueError("Pedestrian demand manifest checksum mismatch.")
     provenance = manifest["provenance"]
     if provenance["crs"] != CRS or provenance["demand_unit"] != "trips/day":
@@ -236,7 +260,19 @@ def load_demand(directory, *, study_sha256=None):
     ]
     if not isclose(fsum(departures), manifest["daily_walking_departures"]):
         raise ValueError("Saved pedestrian demand does not reconcile with its manifest.")
-    return HarmonizedDemand(cells, shares, departures, manifest["coverage"], provenance, version)
+    if run is not None or "lineage" in manifest:
+        evidence = bundle_evidence("H", directory, manifest, manifest_sha)
+        if run is not None:
+            run.add(evidence)
+    return HarmonizedDemand(
+        cells,
+        shares,
+        departures,
+        manifest["coverage"],
+        provenance,
+        version,
+        (directory, manifest, manifest_sha),
+    )
 
 
 def prepare_demand(
@@ -255,24 +291,46 @@ def prepare_demand(
     validate_rate_source(sae_data, walking_rates)
     if boundaries is None:
         raise ValueError("Municipal boundaries are required to prepare walking demand.")
-    study = safe_file(directory, "study.json")
-    study_sha256 = checksum(study)
-    population = prepare_population_surface(directory, cell_m=150)
-    result = harmonize_demand(
-        population,
-        sae_data,
-        model=model,
-        raster=safe_file(directory, population.metadata["source"]["path"]),
-        boundaries=boundaries,
-        boundary_release=boundary_release,
-        demand_adjustment=demand_adjustment,
-        walking_rates=walking_rates,
-        study_sha256=study_sha256,
-    )
-    if checksum(study) != study_sha256:
-        raise ValueError("Study changed during demand preparation.")
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
-    path = save_demand(result, root / ".logbuch")
+    with artifact_run(root / ".logbuch", "study-pedestrian-demand") as run:
+        study = file_evidence("study", safe_file(directory, "study.json"))
+        rates = file_evidence(
+            "walking_rates" if walking_rates else "sae", walking_rates or sae_data
+        )
+        municipal = file_evidence("municipal_boundaries", boundaries)
+        run.add(study, rates, municipal)
+        population = prepare_population_surface(directory, cell_m=150)
+        source = population.metadata["source"]
+        raster = safe_file(directory, source["path"])
+        run.add(file_evidence("population_raster", raster, expected=source["sha256"]))
+        result = harmonize_demand(
+            population,
+            sae_data,
+            model=model,
+            raster=raster,
+            boundaries=boundaries,
+            boundary_release=boundary_release,
+            demand_adjustment=demand_adjustment,
+            walking_rates=walking_rates,
+            study_sha256=study.record["sha256"],
+        )
+        if any(
+            result.coverage[key]["sha256"] != evidence.record["sha256"]
+            for key, evidence in (
+                (rates.record["role"], rates),
+                ("boundaries", municipal),
+            )
+        ):
+            raise ValueError("Demand input changed before it was read.")
+        gaps = (
+            ("External walking demand adjustment implementation.",)
+            if (
+                demand_adjustment is not None
+                and not type(demand_adjustment).__module__.startswith("uas_planner.")
+            )
+            else ()
+        )
+        path = save_demand(result, root / ".logbuch", run=run, gaps=gaps)
     return {
         "artifact_path": str(path),
         "artifact_version": path.name,
