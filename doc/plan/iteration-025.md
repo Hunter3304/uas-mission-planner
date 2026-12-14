@@ -18,7 +18,7 @@ manifest and check the recorded source hashes. D.2 is outside this iteration.
    step. Recompute legacy node scores and compare every selected destination
    against all its A1 path rows before accepting the node mapping.
 2. Add a standalone D.1 scoring entry point, proposed as
-   `study-pedestrian-attractiveness --a1-bundle <verified-directory> --study <study-directory> --tag-mapping doc/plan/iteration-025-osm-tag-mapping.csv --rates doc/plan/iteration-025-attraction-rates.csv --attractiveness legacy|facility-based --output-root <directory>`.
+   `study-pedestrian-attractiveness --a1-bundle <verified-directory> --study <study-directory> --tag-mapping doc/data-sources/iteration-025-osm-tag-mapping.csv --rates doc/data-sources/iteration-025-attraction-rates.csv --attractiveness legacy|facility-based --output-root <directory>`.
    Default to legacy. Reuse the fixed path IDs and candidates. Write a versioned
    sidecar bundle keyed by destination ID and preserve the original A1 columns,
    types and files as specified in HANDOFF.
@@ -78,7 +78,7 @@ still lacks a defensible estimate, report it as unresolved and keep the full
 coverage requirement open. A shopping-only result is the Part 1 milestone.
 
 Run Part 2 with the same command and add
-`--full-rate-table doc/plan/iteration-025-full-profile.csv`. The table is ordered
+`--full-rate-table doc/data-sources/iteration-025-full-profile.csv`. The table is ordered
 from specific tag rules to legacy-purpose fallbacks. Each retained facility
 uses one primary purpose. For example, an explicit supermarket use takes
 precedence over the generic work use inferred from a commercial building tag.

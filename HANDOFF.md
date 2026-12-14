@@ -2,8 +2,52 @@
 
 ## Current status
 
+### Iteration 026 local implementation and verification (2026-12-14)
+
+- The standalone `study-pedestrian-weight` command defaults to Yao Yao's
+  M4 inverse-power model with exponent 1.297. Use `--model D0` for the
+  original project model or `--model legacy` for the shifted config.
+  The bundled legacy profile interprets its unlabeled offset as 0.5 km.
+  Both JSON files ship from `backend/src/uas_planner/acquisition/config/`.
+  The Hannover K20_S50 replay matched all 206,601 D.3 benchmark path
+  probabilities to within floating-point precision.
+- Three local E bundles generated from the same M4 assignment use Yao's
+  `B2_selected_v1.1` E0, E1, and E2 profiles. Each bundle contains 18,574
+  cells across seven windows. Their paths are in the `artifact_path`
+  fields of `E0.json`, `E1.json`, and `E2.json` under
+  `D:/Aostfalia/tmp/iteration-026-verify/E-B2-selected-v1.1/`.
+- The discrete O0 path now uses `flight_graph.py`, `flight_exposure.py`,
+  and `flight_solve.py`. Hannover A* and Dijkstra reproduced the
+  pre-extraction routes and costs. ABIT* passed a standalone Hannover run
+  and isolated tests. Repeated native calls in one Windows test process
+  can still crash with an invalid-handle error also seen before extraction.
+- `study-pedestrian-score-route` compares static and traversal-time exposure
+  on saved geometry. The static Pareto Python adapter was verified on a
+  small graph. `study-pedestrian-arrival-aware` runs the monotone or
+  reference solver on a saved flight graph and E bundle. On the frozen
+  Hannover graph with M4–E2, a 14,600 m budget, and a 40,000-label cap, the
+  monotone run completed with six independently rescored routes after
+  generating 158 labels. The reference run hit the cap before finding a
+  route. Both methods agreed on complete synthetic cases.
+- Flight graph exports now record stable edge IDs, nominal duration, and
+  optional cruise energy. A local Hannover graph rebuilt at 30 m/s and 30 W
+  retained all 638 edge IDs. Its E0, E1, and E2 cost tables each contain
+  4,466 assessed edge–window rows under
+  `D:/Aostfalia/tmp/iteration-026-verify/flight-graph-30w/edge-costs-B2-selected-v1.1/`.
+- Pending work includes selecting the new methods through
+  `study-pedestrian-optimize`, applying battery budgets in search, and
+  reproducing the reported 4.59 to 5.01 exposure change
+  once the original route, departure times, and metric units are identified.
+  See the [plan](doc/plan/iteration-026.md) and
+  [verification record](doc/iteration/iteration-026/outcome.md).
+
 ### Iteration 024 walking destination implementation and local verification (2026-12-05)
 
+- The [release PR #170](https://github.com/Hunter3304/uas-mission-planner/pull/170)
+  merged into `main` at `90f9ebc` on 6 December 2026 after the Linux,
+  Windows, and frontend checks passed. Feature PR #169 is merged and its
+  feature branch was removed locally and remotely. `iteration/024` is retained
+  at `36e06cb`. Issue #168 and Milestone 22 are closed.
 - The [plan](doc/plan/iteration-024.md) records six stratified cases, with K6
   and K20 each run at 2.5, 5, and 10 km. The revised strategy uses four equal
   distance bands and equal candidate quota shares. Tied remainder slots
@@ -20,6 +64,25 @@
   against their recorded checksums. Study and OSM inputs, origin allocations,
   and the K6 subset of K20 paths and segments match. Both controls reproduced
   their archived path-level trip allocations exactly under D.2 replay.
+
+### Default A1-compatible exports (2026-12-04)
+
+- Use the original A1 layout as the default delivery format for future
+  pedestrian experiments, including standalone H, D, E and O exports.
+  Preserve the filenames, column names, types, units and null conventions
+  of the corresponding legacy A1 tables. Include the tables available at
+  the requested stage. Record the model and input versions in the manifest
+  and put additional fields in separate tables when needed for compatibility.
+- Keep `coverage_status`, `coverage_reason` and
+  `municipality_allocations` in `exposure_cells.parquet`, and deliver
+  windowed densities as `exposure_M0.parquet`. Record the actual E model in
+  the manifest and path-level profile selection in `walking_path_profiles.parquet`.
+- Use the original A1 tables as the compatibility reference. O route outputs
+  have no corresponding table in the original A1 bundle, so document which
+  compatible A1 inputs accompany the route output.
+- This is the delivery convention. The E compatibility exporter is available.
+  Wiring this convention into default standalone export entry points is
+  separate implementation work.
 
 ### Iteration 023 release approved (2026-12-04)
 
@@ -125,19 +188,112 @@
   independent validation on the saved Hannover short route. The joint timing
   profile and route objective interfaces remain follow-up designs.
 
-### Iteration 019 implementation verified (2026-11-28)
+### Iteration 022 walking-distance experiments verified (2026-12-02)
 
-- [Milestone 17](https://github.com/Hunter3304/uas-mission-planner/milestone/17)
-  tracks the two issues in the [plan](doc/plan/iteration-019.md).
-  [Refactor PR #147](https://github.com/Hunter3304/uas-mission-planner/pull/147)
-  merged into `iteration/019` at `a44c256`. The old implementations moved
-  out of `core` and their browser, API, and CLI entry points remain available.
-- The [Hannover data release](https://github.com/Hunter3304/uas-mission-planner/releases/tag/hannover-data-v1)
-  provides the study with its prepared exposure grid and the terrain bundle.
-  The new [README](README.md) was verified from clean checkouts on Windows
-  and Ubuntu. The [outcome](doc/iteration/iteration-019/outcome.md) records
-  the six compatibility comparisons, the three-algorithm smoke rerun, and
-  the browser route, export, and logbook checks for the quickstart.
+- Prepared two Hannover A1 bundles from `iteration/022` at `ece6d94`, with
+  `k=50` and walking-network limits of 5,000 m and 10,000 m. Both used the
+  previous saved study and artifact-only preparation. The 5 km bundle is
+  `7abca18ddb640dcd15a5cdaf6b246bd841604416ca623e760a382fb920b6106d` and the
+  10 km bundle is
+  `d0f31815f13834e735aaefb6a60ceb0ab1a138e945efa944cc380cbfdc5fd05a`.
+- The 5 km bundle has 512,177 paths, with 27,129 beyond 2.5 km and a maximum
+  length of 4,999.25 m. The 10 km bundle has 518,410 paths, with 6,233 beyond
+  5 km and a maximum length of 9,998.73 m. Shorter-limit candidate IDs,
+  lengths and raw attractiveness matched the corresponding subsets in the
+  wider bundles. All path pieces, seven M0 windows, demand ledgers and ZIP
+  member checksums passed verification.
+- ZIPs are under
+  `D:/Aostfalia/praxis/78/Experiment/pedestrian-sensitivity/iteration-022/distance-limits/`.
+  Each preparation restored its process-local settings to 2,500 m. A fresh
+  default search and the active snapshot verified the 2,500 m cutoff and
+  the initial active snapshot hash and lookup.
+
+### Iteration 022 merged and two Hannover A1 data bundles delivered (2026-12-02)
+
+- [Release PR #164](https://github.com/Hunter3304/uas-mission-planner/pull/164)
+  merged at `2a52329` after the release PR and iteration push passed Linux,
+  Windows and frontend checks. The retained `iteration/022` head is `ece6d94`.
+  The local main matches `origin/main`, and Issue #162 and Milestone 20 are
+  closed. [Feature PR #163](https://github.com/Hunter3304/uas-mission-planner/pull/163)
+  merged at `4d1f5f7` and its feature branch was removed locally and remotely.
+- Each newly prepared `walking_paths.parquet` carries the raw
+  `destination_attractiveness` count. Both completed variants matched the
+  independently reconstructed OSM counts on every path. Original path fields
+  and the other five Parquet files matched Iteration 021. The Windows backend
+  passed 433 tests with one skip.
+- The verified `k=20` and `k=50` ZIPs are in
+  `D:/Aostfalia/praxis/78/Experiment/pedestrian-sensitivity/iteration-022/`.
+  The user removed `k=100` from the delivery, and its incomplete stage was
+  stopped and removed. The [outcome](doc/iteration/iteration-022/outcome.md)
+  records package versions, checksums and validation.
+
+### Iteration 021 merged and Hannover A1 data delivered (2026-12-02)
+
+- [Release PR #161](https://github.com/Hunter3304/uas-mission-planner/pull/161)
+  merged at `67752d9` after Linux, Windows and frontend checks passed for the
+  release PR and the `iteration/021` push. The retained iteration head is
+  `6f246fc`, and its tree matches the merged main tree. The active checkout
+  matches `origin/main`. Issue #159 and Milestone 19 are closed.
+- [Feature PR #160](https://github.com/Hunter3304/uas-mission-planner/pull/160)
+  merged into `iteration/021` at `5654b51` after Linux, Windows and frontend
+  checks passed. Both feature refs were removed and verified. The local
+  Windows backend passed 433 tests with one skip.
+- The default `k=6` snapshot is active with the new GHSL origin table and
+  manifest rules. The five original Parquet files match the Iteration 020
+  checksums, and the earlier run references still resolve. The three
+  artifact-only runs retained the active snapshot hash and lookup.
+- The `k=20`, `k=50` and `k=100` bundles and their verified ZIPs are complete.
+  The ZIPs are under `D:/Aostfalia/praxis/78/Experiment/pedestrian-sensitivity/`.
+  See the [outcome](doc/iteration/iteration-021/outcome.md) for all versions,
+  path and segment counts, timings, checksums and reconciliations.
+
+### Iteration 020 merged into main (2026-11-30)
+
+- [Release PR #158](https://github.com/Hunter3304/uas-mission-planner/pull/158)
+  merged at `4c65ae9` after Linux, Windows, and frontend checks passed. The
+  retained `iteration/020` head is `3108381`. Milestone 18 and all four
+  feature issues are closed. The merged feature branches were removed locally
+  and remotely, and the active checkout was synchronized with `origin/main`.
+- The [implementation plan](doc/plan/iteration-020.md) and
+  [verification record](doc/iteration/iteration-020/outcome.md) cover the
+  231 historical A3 rows, the Hannover A1 and A2 Parquet bundles, and the
+  SQLite links. The real ABIT* smoke route recorded applied seed `12345`.
+  The combined Windows backend passed 430 tests with one skip, and Chrome
+  passed all 69 tests.
+- The historical CSV is in `D:\Aostfalia\praxis\78\Experiment`.
+  A1 and A2 Parquet bundles and the three verification runs are in the active
+  checkout's `data/.logbuch/`. The locked Windows environment now includes
+  PyArrow and the native OMPL wheel.
+
+### Iteration 019 merged into main (2026-11-28)
+
+- [Release PR #149](https://github.com/Hunter3304/uas-mission-planner/pull/149)
+  merged at `c43b893` after the Linux, Windows, and frontend checks passed.
+  The two feature PRs merged into retained `iteration/019` at `e5679c8`.
+  Issues #145 and #146 are closed and both feature branches were removed.
+- Existing web, API, and CLI routing entries passed regression checks against
+  Iteration 018. The two [public Hannover ZIPs](https://github.com/Hunter3304/uas-mission-planner/releases/tag/hannover-data-v1)
+  passed the new README's first-route exercise in Windows and Ubuntu clean
+  checkouts. See the [verification record](https://github.com/Hunter3304/uas-mission-planner/blob/main/doc/iteration/iteration-019/outcome.md).
+- Implementation and verification used isolated worktrees. This checkout's
+  pre-existing local edits and `data.zip` were preserved.
+
+### Iteration 018 merged into main (2026-11-28)
+
+- [Logbook PR #142](https://github.com/Hunter3304/uas-mission-planner/pull/142)
+  and [benchmark PR #143](https://github.com/Hunter3304/uas-mission-planner/pull/143)
+  merged into `iteration/018` after Linux Python, Windows Python and frontend
+  checks passed. The retained iteration head is `3587e14`.
+- [Release PR #144](https://github.com/Hunter3304/uas-mission-planner/pull/144)
+  merged into `main` at `c2cc691`. The
+  [iteration push](https://github.com/Hunter3304/uas-mission-planner/actions/runs/46173226449),
+  [release PR](https://github.com/Hunter3304/uas-mission-planner/actions/runs/46173304472)
+  and [merged-main push](https://github.com/Hunter3304/uas-mission-planner/actions/runs/46173642724)
+  passed all three checks. The main tree matches the verified iteration tree.
+- Issues #140 and #141 and Milestone 16 are closed as completed. Both merged
+  feature branches were removed locally and on GitHub, and prune and ref
+  checks verified cleanup. The local `main` matches `origin/main`, and the
+  benchmark exports remain at `D:\Aostfalia\praxis\78\Experiment`.
 
 ### Iteration 018 benchmark completed and verified (2026-11-27)
 
@@ -160,6 +316,55 @@
 - A* and Dijkstra objectives matched for all 77 paired configurations.
   ABIT* returned a lower objective in all 77 matches against A*, with a
   median paired reduction of 11.17%.
+
+### Iteration 017 merged into main (2026-11-21)
+
+- [Feature PR #138](https://github.com/Hunter3304/uas-mission-planner/pull/138)
+  merged into `iteration/017` at `6d0d735`.
+  [Release PR #139](https://github.com/Hunter3304/uas-mission-planner/pull/139)
+  merged into `main` at `b3fa7d9` and closed
+  [Issue #137](https://github.com/Hunter3304/uas-mission-planner/issues/137).
+- Frontend and both Python jobs passed for the
+  [feature PR](https://github.com/Hunter3304/uas-mission-planner/actions/runs/44925668254),
+  the [iteration push](https://github.com/Hunter3304/uas-mission-planner/actions/runs/44926023849)
+  and the [release PR](https://github.com/Hunter3304/uas-mission-planner/actions/runs/44926097553).
+  The published main tree matches the verified feature and iteration trees.
+- The local checkout is on synchronized `main`. The merged feature branch was
+  deleted locally and on GitHub. Remote-tracking refs were pruned, and local
+  and remote branch listings confirmed the cleanup. `iteration/017` is retained.
+
+### Iteration 017 implemented and validated locally (2026-11-20)
+
+- The [approved plan](doc/plan/iteration-017.md) is tracked by
+  [Issue #137](https://github.com/Hunter3304/uas-mission-planner/issues/137)
+  under [Milestone 15](https://github.com/Hunter3304/uas-mission-planner/milestone/15).
+  The local `iteration/017` branch started at `fab46ce` and the implementation
+  was prepared on `feature/137-weighted-pedestrian-routing`.
+- Hannover Part 1 v4 now opens in outdoor pedestrian exposure mode with native
+  ABIT* selected. A*, Dijkstra and ABIT* share the weighted objective and the
+  saved-site and exact-coordinate workflows. Defaults are 0.1 for distance and
+  0.9 for exposure. Pedestrian ABIT* defaults to 30 seconds and accepts up to
+  120 seconds. Outdoor pedestrians and DIPUL share a row on wide screens.
+- The short and long Hannover cases passed all ten route requests, including
+  six native ABIT* runs. The separate 120-second request with manually entered
+  endpoints and custom weights also passed. Backend regression was 412
+  passed and one skipped, with 12 final focused cases passing. Frontend lint,
+  build and all 69 browser tests passed. See the [outcome](doc/iteration/iteration-017/outcome.md).
+
+### Iteration 016 merged into main (2026-11-20)
+
+- [Feature PR #135](https://github.com/Hunter3304/uas-mission-planner/pull/135)
+  merged into `iteration/016` at `c995010`. The merged feature branch was
+  deleted locally and on GitHub, and remote refs were pruned and verified.
+- [Release PR #136](https://github.com/Hunter3304/uas-mission-planner/pull/136)
+  merged into `main` at `fab46ce`. Both PR checks passed frontend and Python
+  on Linux and Windows. The verified runs are
+  [44780460801](https://github.com/Hunter3304/uas-mission-planner/actions/runs/44780460801)
+  and [44781108606](https://github.com/Hunter3304/uas-mission-planner/actions/runs/44781108606).
+- The local checkout is on `main` and matches the remote commit. The remote
+  main tree matches the tested feature tree. `iteration/016` is retained and
+  issue #134 closed with the main merge. The local dataset and archive remain
+  available for the reproduction workflow.
 
 ### Iteration 016 release approved (2026-11-20)
 
@@ -225,13 +430,67 @@
   pool all survey days and use a fixed spatial walking pattern. The archived
   microdata-dependent approach is historical.
 
-### Iteration 015 publication preparation (2026-11-02)
+### Iteration 016 rolled back at the user's request (2026-11-18)
+
+- The user cancelled the approach because no pedestrian observation source was
+  verified for the entire Hannover-Lehrte study area. The active local project
+  is back on main `bb2baa6`, the merged Iteration 015 baseline.
+- The cancelled implementation is retained locally at `8883adf` on
+  `feature/134-hannover-pedestrian-map`. Follow-up documentation edits are in
+  stash `a830470`. The prior handoff and Iteration 016 runtime and reference
+  files are archived at `D:/Aostfalia/tmp/iteration-016-rollback-2026-11-18/`.
+- The committed baseline and the saved source datasets are the active project
+  state. The archive receipt lists the moved files and their hashes.
+- The restored frontend build passed. All 32 selected backend regression
+  tests for route costs, population and the study catalog passed.
+
+### Presentation map pages and complete bilingual speech (2026-11-02)
+
+- User requested dedicated OSM and DIPUL map pages comparable to the existing
+  GHSL page, removal of visible development-status/iteration text, then explicitly
+  requested removing the LGLN introduction and a German speech with full Chinese
+  translation. This is a presentation change; terrain data/code remain intact.
+- Updated deck has **11 slides**: OSM map 6, dedicated GHSL map 7, DIPUL map 8,
+  original two-minute ABIT* hospital-to-laboratory video 9, matching results 10,
+  next steps 11. Removed the LGLN row from the source table and all visible
+  iteration labels, including the status sentence and old figure captions.
+  Cover date now 2 November 2026; the original dark cover style is preserved.
+- New OSM/DIPUL images are genuine map-region crops from the retained demo
+  at 00:41.5 and 01:24.5, with editable labels/legends. No source geometry was
+  changed. GHSL retains its existing map image; its text now explains population
+  content, classes and planning use. DIPUL orange explicitly means unresolved
+  scenario applicability, not a blanket prohibition.
+- Full German speech plus paragraph-by-paragraph Chinese translation covers
+  every slide, with six timed segments for the silent/subtitle-free demo. About
+  1001 German words; suggested segment times total 10:25, allowing transitions
+  within the requested 10–12 minutes. German slide notes match the new speech.
+- Outputs in `D:/Aostfalia/outputs/drone_zwischenpraesentation_2026-11-02_maps/final/`:
+  `UAS_Mission_Planner_Zwischenpraesentation_mit_Demo.pptx` and
+  `Vortrag_DE_mit_chinesischer_Uebersetzung.md`. Validated outputs also copied
+  unchanged to the previously delivered PPTX/script paths. Original nine-slide
+  deck and prior script are preserved privately in this task's `.build/`.
+- Used Artifact Tool for content and native tables, and PowerPoint to merge
+  edited/new pages while preserving the embedded video. All eleven renders
+  reviewed; package/layout/font/native-table checks and Artifact Tool import pass.
+  Above-footer renders of unaffected slides match the prior version. Final
+  PowerPoint video playback at slide 9 advanced 631 → 2147 ms. The embedded
+  video hash is unchanged (`91893077d0261d5d6d2a8b9ef77cc8665b95083b646e916ab9dd391245deb929`).
+  Final PPTX SHA256: `9da2f3dd6465dc1b570bfcc8a9b391ff99964718c9b70cf4584a534005aa9967`.
+- No application, dataset or remote-publication changes were part of this task.
+
+### Iteration 015 published and merged (2026-11-02)
 
 - User authorized publishing the latest `iteration/015` feature work and merging
   it into `main`. Fresh local checks pass: backend 391 passed / one existing skip
   (168.86 s), Ruff/format, frontend lint/build and 67 mocked browser cases.
   All 14 distinct smoke cases pass; one Chrome launch needed an isolated rerun.
-  Remote CI and integration are tracked separately by the publication PR/checks.
+  Both the branch-push and PR GitHub Checks runs passed Linux Python, Windows
+  Python and frontend jobs before merging.
+- Published `iteration/015` at `26d430b`; [PR #133](https://github.com/Hunter3304/uas-mission-planner/pull/133)
+  merged into `main` at `bb2baa6`. The resulting main tree exactly matches the
+  validated iteration tree. Local main now tracks the same remote head; the
+  iteration branch is retained. No dataset or ZIP payload is in the commit scope.
+  Remote check runs: `41416507776` (push) and `41416592137` (PR).
 - README now describes the implemented fixed 150 m fused-risk objective,
   mandatory population in risk mode and ABIT*/Research/background-0 defaults.
   Standard installation/start commands omit the optional Windows wheel, with a
@@ -244,6 +503,142 @@
   the separately supplied dataset link workflow (Option A) and reacquisition
   alternative (Option B). Historical October 27 checks are labelled separately
   from the new release checks in the Iteration 015 outcome.
+
+### Longer hospital-to-laboratory ABIT* risk demo (2026-11-01)
+
+- User rejected the straight-looking short-site demo, requested more computation
+  before recording, and explicitly selected a longer experiment using hospitals
+  or laboratories with ABIT*. Current accepted direction is **MHH hospital →
+  MVZ Labor Limbach Lehrte**, saved IDs `mhh` / `limbach-lehrte`. No endpoint
+  overrides. Catalogue-point straight-line distance is about 13,013.6 m.
+- Recomputed in the actual application: ABIT*, `objective=risk`, **60 s actual
+  search budget** (existing supported maximum), Research mode, 100 m AGL,
+  30 m/s, 2026-10-07 departure, unchanged fixed 150 m fusion weights.
+  Successful genuine route: **18 nodes**, **15,022.068553 m**, fused F
+  **12,833.419178**, J **13,052.284115**, population term **996.295052**.
+  Total request 114.864 s. Independent full-path/component checks and complete
+  automatic flight-interval assessment passed, with documented Research assumptions.
+  Estimated cruise arrival 10:08:20.735619 Europe/Berlin.
+- Straight-route audit: old raw geometry really had only two endpoints; display
+  did not drop intermediate vertices. ABIT* found that initial feasible solution
+  before sampling and did not improve it within the old finite budget. A separate
+  60 s short-pair diagnostic found eight nodes / J 4388.590186; another stochastic
+  60 s UI short-pair run stayed straight. Do not claim that a risk objective must
+  always bend or that a successful finite run proves global optimality.
+- Re-recorded real browser inputs and OSM/GHSL/DIPUL inspections for the new case.
+  The full route is clearly non-straight; final scene includes a genuine enlarged
+  section. Two native dropdown popup shots use actual browser screenshots because
+  Chromium screencast omits those surfaces. Final video: exactly 120 s, 1920×1080,
+  H.264/25 fps, no subtitles/audio, no planning/waiting footage or fabricated route.
+- Updated slide 7 video/notes and slide 8 to the **new demo's results**, replacing
+  the obsolete short-pair algorithm table. German narration and Q&A are consistent
+  with the new route and 60 s search. Deck remains nine slides. Slides 1–6 and 9
+  render pixel-identically to the previous version.
+- New final folder: `D:/Aostfalia/outputs/drone_zwischenpraesentation_2026-11-01_risk/final/`.
+  Validated files also copied unchanged to prior `2026-11-01_sites`,
+  `2026-11-01_video` deliverables and original `2026-10-31` PPTX/script paths.
+  Previous PPTX, MP4 and script preserved privately in the new `.build/`.
+- Final package/layout/reference-font/native-table checks and Artifact Tool
+  re-import pass. Full MP4 decode is 3000 frames / 120 s. Embedded MP4 hash equals
+  standalone. Exact final native PowerPoint playback advanced 643 → 2201 ms.
+  PPTX SHA256: `4de09a325c6f708fb331d86b7b06f922a4d8cd519aea01735602f258f0b7028c`.
+  MP4 SHA256: `91893077d0261d5d6d2a8b9ef77cc8665b95083b646e916ab9dd391245deb929`.
+- No application algorithm, budget-limit, weights or source-data edits were
+  necessary. Existing Iteration 015 changes preserved. Supersedes the short
+  Rheumapraxis→MHH video example in the previous records.
+
+### Demo revised to select two saved experiment sites (2026-11-01)
+
+- User requested a route example chosen from the experimental-site catalogue.
+  Recomputed the genuine local Research / ABIT* / fused-risk route with
+  `Selection method = sites`, origin `rheuma-podbi` (Rheumapraxis Hannover –
+  Podbielskistraße), destination `mhh` (Medizinische Hochschule Hannover).
+  No coordinate override. The catalogue points equal the previous explicit
+  coordinates; the successful result remains 2394.488085 m and J 4403.732154.
+- Re-recorded the two-minute browser demo, including both named endpoint
+  dropdowns, parameters, OSM, GHSL, DIPUL, and precomputed result. Chromium's
+  screencast omits native select popup surfaces, so the two open menus use
+  genuine screenshots from the same browser/controls at 14.2–16 s and
+  17.2–19 s. Selecting the already-current options preserved the actual route.
+  No subtitles/audio; no calculation/waiting footage or invented map data.
+- Updated German narration in slide 7 notes and companion script through
+  Artifact Tool. Preserved original slide parts when merging notes; replaced
+  native embedded video through PowerPoint. Slides 1–6 and 8–9 render pixel-
+  identically to the prior accepted version. Deck remains nine slides.
+- New outputs: `D:/Aostfalia/outputs/drone_zwischenpraesentation_2026-11-01_sites/final/`.
+  Also copied validated files unchanged to prior 2026-11-01_video delivery
+  paths and the originally delivered 2026-10-31 PPTX/script. Previous PPTX
+  and MP4 retained in the new private `.build/` directory.
+- Full MP4 decode: 3000 frames, exactly 120 s. Final package/layout/font/
+  native-table checks and Artifact Tool re-import pass. Embedded video hash
+  matches standalone; exact final PPTX playback advanced 637 → 2152 ms.
+  PPTX SHA256: `70afa00fe421109ed700dd04874119fa491426cfb078640795be415cd8975c6c`.
+  MP4 SHA256: `97fc34e17eea0deac3cf2c217c45e18016e4e730b4093710a87c4b86cafe6018`.
+- No application/source-data changes. Existing Iteration 015 edits preserved.
+  This supersedes the coordinate-input choice in the previous demo record.
+
+### Two-minute demo embedded in interim presentation (2026-11-01)
+
+- User approved production and embedding. Final clarification: show the preset
+  input fields as well as OSM, GHSL, DIPUL and the precomputed route; do not show
+  route calculation or waiting. User explicitly declined German subtitles.
+- Calculated a real local Research / fused-risk / ABIT* route before recording,
+  using the retained 2026-10-07 scenario, 100 m AGL, 30 m/s, 20 s search budget
+  and previously verified explicit coordinates. API success: length 2394.488085 m,
+  J 4403.732154. No mock data or replacement route geometry was used.
+- Recorded the actual browser UI and original object/cell/zone inspection.
+  Final MP4 is exactly 120 s, 1920 x 1080, H.264, 25 fps, with no subtitles or
+  audio. Only a cursor highlight supplements the interface. The result scene
+  collapses raw diagnostics through the existing UI.
+- Removed original slides 8 and 9, embedded the video in new slide 7 after
+  original slide 6, retained results/next steps, and updated numbering to 9
+  slides. German narration remains in the demo slide notes and revised script.
+  Native media is embedded, with no external-video link dependency.
+- Final outputs: `D:/Aostfalia/outputs/drone_zwischenpraesentation_2026-11-01_video/final/`
+  contains the revised PPTX, standalone MP4 and DE/ZH script with retained Q&A.
+  Updated the originally delivered PPTX and script in the 2026-10-31 `final/`
+  directory to the same accepted version; original backups remain in the new
+  task's private `.build/` directory.
+- All nine PowerPoint renders inspected. Packaged structure/layout/reference-
+  font/native-table checks and Artifact Tool re-import pass. The complete MP4
+  decodes without errors, embedded MP4 hash matches the standalone file, and
+  playback advances in installed PowerPoint on the exact final PPTX. Final
+  PPTX SHA256: `100d0743a8a35da5aac54c244934d0de4cd0b73180c21fa3506422c6609d5288`.
+- Application code and original source inputs were not edited; no remote
+  publication or flight trial was performed. This supersedes the draft video
+  direction below, especially its earlier exclusion of input-field footage.
+
+### Interim-presentation video direction (2026-11-01)
+
+- User proposes removing original slides 8 (validation) and 9 (limits) from
+  the main presentation and adding an approximately two-minute video demo.
+  No deck edit, recording or video embedding has been performed yet.
+- Confirmed video preference: calculate a valid route before recording; show
+  the resulting route without input, search or waiting footage. Emphasize
+  OSM, GHSL and DIPUL map layers and their object/cell detail inspection.
+- Draft script direction: overview, OSM categories/object attributes, GHSL
+  relative population classes/cell details, scenario-specific DIPUL zone
+  assessment, then route geometry and result values. Keep one precomputed
+  mission fixed while changing display layers. The script remains a proposal
+  for user review; do not claim a video already exists.
+
+### German interim presentation prepared (2026-10-31)
+
+- User requested a German presentation for their professor and confirmed
+  10–12 minutes, approximately 9–10 slides, using the project under `develop`.
+- Created 10 editable slides, with German speaker notes, plus a separate
+  German script with Chinese preparation hints and seven anticipated questions.
+  Final deliverables are under
+  `D:/Aostfalia/outputs/drone_zwischenpraesentation_2026-10-31/final/`.
+- Content uses the documented 2026-10-27 state. It distinguishes local Iteration
+  015 validation from remote delivery, the historical 2026-10-07 scenario from
+  current flight availability, the 20 s algorithm-comparison run from the 3 s
+  complete-request measurement, and model costs from accident probabilities.
+- The PPTX passed packaged structure/layout/font/native-table checks and
+  Artifact Tool re-import. Opened the final file in installed PowerPoint and
+  inspected all ten exported slide images. No application changes, new source
+  acquisition, project test rerun, remote publication or flight trials were
+  performed for the presentation. Suggested next steps remain proposals.
 
 ### Iteration 015 local fused-risk implementation (2026-10-27)
 

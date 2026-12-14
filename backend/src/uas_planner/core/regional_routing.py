@@ -9,6 +9,11 @@ from pyproj import Transformer
 from shapely.geometry import box, mapping
 from shapely.ops import transform
 
+from uas_planner.core.flight_graph import (
+    corridor_cells_and_edges,
+    nominal_flight_parameters,
+    nominal_traversal,
+)
 from uas_planner.core.flight_interval import REQUEST_SECONDS, timestamp_after
 from uas_planner.core.geodata import signature
 from uas_planner.core.grid import MAX_GRID_CELLS, validate_cell_size
@@ -117,57 +122,11 @@ class RegionalPlanner:
     def grid(self, endpoints, cell_m, mode, check, boundary=None):
         deadline = min(perf_counter() + 30, getattr(self, "_request_deadline", float("inf")))
         boundary = boundary if boundary is not None else self.constraints.boundary
-        minx, miny, maxx, maxy = boundary.bounds
-        nx, ny = ceil((maxx - minx) / cell_m), ceil((maxy - miny) / cell_m)
-        if nx * ny > MAX_GRID_CELLS:
-            return None, nx * ny
-        cells, positions = [], {}
-        for row in range(ny):
-            for col in range(nx):
-                if perf_counter() >= deadline:
-                    return None, "preparation exceeded 30 seconds"
-                polygon = box(
-                    minx + col * cell_m,
-                    miny + row * cell_m,
-                    min(maxx, minx + (col + 1) * cell_m),
-                    min(maxy, miny + (row + 1) * cell_m),
-                ).intersection(boundary)
-                if polygon.is_empty or polygon.area <= 0:
-                    continue
-                point = polygon.representative_point()
-                center = list(self.reverse(point.x, point.y))
-                ident = f"{row}:{col}"
-                positions[row, col] = ident
-                cells.append(
-                    {
-                        "id": ident,
-                        "row": row,
-                        "col": col,
-                        "center": center,
-                        "center_metric": [point.x, point.y],
-                        "geometry": mapping(transform(self.reverse, polygon)),
-                        "state": check([center]),
-                        "reasons": [],
-                    }
-                )
-        edges = []
-        by_id = {c["id"]: c for c in cells}
-        for cell in cells:
-            if perf_counter() >= deadline:
-                return None, "preparation exceeded 30 seconds"
-            for dr, dc in ((0, 1), (1, -1), (1, 0), (1, 1)):
-                other_id = positions.get((cell["row"] + dr, cell["col"] + dc))
-                if other_id is None:
-                    continue
-                other = by_id[other_id]
-                state = (
-                    check([cell["center"], other["center"]])
-                    if cell["state"] == other["state"] == "permitted"
-                    else "unresolved"
-                    if "unresolved" in (cell["state"], other["state"])
-                    else "blocked"
-                )
-                edges.append({"from": cell["id"], "to": other_id, "state": state, "reasons": []})
+        cells, edges, count = corridor_cells_and_edges(
+            boundary, cell_m, check, self.reverse, deadline
+        )
+        if cells is None:
+            return None, count
         grid = self.base_grid(check)
         grid.update(
             cell_size_m=cell_m,
@@ -178,7 +137,7 @@ class RegionalPlanner:
         )
         return connect_endpoints(
             grid, endpoints, safety_distance_m=self.constraints.scenario.get("clearance_m", 0)
-        ), nx * ny
+        ), count
 
     def base_grid(self, check):
         return {
@@ -777,16 +736,26 @@ def plan_regional_route(
 ):
     from uas_planner.core import abitstar_seed
 
+    speed, power = nominal_flight_parameters(scenario)
     algorithm = controls.get("algorithm", "astar")
     controls.update(terrain_directory=terrain_directory, duration_mode=duration_mode)
     if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
-        return abitstar_seed.seeded_call(
+        result = abitstar_seed.seeded_call(
             _plan_regional_route,
             (directory, scenario, start_id, end_id),
             controls,
             random_seed,
         )
-    return _plan_regional_route(directory, scenario, start_id, end_id, **controls)
+    else:
+        result = _plan_regional_route(directory, scenario, start_id, end_id, **controls)
+    if power is not None:
+        length = result.get("length_m")
+        result["nominal_energy_wh"] = (
+            nominal_traversal(length, speed, power)[1]
+            if result.get("status") == "success" and length is not None
+            else None
+        )
+    return result
 
 
 def _plan_regional_route(

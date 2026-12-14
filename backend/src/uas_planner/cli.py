@@ -92,11 +92,22 @@ def parser():
     )
     candidates.add_argument("--output-root", type=Path)
     weighting = commands.add_parser(
-        "study-pedestrian-weight", help="Apply D0 destination weights to a spatial A1 bundle"
+        "study-pedestrian-weight", help="Apply destination weights to a spatial A1 bundle"
     )
     weighting.add_argument("--a1-bundle", type=Path, required=True)
     weighting.add_argument("--output-root", type=Path)
     weighting.add_argument("--attractiveness-bundle", type=Path)
+    decay = weighting.add_mutually_exclusive_group()
+    decay.add_argument(
+        "--model",
+        choices=("D0", "M4", "legacy"),
+        default="M4",
+        help="Bundled destination model (default: %(default)s)",
+    )
+    decay.add_argument("--decay-config", type=Path, help="Read a distance decay JSON file")
+    weighting.add_argument(
+        "--decay-offset-unit", choices=("m", "km"), help="Unit of d0 for shifted inverse power"
+    )
     rescore = commands.add_parser(
         "study-pedestrian-rescore-a1", help="Embed full destination scores into a spatial A1 copy"
     )
@@ -137,6 +148,25 @@ def parser():
         type=Path,
         help="Directory of a schema-v1 temporal profile package (required for E1 and E2)",
     )
+    arrival = commands.add_parser(
+        "study-pedestrian-arrival-aware", help="Find Pareto routes on a saved flight graph"
+    )
+    arrival.add_argument("--flight-graph", type=Path, required=True)
+    arrival.add_argument("--exposure-bundle", type=Path, required=True)
+    arrival.add_argument("--departure", required=True, help="ISO timestamp with UTC offset")
+    arrival.add_argument("--speed-m-s", required=True)
+    arrival.add_argument("--distance-budget-m", required=True)
+    arrival.add_argument("--label-limit", type=int)
+    arrival.add_argument("--method", choices=("monotone", "reference"), default="monotone")
+    route_score = commands.add_parser(
+        "study-pedestrian-score-route", help="Score an existing flight under both exposure policies"
+    )
+    route_score.add_argument("--exposure-bundle", type=Path, required=True)
+    route_score.add_argument(
+        "--route", type=Path, required=True, help="O route.json or a GeoJSON line"
+    )
+    route_score.add_argument("--departure", required=True, help="ISO timestamp with UTC offset")
+    route_score.add_argument("--speed-m-s", type=float, required=True)
     optimization = commands.add_parser(
         "study-pedestrian-optimize", help="Plan a flight using a selected E bundle"
     )
@@ -427,6 +457,9 @@ def main(argv=None):
                 args.a1_bundle,
                 output_root=args.output_root,
                 attractiveness_bundle=args.attractiveness_bundle,
+                model=args.model,
+                decay_config=args.decay_config,
+                decay_offset_unit=args.decay_offset_unit,
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
@@ -435,6 +468,29 @@ def main(argv=None):
 
             result = prepare_exposure(
                 args.assignment_bundle, model=args.model, profile_package=args.profile_package
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-arrival-aware":
+            from uas_planner.acquisition.arrival_aware_replay import solve_saved_graph
+
+            result = solve_saved_graph(
+                args.flight_graph,
+                args.exposure_bundle,
+                args.departure,
+                args.speed_m_s,
+                args.distance_budget_m,
+                label_limit=args.label_limit,
+                method=args.method,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0
+        if args.command == "study-pedestrian-score-route":
+            from uas_planner.acquisition.route_exposure_replay import score_saved_route
+            from uas_planner.core.geodata import read_json
+
+            result = score_saved_route(
+                args.exposure_bundle, read_json(args.route), args.departure, args.speed_m_s
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0

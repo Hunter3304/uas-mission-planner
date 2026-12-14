@@ -13,7 +13,7 @@ uv run --project backend --locked uas-planner study-pedestrian-candidates `
   --max-destinations 6 --walk-limit-m 5000 --output-root <artifact-root>
 
 uv run --project backend --locked uas-planner study-pedestrian-weight `
-  --a1-bundle <A1-artifact-path> --output-root <artifact-root>
+  --a1-bundle <A1-artifact-path> --model D0 --output-root <artifact-root>
 ```
 
 Dijkstra determines walkable destinations and their shortest-path distances

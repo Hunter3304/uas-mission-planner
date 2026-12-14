@@ -7,13 +7,13 @@ from shapely.geometry import Point, box
 from uas_planner.acquisition.pedestrian_attractiveness import read_rules, score_destinations
 from uas_planner.acquisition.pedestrian_attractiveness_full import load_full_rules
 
-PLAN = Path(__file__).resolve().parents[2] / "doc" / "plan"
+DATA_SOURCES = Path(__file__).resolve().parents[2] / "doc" / "data-sources"
 
 
 def test_shopping_facility_scores_reconcile_without_double_counting():
     rules, rates = read_rules(
-        PLAN / "iteration-025-osm-tag-mapping.csv",
-        PLAN / "iteration-025-attraction-rates.csv",
+        DATA_SOURCES / "iteration-025-osm-tag-mapping.csv",
+        DATA_SOURCES / "iteration-025-attraction-rates.csv",
     )
     graph = nx.Graph()
     graph.add_nodes_from([(0, 0, "0"), (400, 0, "0"), (800, 0, "0")])
@@ -51,8 +51,8 @@ def test_shopping_facility_scores_reconcile_without_double_counting():
 
 def test_point_can_use_unambiguous_named_building():
     rules, rates = read_rules(
-        PLAN / "iteration-025-osm-tag-mapping.csv",
-        PLAN / "iteration-025-attraction-rates.csv",
+        DATA_SOURCES / "iteration-025-osm-tag-mapping.csv",
+        DATA_SOURCES / "iteration-025-attraction-rates.csv",
     )
     graph = nx.Graph()
     graph.add_node((0, 0, "0"))
@@ -71,8 +71,8 @@ def test_point_can_use_unambiguous_named_building():
 
 def test_retail_site_polygon_is_not_floor_area():
     rules, rates = read_rules(
-        PLAN / "iteration-025-osm-tag-mapping.csv",
-        PLAN / "iteration-025-attraction-rates.csv",
+        DATA_SOURCES / "iteration-025-osm-tag-mapping.csv",
+        DATA_SOURCES / "iteration-025-attraction-rates.csv",
     )
     graph = nx.Graph()
     graph.add_node((0, 0, "0"))
@@ -94,10 +94,10 @@ def test_retail_site_polygon_is_not_floor_area():
 
 def test_full_profile_uses_type_specific_size_and_one_primary_purpose():
     rules, rates = read_rules(
-        PLAN / "iteration-025-osm-tag-mapping.csv",
-        PLAN / "iteration-025-attraction-rates.csv",
+        DATA_SOURCES / "iteration-025-osm-tag-mapping.csv",
+        DATA_SOURCES / "iteration-025-attraction-rates.csv",
     )
-    full_rules = load_full_rules(PLAN / "iteration-025-full-profile.csv")
+    full_rules = load_full_rules(DATA_SOURCES / "iteration-025-full-profile.csv")
     graph = nx.Graph()
     graph.add_node((0, 0, "0"))
     features = {
