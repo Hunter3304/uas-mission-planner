@@ -9,6 +9,7 @@ import rasterio
 from pyproj import Transformer
 from rasterio.transform import from_origin
 from shapely.geometry import LineString, Point, box, mapping
+
 from uas_planner.acquisition.pedestrian_candidate_paths import prepare_candidates, weight_candidates
 from uas_planner.acquisition.pedestrian_demand import prepare_demand
 from uas_planner.acquisition.pedestrian_exposure import prepare_exposure

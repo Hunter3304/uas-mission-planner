@@ -16,6 +16,7 @@ import pytest
 import rasterio
 from pyproj import Transformer
 from shapely import LineString, Point, box
+
 from uas_planner.acquisition import pedestrian_demand
 from uas_planner.acquisition.pedestrian_assignment import load_assignment
 from uas_planner.acquisition.pedestrian_candidate_paths import ARC_FILE, load_candidates

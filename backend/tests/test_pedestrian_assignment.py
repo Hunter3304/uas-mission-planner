@@ -4,6 +4,7 @@ from pathlib import Path
 import networkx as nx
 import pytest
 from shapely.geometry import Point, box
+
 from uas_planner.acquisition import pedestrian_assignment as assignment
 from uas_planner.acquisition import pedestrian_candidate_paths as candidates
 from uas_planner.acquisition.pedestrian_demand import HarmonizedDemand, save_demand
