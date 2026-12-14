@@ -12,16 +12,27 @@ GPKG = "osm/features.gpkg"
 
 
 def study_osm(directory, manifest, *, evidence=None):
-    """Reuse all roads and destinations already saved in the study, then add POIs."""
+    """Load the historical coordinate-based graph for legacy consumers."""
+    roads, destinations, provenance = study_osm_features(directory, manifest, evidence=evidence)
+    return (
+        walking_graph(roads),
+        [(geom, uses) for geom, _, uses in destinations.values()],
+        provenance,
+    )
+
+
+def study_osm_features(directory, manifest, *, evidence=None, include_roads=True):
+    """Load saved OSM features and retain destination identity and access tags."""
     receipts = {record["path"]: record["sha256"] for record in manifest["files"]}
     bounds = tuple(manifest["config"]["bounds"][key] for key in ("west", "south", "east", "north"))
     gpkg = safe_file(directory, GPKG)
     if checksum(gpkg) != receipts.get(GPKG):
         raise ValueError("Saved OSM GeoPackage checksum mismatch.")
+    road_tags = "tags_json LIKE '%\"highway\"%' OR " if include_roads else ""
     frame = pyogrio.read_dataframe(
         gpkg,
         columns=["element_type", "osm_id", "tags_json"],
-        where="tags_json LIKE '%\"highway\"%' OR tags_json LIKE '%\"shop\"%' "
+        where=road_tags + "tags_json LIKE '%\"shop\"%' "
         "OR tags_json LIKE '%\"office\"%' OR tags_json LIKE '%\"amenity\"%' "
         "OR tags_json LIKE '%\"leisure\"%' OR tags_json LIKE '%\"tourism\"%' "
         "OR tags_json LIKE '%\"landuse\"%' OR tags_json LIKE '%\"building\"%'",
@@ -33,13 +44,13 @@ def study_osm(directory, manifest, *, evidence=None):
         if geometry is None or geometry.is_empty or not geometry.is_valid:
             return
         if uses:
-            destinations[key] = (geometry, uses)
+            destinations[key] = (geometry, tags, uses)
         if evidence is not None and (uses or tags.get("building")):
             evidence[key] = (geometry, tags, uses)
 
     for row in frame.itertuples(index=False):
         tags = json.loads(row.tags_json)
-        if "highway" in tags:
+        if include_roads and "highway" in tags:
             roads.append((row.geometry, tags))
         uses = destination_purposes(tags)
         remember((row.element_type, str(row.osm_id)), row.geometry, tags, uses)
@@ -101,4 +112,4 @@ def study_osm(directory, manifest, *, evidence=None):
         "supplemental_destinations": supplemental,
         "destination_features": len(destinations),
     }
-    return walking_graph(roads), list(destinations.values()), provenance
+    return roads, destinations, provenance

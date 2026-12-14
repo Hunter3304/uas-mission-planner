@@ -31,6 +31,42 @@ SEGMENTS = pa.schema(
         ("shelter_status", S),
     ]
 )
+WALKING_ARCS = pa.schema(
+    [
+        ("path_id", S),
+        ("arc_order", INTEGER),
+        ("arc_id", S),
+        ("source_state", pa.list_(S)),
+        ("target_state", pa.list_(S)),
+        ("length_m", F),
+        ("entry_distance_m", F),
+        ("exit_distance_m", F),
+        ("shelter_status", S),
+        ("transfer_reason", S),
+        ("first_segment_order", INTEGER),
+        ("segment_count", INTEGER),
+    ]
+)
+
+
+def walking_arc_row(path_id, order, start, end, key, edge, offset, segment_order, count):
+    transfer = edge.get("transfer")
+    return {
+        "path_id": path_id,
+        "arc_order": order,
+        "arc_id": f"movement/{signature([start, end])}" if transfer else key,
+        "source_state": start,
+        "target_state": end,
+        "length_m": edge["length"],
+        "entry_distance_m": offset,
+        "exit_distance_m": offset + edge["length"],
+        "shelter_status": edge.get("shelter"),
+        "transfer_reason": transfer,
+        "first_segment_order": segment_order if count else None,
+        "segment_count": count,
+    }
+
+
 CELLS = pa.schema(
     [
         ("cell_id", S),

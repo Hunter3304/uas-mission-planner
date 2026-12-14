@@ -1,6 +1,7 @@
 """Export spatial A1 paths and replay destination choice."""
 
 from collections import defaultdict
+from contextlib import ExitStack
 from hashlib import sha256
 from itertools import groupby
 from json import loads
@@ -16,7 +17,9 @@ from uas_planner.acquisition.pedestrian_artifacts import (
     ORIGIN_ALLOCATIONS,
     PATHS,
     SEGMENTS,
+    WALKING_ARCS,
     checked_segments,
+    walking_arc_row,
     walking_origin_rows,
 )
 from uas_planner.acquisition.pedestrian_assignment import (
@@ -37,7 +40,11 @@ from uas_planner.acquisition.pedestrian_assignment import (
     WEIGHTS_FILE,
 )
 from uas_planner.acquisition.pedestrian_demand import CRS, load_demand
-from uas_planner.acquisition.pedestrian_network import study_osm
+from uas_planner.acquisition.pedestrian_directed import (
+    attach_walking_endpoints,
+    load_walking_network,
+)
+from uas_planner.acquisition.pedestrian_network import study_osm, study_osm_features
 from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.pedestrian_candidates import (
     DEFAULT_SEED,
@@ -70,6 +77,7 @@ from uas_planner.storage.provenance import (
 
 COLLECTION = "pedestrian-candidates"
 CELL_FILE = "exposure_cells.parquet"
+ARC_FILE = "walking_path_arcs.parquet"
 SPATIAL_PATHS = PATHS.remove(PATHS.get_field_index("daily_trips"))
 FLOAT_SCORE_SPATIAL_PATHS = FLOAT_SCORE_PATHS.remove(
     FLOAT_SCORE_PATHS.get_field_index("daily_trips")
@@ -81,6 +89,15 @@ SCHEMAS = {
     PATH_FILE: SPATIAL_PATHS,
     SEGMENT_FILE: SEGMENTS,
 }
+
+
+def candidate_schemas(provenance):
+    schemas = dict(SCHEMAS)
+    if provenance.get("walking_network", {}).get("graph_type") == "source_id_directed_multigraph":
+        schemas[ARC_FILE] = WALKING_ARCS
+    if provenance.get("destination_attractiveness_storage") == "float64":
+        schemas[PATH_FILE] = FLOAT_SCORE_SPATIAL_PATHS
+    return schemas
 
 
 def candidate_provenance(demand, parameters, source):
@@ -146,19 +163,16 @@ def publish_candidates(stage, demand, provenance, *, run, diagnostics=None, gaps
         "path_count": pq.ParquetFile(stage / PATH_FILE).metadata.num_rows,
         "segment_count": pq.ParquetFile(stage / SEGMENT_FILE).metadata.num_rows,
     }
-    version = run.publish(
-        stage,
-        descriptor,
-        settings={
-            **provenance,
-            "walking_network": {
-                "builder": "uas_planner.core.pedestrian_exposure.walking_graph",
-                "access_policy": "uas_planner.core.pedestrian_exposure.is_walkable",
-                "graph_type": "undirected_coordinate_and_layer",
-            },
+    settings = dict(provenance)
+    settings.setdefault(
+        "walking_network",
+        {
+            "builder": "uas_planner.core.pedestrian_exposure.walking_graph",
+            "access_policy": "uas_planner.core.pedestrian_exposure.is_walkable",
+            "graph_type": "undirected_coordinate_and_layer",
         },
-        gaps=gaps,
     )
+    version = run.publish(stage, descriptor, settings=settings, gaps=gaps)
     return {**descriptor, "artifact_path": str(stage.parent / version), "artifact_version": version}
 
 
@@ -166,6 +180,8 @@ def prepare_candidates(
     directory,
     demand_bundle,
     *,
+    walking_network=None,
+    legacy_walking_network=False,
     strategy="knn",
     max_destinations=DESTINATION_LIMIT,
     walk_limit_m=WALK_LIMIT_M,
@@ -174,23 +190,40 @@ def prepare_candidates(
     progress=print,
 ):
     """Prepare A1 using the selected strategy, without weighting any path."""
+    if (walking_network is not None) == legacy_walking_network:
+        raise ValueError("Select exactly one WP1 walking network or explicit legacy replay.")
     parameters = candidate_parameters(strategy, max_destinations, walk_limit_m, seed)
     directory = Path(directory).resolve()
     root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
     with artifact_run(root / ".logbuch", "study-pedestrian-candidates") as run:
-        return _prepare_candidates(directory, demand_bundle, parameters, root, progress, run)
+        return _prepare_candidates(
+            directory, demand_bundle, parameters, root, progress, run, walking_network
+        )
 
 
-def _prepare_candidates(directory, demand_bundle, parameters, root, progress, run):
+def _prepare_candidates(directory, demand_bundle, parameters, root, progress, run, walking_network):
     study = safe_file(directory, "study.json")
     evidence = file_evidence("study", study)
     run.add(evidence)
     manifest = read_json(study)
     evidence.verify()
     demand = load_demand(demand_bundle, study_sha256=evidence.record["sha256"], run=run)
-    progress("Reading saved OSM roads and destinations.")
-    graph, destinations, source = study_osm(directory, manifest)
-    if not graph or not destinations:
+    attachments = None
+    if walking_network is None:
+        progress("Reading saved OSM roads and destinations for explicit legacy replay.")
+        graph, destinations, source = study_osm(directory, manifest)
+    else:
+        progress("Verifying the WP1 directed walking graph and attaching saved OSM destinations.")
+        graph, access, graph_evidence, network = load_walking_network(
+            walking_network, evidence.record["sha256"], manifest
+        )
+        run.add(graph_evidence)
+        _, facilities, source = study_osm_features(directory, manifest, include_roads=False)
+        node_ids, snap, destinations, attachment_diagnostics = attach_walking_endpoints(
+            graph, access, facilities
+        )
+        attachments = (node_ids, snap)
+    if not graph or (walking_network is None and not destinations):
         raise ValueError("The saved OSM sources yielded no usable walking network or destinations.")
     osm_hashes = source.get("sha256", {})
     run.add(
@@ -201,17 +234,28 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
     )
     gaps = () if osm_hashes else ("OSM source bytes were not identified by the loader.",)
     provenance = candidate_provenance(demand, parameters, source)
-    schemas = {name: with_model_provenance(schema, provenance) for name, schema in SCHEMAS.items()}
+    if walking_network is not None:
+        provenance["walking_network"] = network
+        provenance["model_history"][-1]["implementation_version"] = 3
+    schemas = {
+        name: with_model_provenance(schema, provenance)
+        for name, schema in candidate_schemas(provenance).items()
+    }
     origin_ids = {}
     progress(
         f"Selecting {parameters['strategy']} walking candidates "
         f"on {graph.number_of_edges():,} mapped edges."
     )
     with staging_directory(root / ".logbuch", COLLECTION) as stage:
-        with (
-            ParquetRows(stage / PATH_FILE, schemas[PATH_FILE]) as paths,
-            ParquetRows(stage / SEGMENT_FILE, schemas[SEGMENT_FILE]) as segments,
-        ):
+        with ExitStack() as stack:
+            paths = stack.enter_context(ParquetRows(stage / PATH_FILE, schemas[PATH_FILE]))
+            segments = stack.enter_context(ParquetRows(stage / SEGMENT_FILE, schemas[SEGMENT_FILE]))
+            capture_arc = None
+            if ARC_FILE in schemas:
+                arcs = stack.enter_context(ParquetRows(stage / ARC_FILE, schemas[ARC_FILE]))
+
+                def capture_arc(*arc):
+                    arcs.append(walking_arc_row(*arc))
 
             def capture(path, pieces):
                 paths.append(path)
@@ -228,7 +272,11 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
                 capture=capture,
                 capture_origin=origin_ids.__setitem__,
                 weight_paths=False,
+                directed_attachments=attachments,
+                capture_arc=capture_arc,
             )
+        if attachments is not None:
+            diagnostics["directed_endpoint_decisions"] = attachment_diagnostics
         coverage = (
             {
                 "cell_id": cell_id,
@@ -257,9 +305,10 @@ def load_candidates(directory, *, run=None):
     content = {key: value for key, value in manifest.items() if key != "version"}
     if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
         raise ValueError("Unsupported spatial A1 bundle schema.")
-    if manifest.get("version") != signature(content) or manifest["files"].keys() != SCHEMAS.keys():
-        raise ValueError("Spatial A1 manifest checksum or table list mismatch.")
     provenance = manifest["provenance"]
+    schemas = candidate_schemas(provenance)
+    if manifest.get("version") != signature(content) or manifest["files"].keys() != schemas.keys():
+        raise ValueError("Spatial A1 manifest checksum or table list mismatch.")
     if (provenance["crs"], provenance["distance_unit"], provenance["demand_unit"]) != (
         CRS,
         "m",
@@ -267,11 +316,6 @@ def load_candidates(directory, *, run=None):
     ):
         raise ValueError("Unsupported spatial A1 CRS or units.")
     tables = {}
-    schemas = (
-        {**SCHEMAS, PATH_FILE: FLOAT_SCORE_SPATIAL_PATHS}
-        if provenance.get("destination_attractiveness_storage") == "float64"
-        else SCHEMAS
-    )
     for name, schema in schemas.items():
         path = safe_file(directory, name)
         if checksum(path) != manifest["files"][name]["sha256"]:
@@ -375,7 +419,7 @@ def _rescore_candidates(a1_bundle, attractiveness_bundle, root, run):
     }
     descriptor["provenance"] = provenance
     with staging_directory(root / ".logbuch", COLLECTION) as stage:
-        for name, base in SCHEMAS.items():
+        for name, base in candidate_schemas(provenance).items():
             if name != PATH_FILE:
                 copy_parquet(tables[name], stage / name, with_model_provenance(base, provenance))
                 continue

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import networkx as nx
 import wp1_access
+from uas_planner.core import pedestrian_access
 from uas_planner.core.geodata import checksum, safe_file
 
 V2_SCRIPTS = Path(__file__).resolve().parents[1] / "v2"
@@ -20,7 +21,6 @@ v2 = import_module("reconstruct")
 
 V2_SHA = "7d32f168915ec951def52fe4195f32486b03d123a4904b30c07f8d9676254f28"
 POLICY = "f11-public-pedestrian-v3"
-WP1_POLICY = "f11-public-pedestrian-v3-wp1"
 V1_BUILDER = V2_SCRIPTS.parent / "reconstruct.py"
 
 
@@ -36,7 +36,7 @@ def incline_direction(value, *, wp1):
 
 def vertical_way(tags, *, wp1=False):
     connector = (
-        wp1_access.vertical_connector(tags)
+        pedestrian_access.vertical_connector(tags)
         if wp1
         else tags.get("highway") == "steps" or tags.get("ramp") == "yes"
     )
@@ -99,6 +99,24 @@ def movement(left, right, ways, nodes, portals, *, wp1=False):
     return "matched_vertical_landing" if wp1 else "incline_supported_stair_landing"
 
 
+def attachment_floor(state, way, ways, nodes, incident_ways):
+    """Retain a source-supported floor for each endpoint approach."""
+    node, raw, layer = state
+    floor = approach_floor((*state, way), ways, nodes, wp1=True)
+    if floor is not None:
+        return str(floor.normalize()) if floor else "0"
+    if (
+        not raw
+        and layer == "0"
+        and "level" not in nodes[node][2]
+        and all(
+            ways[other][1].get("indoor") in pedestrian_access.INACTIVE for other in incident_ways
+        )
+    ):
+        return "0"
+    return None
+
+
 def build(v1):
     """Build the historical v3 comparison graph and movement ledger."""
     return build_movements(v1, v1["graph"])
@@ -150,6 +168,10 @@ def build_movements(v1, physical_graph, *, wp1=False):
                 if len(key) == 5 and way in vertical:
                     floor = approach_floor(key, ways, nodes, wp1=wp1)
                     attrs["landing_floor"] = None if floor is None else str(floor)
+                if wp1:
+                    attrs["endpoint_floor"] = attachment_floor(
+                        state, way, ways, nodes, {way} if len(key) == 5 else incident[state[0]]
+                    )
                 graph.add_node(key, **attrs)
             endpoints.append(key)
         attrs = {
@@ -207,7 +229,7 @@ def main():
         "manifest": {
             **original,
             "schema_version": 4 if args.wp1 else 3,
-            "policy": WP1_POLICY if args.wp1 else POLICY,
+            "policy": pedestrian_access.WP1_POLICY if args.wp1 else POLICY,
             "counts": counts,
             "v1_sha256": v2.V1_SHA,
             "v2_sha256": V2_SHA,
@@ -219,8 +241,12 @@ def main():
     }
     if args.wp1:
         counts["access_decisions"] = dict(sorted(Counter(row[-1] for row in access).items()))
+        artifact["manifest"]["endpoint_policy"] = pedestrian_access.WP1_ENDPOINT_POLICY
         artifact["manifest"]["wp1_access_source_sha256"] = checksum(Path(wp1_access.__file__))
         artifact["manifest"]["v1_geometry_source_sha256"] = checksum(V1_BUILDER)
+        artifact["manifest"]["access_rules_source_sha256"] = checksum(
+            Path(pedestrian_access.__file__)
+        )
         artifact["access_decisions"] = access
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(artifact, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
