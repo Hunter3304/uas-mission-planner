@@ -1,0 +1,269 @@
+{
+  "components": {
+    "largest": 199431,
+    "strong": 2882,
+    "weak": 2879
+  },
+  "eligible_ways": 61857,
+  "excluded_nodes": 2023,
+  "floor_review": {
+    "other": 287,
+    "overlapping_floor_sets": 345,
+    "unspecified_vs_zero": 123
+  },
+  "hashes": {
+    "../../outputs/hannover-a1-k20-s50-seed42-geometry/nodes.parquet": "25e9361f09b26f6bb0daef42d3e68cd0553e1065efcfac57c1223cb22e513059",
+    "../../praxis/78/Experiment/pedestrian-sensitivity/iteration-024/D/D.1/hannover-d1-a1-stratified-equal-k20-5000m.zip": "633f95bb834cb0fbd522a99f8fe91afb1ea904be6abafd6b1ebb1527d92252c5",
+    "../../tmp/f11-iteration027-decoded.json": "07ccf1746d8e73cbb4045292a058fe8dc8c867d8ebd8416377131aeaf8c58e33",
+    "../../tmp/f11-iteration027-network.json": "15a8b1e89d68b89f423a785a0cdc5b6d54d8259446738ce2a4ebb0e934ae243d",
+    "../../tmp/f11-iteration027-repeat.json": "15a8b1e89d68b89f423a785a0cdc5b6d54d8259446738ce2a4ebb0e934ae243d",
+    "../../tmp/nightfast-audit-1214/osm-ids.json": "07ccf1746d8e73cbb4045292a058fe8dc8c867d8ebd8416377131aeaf8c58e33",
+    "D:/Aostfalia/develop/uas-mission-planner/doc/audits/phase2/path_events.csv": "fa8c9452e5b3de88f8febfcf18a8a353b61c601842c2024d34788d8ce5c2ffa4",
+    "D:/Aostfalia/develop/uas-mission-planner/doc/audits/phase2/topology.json": "b1dfc80e72408640e8f4dccc0872bd39335e93094a7245916b8d958ada89e035",
+    "backend/src/uas_planner/acquisition/pedestrian_exposure.py": "f47322415a948500b82567de7e2bbf308a641afef48ef365e83b7eb2047870fe",
+    "backend/src/uas_planner/acquisition/pedestrian_network.py": "666623cb6a24d534129b60b4061adcf328c822579481ce7cbb162e191c849776",
+    "backend/src/uas_planner/core/pedestrian_exposure.py": "d93f763d87ec01941c183d640a7a76ef8cd8ade361c7e3fa15237b56814600c7",
+    "data/.logbuch/artifacts/pedestrian/9a06cee550057e58b17aede2600c2cc763a02c4307c44bf47f485423b83ce90a/walking_paths.parquet": "9fa51d8d6f6e7a01aabd3bb8f1b81c272da1d65f80ee4e5b6b9fc3647a921abc",
+    "data/hannover-part1-v4/osm/features.gpkg": "6678ed0b55cb58dbfc23b570dda5474d42da78f984563cae910cde673e65e8a6",
+    "data/hannover-part1-v4/raw/osm-source.osm.pbf": "2ab20a995e07d54afcf919b77fd379aa2043923e5c9fa8a84378b930b5b1dd6d",
+    "data/hannover-part1-v4/study.json": "6b8a4cfadcc11395d186ee03d0d5a1da237697a624ee6f5c806f2a1e66e0898e",
+    "doc/experiments/iteration-027/reconstruct.py": "d803ddca5efd963f2765922f872ab1d41b9ef4af9fdc5d4541e8cf8ed5558dab",
+    "doc/experiments/iteration-027/validate.py": "3fa1f684e3393e1029771e0b16bab0b31a9505c349fc6ccd4111e1c86577bf00"
+  },
+  "junctions": {
+    "14135124076": [
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124076",
+          "0;1",
+          "0"
+        ],
+        "ways": [
+          "1553635247"
+        ],
+        "weak_component": 596
+      },
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124076",
+          "1",
+          "0"
+        ],
+        "ways": [
+          "1553635256"
+        ],
+        "weak_component": 2829
+      }
+    ],
+    "14135124077": [
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124077",
+          "0;1",
+          "0"
+        ],
+        "ways": [
+          "1553635247",
+          "1553635250"
+        ],
+        "weak_component": 596
+      }
+    ],
+    "14135124078": [
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124078",
+          "0;1",
+          "-1"
+        ],
+        "ways": [
+          "1553635248",
+          "1553635249"
+        ],
+        "weak_component": 2827
+      }
+    ],
+    "14135124079": [
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124079",
+          "0;1",
+          "-1"
+        ],
+        "ways": [
+          "1553635249"
+        ],
+        "weak_component": 2827
+      },
+      {
+        "portal_targets": [],
+        "state": [
+          "14135124079",
+          "0",
+          "-1"
+        ],
+        "ways": [
+          "1554171596"
+        ],
+        "weak_component": 598
+      }
+    ],
+    "267283338": [
+      {
+        "portal_targets": [],
+        "state": [
+          "267283338",
+          "-1",
+          "-1"
+        ],
+        "ways": [
+          "24586851",
+          "437726103"
+        ],
+        "weak_component": 37
+      }
+    ],
+    "26882835": [
+      {
+        "portal_targets": [],
+        "state": [
+          "26882835",
+          "0",
+          "tunnel"
+        ],
+        "ways": [
+          "29320720"
+        ],
+        "weak_component": 86
+      },
+      {
+        "portal_targets": [],
+        "state": [
+          "26882835",
+          "",
+          "tunnel"
+        ],
+        "ways": [
+          "32954903",
+          "773815393"
+        ],
+        "weak_component": 0
+      }
+    ],
+    "562882372": [
+      {
+        "portal_targets": [
+          [
+            "562882372",
+            "",
+            "1"
+          ]
+        ],
+        "state": [
+          "562882372",
+          "",
+          "0"
+        ],
+        "ways": [
+          "26572743"
+        ],
+        "weak_component": 0
+      },
+      {
+        "portal_targets": [
+          [
+            "562882372",
+            "",
+            "0"
+          ]
+        ],
+        "state": [
+          "562882372",
+          "",
+          "1"
+        ],
+        "ways": [
+          "26805269"
+        ],
+        "weak_component": 0
+      }
+    ]
+  },
+  "manifest_counts": {
+    "arcs_including_portals": 471095,
+    "decisions": {
+      "access_or_structure_review": 24497,
+      "excluded_access": 2023,
+      "excluded_node_access": 952,
+      "excluded_walkability": 28985,
+      "level_review": 1244,
+      "portal": 2542
+    },
+    "source_nodes": 280388,
+    "source_ways": 90842,
+    "states": 214091,
+    "strong_components": 2882,
+    "weak_components": 2879
+  },
+  "max_arc_error_m": 0,
+  "max_solver_delta_m": 4.547473508864641e-12,
+  "od": {
+    "K20 incompatible_chain": {
+      "unmapped": 3,
+      "unreachable": 27
+    },
+    "K20 node_foot_no": {
+      "longer": 337,
+      "unmapped": 11,
+      "unreachable": 22
+    },
+    "K20 oneway:foot_yes": {
+      "unmapped": 1,
+      "unreachable": 30
+    },
+    "K20 split_267283338": {
+      "unmapped": 1,
+      "unreachable": 1
+    },
+    "K20 split_26882835": {
+      "longer": 5,
+      "shorter": 11,
+      "unmapped": 2,
+      "unreachable": 1
+    },
+    "K6 sensitive": {
+      "longer": 16,
+      "unmapped": 2,
+      "unreachable": 16
+    },
+    "K6 split_267283338": {
+      "unmapped": 1
+    },
+    "K6 split_26882835": {
+      "shorter": 2,
+      "unmapped": 1,
+      "unreachable": 1
+    }
+  },
+  "od_sha256": "acaab19f58092fda85cf5d203daf4dea8cde5d8df21fdad17dd2ad1471a31703",
+  "old_denied_excluded": 27,
+  "over_limit": {
+    "K20 node_foot_no": 1
+  },
+  "physical_arcs": 466011,
+  "policy": "f11-public-pedestrian-v1",
+  "portal_arcs": 5084,
+  "shelter": {
+    "covered": 6458,
+    "outdoor": 459553
+  },
+  "split_screen": {
+    "review": 85,
+    "single": 200
+  }
+}

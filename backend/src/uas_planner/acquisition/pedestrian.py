@@ -87,12 +87,16 @@ def prepare_product(
     """Prepare A1 artifacts with an optional, versioned walking-demand adjustment."""
     from uas_planner.storage.artifacts import staging_directory
     from uas_planner.storage.logbook import data_root
+    from uas_planner.storage.provenance import artifact_run
 
     validate_destination_limit(max_destinations)
     directory = Path(directory).resolve()
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
     try:
-        with staging_directory(root / ".logbuch", "pedestrian") as stage:
+        with (
+            artifact_run(root / ".logbuch", "study-pedestrian-prepare") as run,
+            staging_directory(root / ".logbuch", "pedestrian") as stage,
+        ):
             return _prepare_product(
                 directory,
                 workbook,
@@ -100,6 +104,7 @@ def prepare_product(
                 boundary_release,
                 progress,
                 stage,
+                run=run,
                 max_destinations=max_destinations,
                 artifacts_only=artifacts_only,
                 demand_adjustment=demand_adjustment,
@@ -116,6 +121,7 @@ def _prepare_product(
     progress,
     stage,
     *,
+    run,
     max_destinations,
     artifacts_only,
     demand_adjustment,
@@ -126,9 +132,12 @@ def _prepare_product(
         writers,
     )
     from uas_planner.storage.artifacts import index_bundle
+    from uas_planner.storage.provenance import file_evidence
 
     study = safe_file(directory, "study.json")
-    study_hash = checksum(study)
+    study_input = file_evidence("study", study)
+    study_hash = study_input.record["sha256"]
+    run.add(study_input)
     manifest = read_json(study)
     if manifest.get("config", {}).get("region_id") != "hannover-lehrte-5km":
         raise ValueError("Pedestrian exposure is prepared for the saved Hannover–Lehrte study.")
@@ -145,6 +154,18 @@ def _prepare_product(
         demand_adjustment=demand_adjustment,
         study_sha256=study_hash,
     )
+    run.add(
+        file_evidence("population_raster", raster, expected=population.metadata["source"]["sha256"])
+    )
+    gaps = []
+    for role, name, path in (
+        ("sae", "sae", workbook),
+        ("municipal_boundaries", "boundaries", boundaries),
+    ):
+        if digest := demand.coverage[name].get("sha256"):
+            run.add(file_evidence(role, path, expected=digest))
+        else:
+            gaps.append(f"Input bytes were not identified by the loader: {role}")
     cells, shares, departures, municipality = (
         demand.cells,
         demand.shares,
@@ -160,6 +181,19 @@ def _prepare_product(
     )
     progress("Reading saved OSM roads and destinations.")
     graph, destinations, osm = study_osm(directory, manifest)
+    osm_hashes = osm.get("sha256", {})
+    run.add(
+        *(
+            file_evidence("osm", safe_file(directory, name), expected=digest, name=name)
+            for name, digest in osm_hashes.items()
+        )
+    )
+    if not osm_hashes:
+        gaps.append("OSM source bytes were not identified by the loader.")
+    if demand_adjustment is not None and not type(demand_adjustment).__module__.startswith(
+        "uas_planner."
+    ):
+        gaps.append("External walking demand adjustment implementation.")
     if not graph or not destinations:
         raise ValueError(
             "The saved OSM sources yielded no usable pedestrian network or destinations."
@@ -256,7 +290,15 @@ def _prepare_product(
     path = None if artifacts_only else product_path(directory)
     collection = stage.parent
     version = finish_bundle(
-        stage, cells, shares, representation, base_minutes, fsum(assigned), origin_ids=origin_ids
+        stage,
+        cells,
+        shares,
+        representation,
+        base_minutes,
+        fsum(assigned),
+        origin_ids=origin_ids,
+        run=run,
+        gaps=gaps,
     )
     if path is not None:
         index_bundle(collection, signature(representation), version)

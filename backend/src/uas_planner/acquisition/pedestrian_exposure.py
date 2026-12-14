@@ -39,7 +39,7 @@ from uas_planner.core.exposure_provider import (
     mit_timing_sensitivity,
     profile_configuration,
 )
-from uas_planner.core.geodata import checksum, read_json, safe_file, signature
+from uas_planner.core.geodata import checksum, safe_file, signature
 from uas_planner.core.pedestrian_exposure import ALTERNATE_DECAY_M, destination_weights
 from uas_planner.storage.artifacts import (
     publish_bundle,
@@ -48,6 +48,12 @@ from uas_planner.storage.artifacts import (
     write_rows,
 )
 from uas_planner.storage.logbook import data_root
+from uas_planner.storage.provenance import (
+    artifact_run,
+    bundle_evidence,
+    file_evidence,
+    read_manifest,
+)
 
 COLLECTION = "pedestrian-exposure"
 CELL_FILE = "exposure_cells.parquet"
@@ -358,6 +364,7 @@ def estimate_exposure(
     *,
     model="E0",
     profile_package=None,
+    run=None,
 ):
     """Run an E model on a verified saved D bundle or an in-memory assignment."""
     try:
@@ -374,8 +381,22 @@ def estimate_exposure(
     package = (
         None if profile_package is None else load_profile_package(profile_package, model=model)
     )
+    if run is not None and package is not None:
+        run.add(
+            file_evidence(
+                "temporal_profile_manifest",
+                safe_file(profile_package, "manifest.json"),
+                expected=package.receipt["manifest_sha256"],
+            )
+        )
+        run.add(
+            *(
+                file_evidence("temporal_profile", safe_file(profile_package, name), expected=digest)
+                for name, digest in package.receipt["file_sha256"].items()
+            )
+        )
     if isinstance(assignment, (str, Path)):
-        assignment = load_assignment(assignment)
+        assignment = load_assignment(assignment, run=run)
     if isinstance(assignment, SavedDestinationAssignment):
         upstream = assignment.manifest["provenance"]
         artifact_version = assignment.manifest["version"]
@@ -411,7 +432,7 @@ def estimate_exposure(
     return _baseline(assignment, provider, provenance)
 
 
-def save_exposure(result, logbook_directory):
+def save_exposure(result, logbook_directory, *, run=None, gaps=()):
     """Publish a versioned exposure result without activating it."""
     grid = [
         {
@@ -451,26 +472,28 @@ def save_exposure(result, logbook_directory):
             for name, receipt in result.assignment.manifest["files"].items():
                 if checksum(safe_file(result.assignment.directory, name)) != receipt["sha256"]:
                     raise ValueError(f"D assignment changed during exposure preparation: {name}.")
-        version = publish_bundle(
-            stage,
-            {
-                "type": COLLECTION,
-                "provenance": result.provenance,
-                "cell_count": len(result.cells),
-                "windows": {
-                    key: {name: value for name, value in window.items() if name != "mean_people"}
-                    for key, window in result.windows.items()
-                },
-                "sensitivity": result.sensitivity,
+        descriptor = {
+            "type": COLLECTION,
+            "provenance": result.provenance,
+            "cell_count": len(result.cells),
+            "windows": {
+                key: {name: value for name, value in window.items() if name != "mean_people"}
+                for key, window in result.windows.items()
             },
+            "sensitivity": result.sensitivity,
+        }
+        version = (
+            publish_bundle(stage, descriptor)
+            if run is None
+            else run.publish(stage, descriptor, settings=result.provenance, gaps=gaps)
         )
         return stage.parent / version
 
 
-def load_exposure(directory, *, study_sha256=None):
+def load_exposure(directory, *, study_sha256=None, run=None):
     """Verify a saved E bundle without accessing upstream data or active snapshots."""
     directory = Path(directory).resolve()
-    manifest = read_json(safe_file(directory, "manifest.json"))
+    manifest, manifest_sha = read_manifest(directory)
     content = {key: value for key, value in manifest.items() if key != "version"}
     if manifest.get("type") != COLLECTION or manifest.get("schema_version") != 1:
         raise ValueError("Unsupported pedestrian exposure artifact schema.")
@@ -504,16 +527,33 @@ def load_exposure(directory, *, study_sha256=None):
         )
         if not matches:
             raise ValueError(f"Pedestrian exposure schema or provenance mismatch: {name}.")
+    if run is not None or "lineage" in manifest:
+        evidence = bundle_evidence("E", directory, manifest, manifest_sha)
+        if run is not None:
+            run.add(evidence)
     return SavedPedestrianExposure(directory, manifest)
 
 
 def prepare_exposure(
     assignment_bundle, *, model="E0", mobility_profiles=None, profile_package=None
 ):
-    result = estimate_exposure(
-        assignment_bundle, mobility_profiles, model=model, profile_package=profile_package
-    )
-    path = save_exposure(result, data_root() / ".logbuch")
+    root = data_root() / ".logbuch"
+    with artifact_run(root, "study-pedestrian-exposure") as run:
+        result = estimate_exposure(
+            assignment_bundle,
+            mobility_profiles,
+            model=model,
+            profile_package=profile_package,
+            run=run,
+        )
+        gaps = []
+        if not isinstance(assignment_bundle, (str, Path)):
+            gaps.append("Assignment supplied as a preloaded object.")
+        if mobility_profiles is not None and not type(mobility_profiles).__module__.startswith(
+            "uas_planner."
+        ):
+            gaps.append("External temporal profile implementation.")
+        path = save_exposure(result, root, run=run, gaps=gaps)
     return {
         "artifact_path": str(path),
         "artifact_version": path.name,

@@ -1,0 +1,79 @@
+{
+  "occurrences": {
+    "excluded_node": 849,
+    "excluded_node+transition": 185,
+    "transition": 1723
+  },
+  "single_break_examples": {
+    "different_layer": {
+      "path": "136317:141227",
+      "transition": [
+        "different_layer",
+        "27264713",
+        "465374330",
+        [
+          "299260190",
+          "1",
+          "1"
+        ],
+        [
+          "299260190",
+          "",
+          "0"
+        ]
+      ]
+    },
+    "other_floor": {
+      "path": "106367:107829",
+      "transition": [
+        "other_floor",
+        "1372455632",
+        "1372455633",
+        [
+          "12708007006",
+          "",
+          "0"
+        ],
+        [
+          "12708007006",
+          "1;0",
+          "0"
+        ]
+      ]
+    },
+    "unspecified_vs_zero": {
+      "path": "32693:54678",
+      "transition": [
+        "unspecified_vs_zero",
+        "644591734",
+        "24868275",
+        [
+          "270236103",
+          "",
+          "0"
+        ],
+        [
+          "270236103",
+          "0",
+          "0"
+        ]
+      ]
+    }
+  },
+  "transition_only": {
+    "different_layer": 225,
+    "different_layer+other_floor": 33,
+    "different_layer+other_floor+shared_floor_value": 31,
+    "different_layer+other_floor+shared_floor_value+unspecified_vs_zero": 44,
+    "different_layer+other_floor+unspecified_vs_zero": 31,
+    "different_layer+shared_floor_value": 35,
+    "different_layer+shared_floor_value+unspecified_vs_zero": 59,
+    "different_layer+unspecified_vs_zero": 71,
+    "other_floor": 182,
+    "other_floor+shared_floor_value": 103,
+    "other_floor+shared_floor_value+unspecified_vs_zero": 148,
+    "other_floor+unspecified_vs_zero": 65,
+    "shared_floor_value+unspecified_vs_zero": 143,
+    "unspecified_vs_zero": 553
+  }
+}

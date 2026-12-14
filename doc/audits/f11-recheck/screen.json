@@ -1,0 +1,40 @@
+{
+  "all": {
+    "direction_only": 29,
+    "reachable": 195349,
+    "separate_components": 2807,
+    "unmapped": 8416
+  },
+  "direct": {
+    "direction_only": 29,
+    "reachable": 337,
+    "separate_components": 50,
+    "unmapped": 15
+  },
+  "direct_mapping_reasons": {
+    "denied_endpoint": 4,
+    "multiple_states": 11
+  },
+  "floor_pairs_other": {
+    "separate_components": 287
+  },
+  "floor_pairs_overlapping": {
+    "separate_components": 345
+  },
+  "floor_pairs_unspecified_vs_zero": {
+    "separate_components": 123
+  },
+  "mapping_reasons": {
+    "absent_endpoint": 246,
+    "absent_endpoint+denied_endpoint": 1,
+    "absent_endpoint+multiple_states": 5,
+    "denied_endpoint": 2429,
+    "denied_endpoint+multiple_states": 30,
+    "multiple_states": 5705
+  },
+  "outside_direct": {
+    "reachable": 195012,
+    "separate_components": 2757,
+    "unmapped": 8401
+  }
+}
