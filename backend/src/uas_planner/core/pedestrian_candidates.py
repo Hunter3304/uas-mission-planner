@@ -117,7 +117,11 @@ class StratifiedDestinations:
             if distance != distances[node]:
                 continue
             capacity = self.capacities[node]
-            if capacity and different_walking_anchor(self.graph, origin, self.nodes[node]):
+            if (
+                capacity
+                and (distance > 0 or not self.graph.is_multigraph())
+                and different_walking_anchor(self.graph, origin, self.nodes[node])
+            ):
                 bands[bisect_right(self.boundaries, distance)].append((distance, node, capacity))
             for other, length, predecessor in self.adjacency[node]:
                 reached = distance + length

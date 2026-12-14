@@ -6,10 +6,13 @@ from json import dumps
 from math import isfinite
 
 from uas_planner.core.pedestrian_access import WP1_ENDPOINT_POLICY, WP1_POLICY
+from uas_planner.core.pedestrian_candidates import DEFAULT_SEED, candidate_parameters
+from uas_planner.core.pedestrian_exposure import DESTINATION_ATTRACTIVENESS_RULE, SNAP_LIMIT_M
 
 NETWORK_CONTRACT = "wp3-walking-network-v1"
 A1_CONTRACT = "wp3-directed-a1-v1"
 NETWORK_TYPE = "pedestrian-walking-network"
+H0_BINDING_CHECK = "built-in-h0-v1"
 GRAPH_FILE = "walking_network.json"
 TOPOLOGY_FILE = "decoded_topology.json"
 VALIDATION_FILE = "validation.json"
@@ -151,6 +154,7 @@ def required_execution(record):
         "study-pedestrian-demand": {
             code + "acquisition/pedestrian_demand.py",
             code + "acquisition/pedestrian_inputs.py",
+            code + "core/population_costs.py",
         },
     }
     require(
@@ -236,6 +240,7 @@ def validate_h(item, source_study, parse_manifest):
     )
     source = settings["source"]
     rates = "walking_rates" if "walking_rates" in source else "sae"
+    require(set(source) == {"ghsl", "boundaries", rates}, "H0 source type is ambiguous")
     expected = {
         "study": source_study,
         "population_raster": source["ghsl"]["sha256"],
@@ -253,11 +258,37 @@ def validate_h(item, source_study, parse_manifest):
         "H0 source receipts or producer identity are incomplete or inconsistent",
     )
     required_execution(record)
+    require(
+        record["execution"].get("h0_bindings") == H0_BINDING_CHECK,
+        "H0 built-in producer binding check is missing",
+    )
     demand_params = settings["model_history"][-1]["parameters"]
     adjustment = demand_params.get("demand_adjustment")
-    if adjustment is not None:
-        require(adjustment.get("type") == "scale", "H0 adjustment has no supported replay")
-    factor = demand_params.get("walking_demand_factor", (adjustment or {}).get("factor", 1))
+    factor = (
+        adjustment["factor"] if adjustment is not None else demand_params["walking_demand_factor"]
+    )
+    require(type(factor) in (float, int) and isfinite(factor) and factor > 0, "invalid H0 factor")
+    expected_params = (
+        {"walking_demand_factor": factor}
+        if factor == 1
+        else {"demand_adjustment": {"type": "scale", "version": 1, "factor": factor}}
+    )
+    if rates == "walking_rates":
+        expected_params["rate_source"] = "direct-csv"
+    require(
+        canonical_digest(settings["model_history"])
+        == canonical_digest(
+            [
+                {
+                    "stage": "H",
+                    "model": "H0",
+                    "implementation_version": 1,
+                    "parameters": expected_params,
+                }
+            ]
+        ),
+        "H0 model history differs from supported replay settings",
+    )
     require(
         record["execution"]["argv"]
         == demand_command(
@@ -348,28 +379,45 @@ def validate_a1(manifest, record, parse_manifest):
         and settings["grid_key"] == h["provenance"]["grid_key"],
         "A1 H0 or grid attribution differs from the verified H input",
     )
-    model = settings["model_history"][-1]
-    parameters = model["parameters"]
+    history = settings["model_history"]
     require(
-        record["execution"]["argv"] == replay_command(A1_CONTRACT, parameters),
-        "A1 replay command differs",
+        canonical_digest(history[:-1]) == canonical_digest(h["provenance"]["model_history"]),
+        "A1 upstream model history differs from the verified H input",
     )
+    model = history[-1]
+    parameters = model["parameters"]
     require(
         settings.get("crs") == "EPSG:25832"
         and settings.get("distance_unit") == "m"
         and settings.get("geometry_encoding") == "WKB"
         and settings.get("demand_unit") == "trips/day"
-        and model.get("stage") == "D.1"
-        and model.get("implementation_version") == 4
-        and model.get("model") in {"knn", "stratified"}
-        and parameters.get("strategy") == model["model"]
-        and type(parameters["max_destinations"]) is int
-        and parameters["max_destinations"] > 0
-        and isfinite(parameters["walk_limit_m"])
-        and parameters["walk_limit_m"] > 0
-        and parameters["snap_limit_m"] == 150
-        and (model["model"] != "stratified" or type(parameters.get("seed")) is int),
+        and settings.get("stage") == "D.1"
+        and type(parameters["walk_limit_m"]) in (int, float),
         "A1 effective candidate settings are incomplete or incompatible",
+    )
+    effective = candidate_parameters(
+        model["model"],
+        parameters["max_destinations"],
+        parameters["walk_limit_m"],
+        parameters.get("seed", DEFAULT_SEED),
+    )
+    expected_model = {
+        "stage": "D.1",
+        "model": effective["strategy"],
+        "implementation_version": 4,
+        "parameters": {
+            **effective,
+            "snap_limit_m": SNAP_LIMIT_M,
+            "destination_attractiveness_rule": DESTINATION_ATTRACTIVENESS_RULE,
+        },
+    }
+    require(
+        canonical_digest(model) == canonical_digest(expected_model),
+        "A1 effective candidate configuration differs from supported replay settings",
+    )
+    require(
+        record["execution"]["argv"] == replay_command(A1_CONTRACT, effective),
+        "A1 replay command differs",
     )
     require(
         validation["check"] == "directed-path-and-segment-reconciliation"

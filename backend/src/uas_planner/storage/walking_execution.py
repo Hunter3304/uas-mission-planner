@@ -21,6 +21,11 @@ def remember_source(path):
     _IMPORT_DIGESTS[path] = checksum(path)
 
 
+def callable_bindings(*functions):
+    """Snapshot callable identity and current code for a producer's critical bindings."""
+    return tuple((function, getattr(function, "__code__", None)) for function in functions)
+
+
 def git(root, *args):
     return subprocess.check_output(
         ["git", "-C", str(root), *args],

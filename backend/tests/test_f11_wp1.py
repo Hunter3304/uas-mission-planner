@@ -230,3 +230,30 @@ def test_wp1_command_writes_separate_policy_artifact(builder, tmp_path, monkeypa
     with pytest.raises(FileExistsError):
         builder.main()
     assert output.read_bytes() == payload
+
+
+@pytest.mark.parametrize(
+    ("way_levels", "node_floor", "allowed"),
+    [
+        ((None, "0"), "1", False),
+        (("0", "0"), "1", False),
+        ((None, "0"), "0", True),
+        (("0", "0"), "0", True),
+    ],
+)
+@pytest.mark.parametrize("passage", [False, True])
+def test_shared_node_floor_applies_to_ordinary_turns(
+    build_wp1, way_levels, node_floor, allowed, passage
+):
+    tags = {"highway": "footway"}
+    if passage:
+        tags["tunnel"] = "building_passage"
+    ways = {
+        way: (refs, tags if level is None else {**tags, "level": level})
+        for (way, refs), level in zip((("10", [1, 2]), ("11", [2, 3])), way_levels, strict=True)
+    }
+    graph, movements, _ = build_wp1(source(ways, tags={2: {"level": node_floor}}))
+    assert reachable(graph, "1", "3") == allowed
+    assert reachable(graph, "3", "1") == allowed
+    if not allowed:
+        assert any(reason == "review_conflicting_node_floor" for _, _, reason, _ in movements)

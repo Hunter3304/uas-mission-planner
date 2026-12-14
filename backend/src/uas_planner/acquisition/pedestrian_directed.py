@@ -324,7 +324,8 @@ def attach_walking_endpoints(graph, access, facilities):
             continue
         point = geom.representative_point()
         structural = any(
-            tags.get(tag) not in INACTIVE for tag in ("indoor", "layer", "location", "entrance")
+            tags.get(tag) not in INACTIVE
+            for tag in ("indoor", "layer", "location", "entrance", "bridge", "tunnel")
         )
         if kind == "node" and identifier in evidence_nodes:
             node = arrival_nodes.get((identifier, floor))

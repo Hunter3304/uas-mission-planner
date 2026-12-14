@@ -7,7 +7,7 @@ import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from hashlib import file_digest, sha256
+from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from io import BytesIO
 from pathlib import Path
@@ -174,6 +174,9 @@ def bundle_evidence(role, directory, manifest, manifest_sha256, *, exact=False):
         if _hash(raw) != manifest_sha256 or verified_manifest_bytes(raw) != manifest:
             raise ValueError("Upstream manifest changed while capturing its identity.")
         raw_manifest["manifest_json"] = raw.decode()
+        for name, receipt in manifest["files"].items():
+            if safe_file(directory, name).stat().st_size != receipt["bytes"]:
+                raise ValueError(f"Artifact byte count mismatch: {name}.")
     return InputEvidence(
         {
             **raw_manifest,
@@ -263,7 +266,7 @@ class ArtifactRun:
             if contract or command
             else None
         )
-        self.command = list(command) if self.extra_sources is not None else []
+        self.execution = {"argv": list(command)} if self.extra_sources is not None else {}
         self.snapshot, self.producer, self.source_hashes = _producer(self.extra_sources)
 
     def add(self, *inputs):
@@ -312,8 +315,8 @@ class ArtifactRun:
             "settings": settings,
             "inputs": [item.record for item in self.inputs],
         }
-        if self.command:
-            record["execution"] = {"argv": self.command}
+        if self.execution:
+            record["execution"] = self.execution
         if self.contract:
             record.update(contract=self.contract, validation=validation)
             descriptor = {**descriptor, "contract": self.contract}
@@ -361,10 +364,10 @@ class ArtifactRun:
             elif role in {"sae", "walking_rates"}:
                 arguments["<walking-rate-source>"] = str(path)
         return {
-            "argv": self.command,
+            **self.execution,
             "resolved_argv": [
                 sys.executable,
-                *(arguments.get(token, token) for token in self.command[1:]),
+                *(arguments.get(token, token) for token in self.execution["argv"][1:]),
             ],
             "cwd": str(Path.cwd()),
             "input_paths": [[str(path) for path, _ in item.checks] for item in self.inputs],
@@ -391,7 +394,7 @@ class ArtifactRun:
                     "settings": self.effective,
                     "inputs": [item.record for item in self.inputs],
                     "output": self.output,
-                    **({"execution": self._execution_receipt()} if self.command else {}),
+                    **({"execution": self._execution_receipt()} if self.execution else {}),
                 },
                 stream,
                 indent=2,
@@ -413,14 +416,27 @@ def artifact_run(directory, entry_point, **options):
         run.finish("success")
 
 
-def _verify(read, digest, names):
+def measure_payload(stream):
+    digest = sha256()
+    size = 0
+    with stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            size += len(chunk)
+    return digest.hexdigest(), size
+
+
+def _verify(read, open_payload, names):
     raw = read("manifest.json")
     manifest = verified_manifest_bytes(raw)
     _verify_inventory(manifest, names)
     record = _lineage(manifest, read)
     for name, expected in _members(manifest).items():
-        if digest(name) != expected:
+        digest, size = measure_payload(open_payload(name))
+        if digest != expected:
             raise ValueError(f"Artifact checksum mismatch: {name}.")
+        if name in manifest["files"] and size != manifest["files"][name]["bytes"]:
+            raise ValueError(f"Artifact byte count mismatch: {name}.")
     if record and record["producer"].get("loaded_modules"):
         verify_execution_snapshot(read(SOURCE), record["producer"])
     return {
@@ -452,7 +468,7 @@ def verify_artifact(path, *, receipt=None):
             raise ValueError("A delivery receipt requires a ZIP artifact.")
         return _verify(
             lambda name: safe_file(path, name).read_bytes(),
-            lambda name: checksum(safe_file(path, name)),
+            lambda name: safe_file(path, name).open("rb"),
             (member.name for member in path.iterdir()),
         )
     try:
@@ -461,11 +477,7 @@ def verify_artifact(path, *, receipt=None):
             if len(set(names)) != len(names):
                 raise ValueError("Artifact ZIP contains duplicate names.")
 
-            def digest(name):
-                with archive.open(name) as stream:
-                    return file_digest(stream, "sha256").hexdigest()
-
-            verified = _verify(archive.read, digest, names)
+            verified = _verify(archive.read, archive.open, names)
     except BadZipFile as exc:
         raise ValueError("Invalid artifact ZIP.") from exc
     if receipt is not None:

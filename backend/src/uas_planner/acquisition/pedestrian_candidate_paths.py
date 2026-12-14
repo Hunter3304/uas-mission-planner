@@ -75,7 +75,7 @@ from uas_planner.storage.provenance import (
     read_manifest,
     verified_manifest_bytes,
 )
-from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_execution import callable_bindings, remember_source
 from uas_planner.storage.walking_lineage import (
     A1_CONTRACT,
     VALIDATION_FILE,
@@ -215,11 +215,15 @@ def prepare_candidates(
     """Prepare A1 using the selected strategy, without weighting any path."""
     if (walking_network is not None) == legacy_walking_network:
         raise ValueError("Select exactly one WP1 walking network or explicit legacy replay.")
+    # The replay CLI parses the walk limit as a float, including integral defaults.
+    if walking_network is not None and type(walk_limit_m) is int:
+        walk_limit_m = float(walk_limit_m)
     parameters = candidate_parameters(strategy, max_destinations, walk_limit_m, seed)
     directory = Path(directory).resolve()
     root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
     options = {}
     if walking_network is not None:
+        _require_candidate_bindings()
         options = {
             "contract": A1_CONTRACT,
             "command": replay_command(A1_CONTRACT, parameters),
@@ -250,7 +254,9 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
             walking_network, evidence.record["sha256"], manifest
         )
         run.add(graph_evidence)
-        _, facilities, source = study_osm_features(directory, manifest, include_roads=False)
+        _, facilities, source = study_osm_features(
+            directory, manifest, include_roads=False, legacy_access=False
+        )
         node_ids, snap, destinations, attachment_diagnostics = attach_walking_endpoints(
             graph, access, facilities
         )
@@ -309,6 +315,7 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
             )
         if attachments is not None:
             diagnostics["directed_endpoint_decisions"] = attachment_diagnostics
+            _require_candidate_bindings()
         coverage = (
             {
                 "cell_id": cell_id,
@@ -743,3 +750,24 @@ def _weight_paths(
                 allocated.append(trips)
             assigned[origin] = fsum(allocated)
     return assigned
+
+
+def _candidate_bindings():
+    return callable_bindings(
+        _prepare_candidates,
+        load_demand,
+        load_walking_network,
+        study_osm_features,
+        attach_walking_endpoints,
+        destination_selector,
+        assign_walking_paths,
+        publish_candidates,
+    )
+
+
+def _require_candidate_bindings():
+    if _candidate_bindings() != _BUILTIN_CANDIDATE_BINDINGS:
+        raise ValueError("Substituted directed A1 producer callable.")
+
+
+_BUILTIN_CANDIDATE_BINDINGS = _candidate_bindings()

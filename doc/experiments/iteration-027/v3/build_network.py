@@ -22,7 +22,7 @@ from uas_planner.core import pedestrian_access
 from uas_planner.core.geodata import checksum, safe_file
 from uas_planner.storage.artifacts import staging_directory
 from uas_planner.storage.provenance import artifact_run, file_evidence
-from uas_planner.storage.walking_execution import remember_source
+from uas_planner.storage.walking_execution import callable_bindings, remember_source
 from uas_planner.storage.walking_lineage import (
     GRAPH_FILE,
     NETWORK_CONTRACT,
@@ -89,9 +89,12 @@ def approach_floor(state, ways, nodes, *, wp1=False):
     refs, tags = ways[way]
     if vertical_way(tags, wp1=wp1):
         return endpoint_floor(node, refs, tags, nodes[node][2], wp1=wp1)
+    return ordinary_floor(raw, nodes[node][2])
+
+
+def ordinary_floor(raw, node_tags):
     values = v2.floors(raw)
-    # An explicit level on the common node may locate a multi-floor approach.
-    tag = nodes[node][2].get("level")
+    tag = node_tags.get("level")
     if tag is not None:
         explicit = v2.floors(tag)
         if not explicit or len(explicit) != 1 or (values is not None and not explicit <= values):
@@ -103,7 +106,15 @@ def approach_floor(state, ways, nodes, *, wp1=False):
 def movement(left, right, ways, nodes, portals, *, wp1=False):
     a_way, b_way = left[3], right[3]
     vertical = tuple(vertical_way(ways[way][1], wp1=wp1) for way in (a_way, b_way))
-    if a_way == b_way or not any(vertical):
+    if a_way == b_way:
+        return v2.decision(left, right, ways, portals)
+    if not any(vertical):
+        if (
+            wp1
+            and "level" in nodes[left[0]][2]
+            and any(approach_floor(state, ways, nodes, wp1=True) is None for state in (left, right))
+        ):
+            return "review_conflicting_node_floor"
         return v2.decision(left, right, ways, portals)
     a, b = (approach_floor(state, ways, nodes, wp1=wp1) for state in (left, right))
     if a is None or b is None:
@@ -162,7 +173,16 @@ def build_movements(v1, physical_graph, *, wp1=False):
     split.update(
         node
         for node, incident_ways in incident.items()
-        if len(incident_ways) > 1 and incident_ways & vertical
+        if len(incident_ways) > 1
+        and (
+            incident_ways & vertical
+            or wp1
+            and "level" in nodes[node][2]
+            and any(
+                ordinary_floor(ways[way][1].get("level"), nodes[node][2]) is None
+                for way in incident_ways
+            )
+        )
     )
     portals = {
         (tuple(edge["source"]), tuple(edge["target"]))
@@ -190,7 +210,11 @@ def build_movements(v1, physical_graph, *, wp1=False):
                     attrs["landing_floor"] = None if floor is None else str(floor)
                 if wp1:
                     attrs["endpoint_floor"] = attachment_floor(
-                        state, way, ways, nodes, {way} if len(key) == 5 else incident[state[0]]
+                        state,
+                        way,
+                        ways,
+                        nodes,
+                        {way} if len(key) == 5 else incident[state[0]],
                     )
                 graph.add_node(key, **attrs)
             endpoints.append(key)
@@ -216,7 +240,26 @@ def write_payload(path, payload):
         stream.write("\n")
 
 
+def _network_bindings():
+    return callable_bindings(
+        source_topology.read_source_topology,
+        source_topology.decode_nodes,
+        source_topology.decode_ways,
+        build_wp1,
+        wp1_access.rebuild_physical,
+        build_movements,
+        validate_graph_topology,
+        decode_walking_graph,
+    )
+
+
+def _require_network_bindings():
+    if _network_bindings() != _BUILTIN_NETWORK_BINDINGS:
+        raise ValueError("Substituted walking network producer callable.")
+
+
 def prospective_network(study, output_root):
+    _require_network_bindings()
     outputs = [GRAPH_FILE, TOPOLOGY_FILE, VALIDATION_FILE]
     producer_sources = (
         Path(__file__),
@@ -292,6 +335,7 @@ def prospective_network(study, output_root):
                 topology_sha256=payload["manifest"]["topology_sha256"],
                 graph_sha256=checksum(stage / GRAPH_FILE),
             )
+            _require_network_bindings()
             version = run.publish(
                 stage,
                 {"type": NETWORK_TYPE, "provenance": settings},
@@ -372,6 +416,9 @@ def main():
         json.dump(artifact, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
         stream.write("\n")
     print(json.dumps(counts, indent=2))
+
+
+_BUILTIN_NETWORK_BINDINGS = _network_bindings()
 
 
 if __name__ == "__main__":

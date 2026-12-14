@@ -68,9 +68,9 @@ def shelter_state(tags):
     return "outdoor"
 
 
-def destination_purposes(tags):
+def destination_purposes(tags, *, apply_legacy_access=True):
     """Use only declared land use, functions and mapped places."""
-    if tags.get("access") in NO_ACCESS:
+    if apply_legacy_access and tags.get("access") in NO_ACCESS:
         return ()
     amenity, building, landuse = (tags.get(key) for key in ("amenity", "building", "landuse"))
     uses = set()
@@ -199,7 +199,11 @@ def nearby_destinations(
         distance, node = heappop(queue)
         if distance != distances[node]:
             continue
-        if node in destination_nodes and different_walking_anchor(graph, origin, node):
+        if (
+            node in destination_nodes
+            and (distance > 0 or not graph.is_multigraph())
+            and different_walking_anchor(graph, origin, node)
+        ):
             chosen.append((distance, node, destination_nodes[node]))
         for neighbor, arc_length, predecessor in walking_neighbors(graph, node):
             length = distance + arc_length

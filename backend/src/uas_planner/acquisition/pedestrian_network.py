@@ -21,7 +21,9 @@ def study_osm(directory, manifest, *, evidence=None):
     )
 
 
-def study_osm_features(directory, manifest, *, evidence=None, include_roads=True):
+def study_osm_features(
+    directory, manifest, *, evidence=None, include_roads=True, legacy_access=True
+):
     """Load saved OSM features and retain destination identity and access tags."""
     receipts = {record["path"]: record["sha256"] for record in manifest["files"]}
     bounds = tuple(manifest["config"]["bounds"][key] for key in ("west", "south", "east", "north"))
@@ -52,7 +54,7 @@ def study_osm_features(directory, manifest, *, evidence=None, include_roads=True
         tags = json.loads(row.tags_json)
         if include_roads and "highway" in tags:
             roads.append((row.geometry, tags))
-        uses = destination_purposes(tags)
+        uses = destination_purposes(tags, apply_legacy_access=legacy_access)
         remember((row.element_type, str(row.osm_id)), row.geometry, tags, uses)
 
     supplemental = 0
@@ -95,7 +97,8 @@ def study_osm_features(directory, manifest, *, evidence=None, include_roads=True
                 if key in destinations:
                     continue
                 tags = pbf_tags(row)
-                remember(key, row.geometry, tags, destination_purposes(tags))
+                uses = destination_purposes(tags, apply_legacy_access=legacy_access)
+                remember(key, row.geometry, tags, uses)
                 supplemental += key in destinations
         if checksum(path) != receipts[raw]:
             raise ValueError("Saved OSM PBF changed during preparation.")
