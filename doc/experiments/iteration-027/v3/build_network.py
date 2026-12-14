@@ -2,40 +2,58 @@
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter, defaultdict
+from decimal import Decimal
+from importlib import import_module
 from itertools import product
 from pathlib import Path
 
 import networkx as nx
+import wp1_access
 from uas_planner.core.geodata import checksum, safe_file
 
 V2_SCRIPTS = Path(__file__).resolve().parents[1] / "v2"
 sys.path.insert(0, str(V2_SCRIPTS))
-import reconstruct as v2
+v2 = import_module("reconstruct")
 
 V2_SHA = "7d32f168915ec951def52fe4195f32486b03d123a4904b30c07f8d9676254f28"
 POLICY = "f11-public-pedestrian-v3"
+WP1_POLICY = "f11-public-pedestrian-v3-wp1"
+V1_BUILDER = V2_SCRIPTS.parent / "reconstruct.py"
 
 
-def vertical_way(tags):
-    raw = tags.get("level", "")
-    return ";" in raw and (tags.get("highway") == "steps" or tags.get("ramp") == "yes")
+def incline_direction(value, *, wp1):
+    if value in ("up", "down"):
+        return value
+    if wp1 and value and re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?[%°]", value):
+        slope = Decimal(value[:-1])
+        if slope:
+            return "up" if slope > 0 else "down"
+    return None
 
 
-def endpoint_floor(node, refs, tags, node_tags):
+def vertical_way(tags, *, wp1=False):
+    connector = (
+        wp1_access.vertical_connector(tags)
+        if wp1
+        else tags.get("highway") == "steps" or tags.get("ramp") == "yes"
+    )
+    return ";" in tags.get("level", "") and connector
+
+
+def endpoint_floor(node, refs, tags, node_tags, *, wp1=False):
     """Infer a landing only at an endpoint, with consistent source evidence."""
     values = v2.floors(tags.get("level"))
     if not values or refs[0] == refs[-1] or int(node) not in (refs[0], refs[-1]):
         return None
+    if wp1 and refs.count(int(node)) != 1:
+        return None
     explicit = v2.floors(node_tags.get("level"))
     inferred = None
-    incline = tags.get("incline")
-    if (
-        len(values) == 2
-        and max(values) - min(values) == 1
-        and incline in {"up", "down"}
-    ):
+    incline = incline_direction(tags.get("incline"), wp1=wp1)
+    if len(values) == 2 and max(values) - min(values) == 1 and incline is not None:
         upper = (int(node) == refs[-1]) == (incline == "up")
         inferred = max(values) if upper else min(values)
     if node_tags.get("level") is not None:
@@ -46,32 +64,28 @@ def endpoint_floor(node, refs, tags, node_tags):
     return inferred
 
 
-def approach_floor(state, ways, nodes):
+def approach_floor(state, ways, nodes, *, wp1=False):
     node, raw, _, way = state[:4]
     refs, tags = ways[way]
-    if vertical_way(tags):
-        return endpoint_floor(node, refs, tags, nodes[node][2])
+    if vertical_way(tags, wp1=wp1):
+        return endpoint_floor(node, refs, tags, nodes[node][2], wp1=wp1)
     values = v2.floors(raw)
     # An explicit level on the common node may locate a multi-floor approach.
     tag = nodes[node][2].get("level")
     if tag is not None:
         explicit = v2.floors(tag)
-        if (
-            not explicit
-            or len(explicit) != 1
-            or (values is not None and not explicit <= values)
-        ):
+        if not explicit or len(explicit) != 1 or (values is not None and not explicit <= values):
             return None
         return next(iter(explicit))
     return next(iter(values)) if values and len(values) == 1 else None
 
 
-def movement(left, right, ways, nodes, portals):
+def movement(left, right, ways, nodes, portals, *, wp1=False):
     a_way, b_way = left[3], right[3]
-    vertical = vertical_way(ways[a_way][1]), vertical_way(ways[b_way][1])
+    vertical = tuple(vertical_way(ways[way][1], wp1=wp1) for way in (a_way, b_way))
     if a_way == b_way or not any(vertical):
         return v2.decision(left, right, ways, portals)
-    a, b = (approach_floor(state, ways, nodes) for state in (left, right))
+    a, b = (approach_floor(state, ways, nodes, wp1=wp1) for state in (left, right))
     if a is None or b is None:
         return "review_unresolved_landing"
     if a != b:
@@ -80,23 +94,30 @@ def movement(left, right, ways, nodes, portals):
         if (left[:3], right[:3]) in portals:
             return "retained_v1_portal"
         return "review_different_layer"
-    return (
-        "same_vertical_landing" if all(vertical) else "incline_supported_stair_landing"
-    )
+    if all(vertical):
+        return "same_vertical_landing"
+    return "matched_vertical_landing" if wp1 else "incline_supported_stair_landing"
 
 
 def build(v1):
-    """Preserve v1 physical arcs and split vertical junctions before evaluating turns."""
-    states = {tuple(row["id"]): row for row in v1["graph"]["nodes"]}
-    split = {
-        node
-        for node, count in Counter(state[0] for state in states).items()
-        if count > 1
-    }
+    """Build the historical v3 comparison graph and movement ledger."""
+    return build_movements(v1, v1["graph"])
+
+
+def build_wp1(v1):
+    """Reevaluate original source tags before building physical arcs and movements."""
+    physical_graph, access = wp1_access.rebuild_physical(v1, v1_builder_path=V1_BUILDER)
+    graph, movements = build_movements(v1, physical_graph, wp1=True)
+    return graph, movements, access
+
+
+def build_movements(v1, physical_graph, *, wp1=False):
+    states = {tuple(row["id"]): row for row in physical_graph["nodes"]}
+    split = {node for node, count in Counter(state[0] for state in states).items() if count > 1}
     ways, nodes = v1["source_ways"], v1["source_nodes"]
-    physical = [edge for edge in v1["graph"]["edges"] if "way" in edge]
+    physical = [edge for edge in physical_graph["edges"] if "way" in edge]
     incident = defaultdict(set)
-    vertical = {way for way, (_, tags) in ways.items() if vertical_way(tags)}
+    vertical = {way for way, (_, tags) in ways.items() if vertical_way(tags, wp1=wp1)}
     for edge in physical:
         incident[edge["source"][0]].add(edge["way"])
         incident[edge["target"][0]].add(edge["way"])
@@ -107,7 +128,7 @@ def build(v1):
     )
     portals = {
         (tuple(edge["source"]), tuple(edge["target"]))
-        for edge in v1["graph"]["edges"]
+        for edge in physical_graph["edges"]
         if "transfer" in edge
     }
     incoming, outgoing = defaultdict(set), defaultdict(set)
@@ -127,21 +148,19 @@ def build(v1):
             if key not in graph:
                 attrs = {axis: states[state][axis] for axis in ("x", "y")}
                 if len(key) == 5 and way in vertical:
-                    floor = approach_floor(key, ways, nodes)
+                    floor = approach_floor(key, ways, nodes, wp1=wp1)
                     attrs["landing_floor"] = None if floor is None else str(floor)
                 graph.add_node(key, **attrs)
             endpoints.append(key)
         attrs = {
-            key: value
-            for key, value in edge.items()
-            if key not in {"key", "source", "target"}
+            key: value for key, value in edge.items() if key not in {"key", "source", "target"}
         }
         graph.add_edge(*endpoints, key=edge["key"], **attrs)
 
     ledger = []
     for node in sorted(split, key=int):
         for a, b in product(sorted(incoming[node]), sorted(outgoing[node])):
-            reason = movement(a, b, ways, nodes, portals)
+            reason = movement(a, b, ways, nodes, portals, wp1=wp1)
             allowed = not reason.startswith(("review_", "blocked_"))
             ledger.append((a, b, reason, allowed))
             if allowed:
@@ -153,6 +172,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("v1", "v2", "study", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument(
+        "--wp1", action="store_true", help="Apply the WP1 access and landing policy"
+    )
     args = parser.parse_args()
     if checksum(args.v1) != v2.V1_SHA or checksum(args.v2) != V2_SHA:
         raise ValueError("Unexpected baseline artifact")
@@ -168,25 +190,24 @@ def main():
     ):
         if checksum(path) != original[f"{name}_sha256"]:
             raise ValueError(f"Frozen {name} differs from the baseline")
-    graph, ledger = build(baseline)
+    if args.wp1:
+        graph, ledger, access = build_wp1(baseline)
+    else:
+        graph, ledger = build(baseline)
     counts = {
         "states": len(graph),
         "physical_arcs": sum("way" in data for _, _, data in graph.edges(data=True)),
-        "transfer_arcs": sum(
-            "transfer" in data for _, _, data in graph.edges(data=True)
-        ),
+        "transfer_arcs": sum("transfer" in data for _, _, data in graph.edges(data=True)),
         "weak_components": nx.number_weakly_connected_components(graph),
         "strong_components": nx.number_strongly_connected_components(graph),
-        "largest_weak_component": max(map(len, nx.weakly_connected_components(graph))),
-        "movements": dict(
-            sorted(Counter(reason for _, _, reason, _ in ledger).items())
-        ),
+        "largest_weak_component": max(map(len, nx.weakly_connected_components(graph)), default=0),
+        "movements": dict(sorted(Counter(reason for _, _, reason, _ in ledger).items())),
     }
     artifact = {
         "manifest": {
             **original,
-            "schema_version": 3,
-            "policy": POLICY,
+            "schema_version": 4 if args.wp1 else 3,
+            "policy": WP1_POLICY if args.wp1 else POLICY,
             "counts": counts,
             "v1_sha256": v2.V1_SHA,
             "v2_sha256": V2_SHA,
@@ -196,10 +217,13 @@ def main():
         "graph": nx.node_link_data(graph, edges="edges"),
         "movements": ledger,
     }
+    if args.wp1:
+        counts["access_decisions"] = dict(sorted(Counter(row[-1] for row in access).items()))
+        artifact["manifest"]["wp1_access_source_sha256"] = checksum(Path(wp1_access.__file__))
+        artifact["manifest"]["v1_geometry_source_sha256"] = checksum(V1_BUILDER)
+        artifact["access_decisions"] = access
     with args.output.open("x", encoding="utf-8", newline="\n") as stream:
-        json.dump(
-            artifact, stream, sort_keys=True, separators=(",", ":"), allow_nan=False
-        )
+        json.dump(artifact, stream, sort_keys=True, separators=(",", ":"), allow_nan=False)
         stream.write("\n")
     print(json.dumps(counts, indent=2))
 

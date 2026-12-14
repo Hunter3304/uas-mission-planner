@@ -45,3 +45,19 @@ $facilityData = '../../tmp/f11-iteration027-v3-facilities.json'
 ```
 
 The verification output contains the full K20 screen, the reviewed destination decisions, distance probes, and the aggregate report. The execution uses the frozen extract's dense-node PBF format. Assigning new entrances in formal A1 or integrating the graph into production is outside the scope of this follow-up.
+
+## WP1 experimental policy
+
+The report and counts above describe the archived v3 run. To reproduce its original builder digest, use the audited commit `2862ed5`. The current builder keeps the comparison mode as its default. Pass `--wp1` and a new output path to select the revised policy `f11-public-pedestrian-v3-wp1`. Its separate graph schema includes `access_decisions` as rows of element kind, source identifier, direction (forward `1`, reverse `-1`, or null), and reason. A way-direction marked allowed is eligible for arc creation. Denied or unresolved nodes and unusable physical segments can still prevent an arc.
+
+- **Static access.** In each source-way direction, use the first present value from directional `foot`, undirected `foot`, directional `access`, then undirected `access`. For nodes use `foot` then `access`, with directional node access reserved for review. Explicit pedestrian permission can allow a normally ineligible highway class, subject to the hard motorway, construction, proposed, and missing-highway exclusions. Without explicit pedestrian permission, retain the inherited highway, service-road, and sidewalk defaults. An ineligible node removes all incident arcs.
+- **Direction.** Enforce `oneway:foot` independently of access. An explicit directional pedestrian permission that conflicts with it is withheld and logged for review on that arc. Vehicle one-way and vehicle-only access tags impose no walking direction.
+- **Barriers and uncertainty.** Ordinary public bollards and blocks are traversable under the node defaults. Other barriers require explicit pedestrian permission. A tagged lock blocks traversal. Recognized conditional restrictions, active conveying, unresolved access values and selected unsupported restrictions are excluded with review reasons. Crossing tags do not grant access through barriers. Conditional rules apply conservatively to the whole affected node or way because this profile has no time or user context.
+- **Vertical turns.** A multi-floor stair, ramp, or inclined way is split into way-specific approaches at shared junctions. Equal floor strings cannot bypass the landing check. Infer a landing at a unique way endpoint for two adjacent explicit floors using `up`, `down`, or a signed nonzero percent or degree slope in source order. A consistent explicit node floor can qualify a landing. Unknown or contradictory landings block the cross-way turn and enter the movement ledger. Multi-floor ways without a connector tag and multi-floor ways that revisit a source node are withheld for review. Keep the existing ordinary shared-node, building-passage, and verified portal rules.
+- **Scope.** The policy uses the archived decoder's highway-way inventory. Route relations, time-dependent access, unmapped structures, elevators, and independent field verification remain outside it. A review reason records a conservative modeling decision. It does not establish a physical closure. The historical OD checker expects v3 physical arc conservation, so use it with the original policy only. Production A1 does not consume the WP1 graph.
+
+From the repository root with the backend environment active, the focused synthetic tests run without Hannover data.
+
+```sh
+python -B -m pytest -q -p no:cacheprovider backend/tests/test_f11_wp1.py
+```
