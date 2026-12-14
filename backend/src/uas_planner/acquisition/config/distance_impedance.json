@@ -1,0 +1,6 @@
+{
+  "function": "inverse_power",
+  "parameters": {
+    "gamma": 1.297
+  }
+}

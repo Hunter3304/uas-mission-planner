@@ -22,6 +22,7 @@ from shapely.strtree import STRtree
 
 from uas_planner.acquisition.study import finite_number, inspect_study
 from uas_planner.core.costs import RULES, classify_layer
+from uas_planner.core.flight_graph import nominal_flight_parameters
 from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.restrictions import (
     RULES_VERSION,
@@ -48,6 +49,7 @@ def validate_scenario(config):
         raise ValueError("Scenario must be an object.")
     finite_number(config["agl_m"], 100, 120, "AGL altitude")
     finite_number(config["speed_m_s"], 25, 35, "Cruise speed")
+    nominal_flight_parameters(config)
     finite_number(config.get("clearance_m", 0), 0, 1000, "Safety clearance")
     finite_number(config.get("vertical_clearance_m", 0), 0, 1000, "Vertical clearance")
     if config.get("vertical_reference_policy", "source") not in {"source", "nhn_as_msl_assumption"}:

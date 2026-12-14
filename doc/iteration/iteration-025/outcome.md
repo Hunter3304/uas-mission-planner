@@ -39,7 +39,7 @@ delivery folder is for the final full-destination export.
 ## Part 2 full-destination scenario
 
 The `facility-based` command with
-`--full-rate-table doc/plan/iteration-025-full-profile.csv` ran on the same
+`--full-rate-table doc/data-sources/iteration-025-full-profile.csv` ran on the same
 206,601 A1 paths. All 12,728 destinations have positive scenario scores and
 match the legacy values in A1 when replayed. The final artifact version is
 `a9796710695ef4e1d45125550e3b960264e9bfec8b020a3ea4aed6e87ef04dd8`.
@@ -75,7 +75,7 @@ read back and matched byte-for-byte.
 
 ## D.2 replay with the full-destination scores
 
-Run `study-pedestrian-weight --a1-bundle <fixed-a1-directory>
+Run `study-pedestrian-weight --a1-bundle <fixed-a1-directory> --model D0
 --attractiveness-bundle <full-scenario-directory> --output-root <directory>`.
 The replay preserves the K20, 5 km candidate set, paths, walking demand, and
 D0 distance decay of 500 m with exponent 2. It applies the new scores by
@@ -104,7 +104,7 @@ and table metadata identify the base A1 and scoring artifact.
 The artifact version is
 `57bba37edfa1114b13cd529fd6881e70420c265345bd2ebc3d646dfaf3c734ad`.
 Checked the values of all other columns and the exact score join. Replaying
-this A1 with `study-pedestrian-weight` alone reproduced every path probability
+this A1 with `study-pedestrian-weight --model D0` reproduced every path probability
 and daily allocation from the facility-based D.2 delivered above.
 
 Uploaded `hannover-d1-a1-stratified-equal-k20-5000m-NEW-facility-attractiveness.zip`

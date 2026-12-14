@@ -152,6 +152,11 @@ def prepare_optimization(exposure, flight_domain, flight_request, *, approach="O
         "model_history": result["provenance"]["model_history"],
         "status": result["status"],
         "length_m": result.get("length_m"),
+        **(
+            {"nominal_energy_wh": result["nominal_energy_wh"]}
+            if "nominal_energy_wh" in result
+            else {}
+        ),
         EXPOSURE_FIELD: result.get(EXPOSURE_FIELD),
         "objective_cost": result.get("objective_cost"),
         "planner_ms": result.get("planner_ms"),

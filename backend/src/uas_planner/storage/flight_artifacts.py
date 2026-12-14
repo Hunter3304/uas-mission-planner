@@ -1,9 +1,9 @@
 """Capture the graph actually passed to A* or Dijkstra and its exposure intersections."""
 
-import json
-
 from shapely import LineString
 
+from uas_planner.core.flight_graph import edge_id as edge_id
+from uas_planner.core.flight_graph import nominal_flight_parameters, nominal_traversal
 from uas_planner.storage.artifacts import (
     ParquetRows,
     bundle_reference,
@@ -13,14 +13,15 @@ from uas_planner.storage.artifacts import (
 )
 
 
-def edge_id(start, end):
-    return json.dumps(sorted((start, end)), separators=(",", ":"))
-
-
 def record_graph(directory, graph, inputs):
     import pyarrow as pa
 
     positions, edges, excluded, coordinates, grid, model = graph
+    scenario = (
+        grid.get("effective_scenario") or inputs.get("effective_scenario") or inputs.get("scenario")
+    )
+    speed, power = nominal_flight_parameters(scenario or grid.get("assumptions") or {})
+    flight_edges = {edge.edge_id: edge for edge in grid.get("_flight_edges", ())}
     text, number = pa.string(), pa.float64()
     nodes_schema = pa.schema(
         [
@@ -39,6 +40,8 @@ def record_graph(directory, graph, inputs):
             ("to_node", text),
             ("direction", text),
             ("length_m", number),
+            ("nominal_duration_s", number),
+            ("nominal_energy_wh", number),
             ("objective_cost", number),
             ("geometry", pa.binary()),
             ("feasible", pa.bool_()),
@@ -84,12 +87,19 @@ def record_graph(directory, graph, inputs):
             def save(start, end, length, cost, included):
                 identifier = edge_id(start, end)
                 if included:
+                    edge = flight_edges.get(identifier)
+                    if edge is None:
+                        duration, energy = nominal_traversal(length, speed, power)
+                    else:
+                        duration, energy = edge.nominal_duration_s, edge.nominal_energy_wh
                     graph_edges.append(
                         {
                             "edge_id": identifier,
                             "from_node": start,
                             "to_node": end,
                             "length_m": length,
+                            "nominal_duration_s": duration,
+                            "nominal_energy_wh": energy,
                             "objective_cost": cost,
                             "direction": "both",
                             "geometry": LineString((coordinates[start], coordinates[end])).wkb,
@@ -134,9 +144,8 @@ def record_graph(directory, graph, inputs):
                 "cell_size_m": grid["cell_size_m"],
                 "constraints": grid.get("assumptions"),
                 "source_versions": grid.get("evidence_sources"),
-                "scenario": grid.get(
-                    "effective_scenario", inputs.get("effective_scenario") or inputs.get("scenario")
-                ),
+                "scenario": scenario,
+                "nominal_flight_parameters": {"speed_m_s": speed, "cruise_power_w": power},
                 "dataset_id": inputs.get("dataset_id"),
                 "terrain_id": inputs.get("terrain_id"),
                 "feasible_edges_only": True,

@@ -1,7 +1,9 @@
-"""Export spatial A1 paths and replay them through the D0 choice model."""
+"""Export spatial A1 paths and replay destination choice."""
 
 from collections import defaultdict
+from hashlib import sha256
 from itertools import groupby
+from json import loads
 from math import fsum, isclose, isfinite
 from os import environ
 from pathlib import Path
@@ -345,8 +347,71 @@ def rescore_candidates(a1_bundle, attractiveness_bundle, *, output_root=None):
         }
 
 
-def weight_candidates(a1_bundle, *, output_root=None, attractiveness_bundle=None):
+def _decay_settings(model, config, offset_unit):
+    if model not in {"D0", "M4", "legacy"}:
+        raise ValueError(f"Unknown destination model: {model}")
+    if model == "D0" and config is None:
+        if offset_unit is not None:
+            raise ValueError("D0 already specifies its distance scale in metres.")
+        return "D0", {
+            "distance_decay_m": DISTANCE_DECAY_M,
+            "distance_decay_exponent": DISTANCE_DECAY_EXPONENT,
+        }
+
+    if config is None:
+        filename = (
+            "distance_impedance_legacy.json" if model == "legacy" else "distance_impedance.json"
+        )
+        config = Path(__file__).with_name("config") / filename
+        if model == "legacy" and offset_unit is None:
+            offset_unit = "km"
+    config = Path(config)
+    raw = config.read_bytes()
+    document = loads(raw)
+    if not isinstance(document, dict) or not isinstance(document.get("parameters"), dict):
+        raise ValueError("Distance decay JSON must contain a function and parameters object.")
+    function = document.get("function")
+    values = document["parameters"]
+    gamma = values.get("gamma")
+    if type(gamma) not in (int, float) or not isfinite(gamma) or gamma <= 0:
+        raise ValueError("Distance decay gamma must be a positive finite number.")
+    settings = {
+        "distance_decay_function": function,
+        "distance_decay_exponent": gamma,
+        "distance_decay_config": {"name": config.name, "sha256": sha256(raw).hexdigest()},
+    }
+    if function == "inverse_power":
+        if set(values) != {"gamma"} or offset_unit is not None:
+            raise ValueError("Inverse power accepts only gamma.")
+        return "M4", settings
+    if function != "shifted_inverse_power":
+        raise ValueError(f"Unknown distance decay function: {function!r}")
+    offset = values.get("d0")
+    if set(values) != {"gamma", "d0"} or type(offset) not in (int, float):
+        raise ValueError("Shifted inverse power requires numeric gamma and d0.")
+    if offset_unit not in {"m", "km"}:
+        raise ValueError("Specify --decay-offset-unit m or km for the supplied shifted config.")
+    offset_m = offset * (1000 if offset_unit == "km" else 1)
+    if not isfinite(offset_m) or offset_m <= 0:
+        raise ValueError("Distance decay offset must be positive and finite in metres.")
+    return "legacy", {
+        **settings,
+        "distance_decay_m": offset_m,
+        "distance_decay_offset": {"value": offset, "unit": offset_unit},
+    }
+
+
+def weight_candidates(
+    a1_bundle,
+    *,
+    output_root=None,
+    attractiveness_bundle=None,
+    model="D0",
+    decay_config=None,
+    decay_offset_unit=None,
+):
     """Publish the final D assignment from the spatial A1 and H0 origin demand."""
+    model_id, decay_parameters = _decay_settings(model, decay_config, decay_offset_unit)
     a1, tables = load_candidates(a1_bundle)
     upstream = a1["provenance"]
     source_parameters = upstream["model_history"][-1]["parameters"]
@@ -358,12 +423,11 @@ def weight_candidates(a1_bundle, *, output_root=None, attractiveness_bundle=None
             *upstream["model_history"],
             {
                 "stage": "D",
-                "model": "D0",
+                "model": model_id,
                 "implementation_version": 2 if inline_float else 1,
                 "parameters": {
                     **source_parameters,
-                    "distance_decay_m": DISTANCE_DECAY_M,
-                    "distance_decay_exponent": DISTANCE_DECAY_EXPONENT,
+                    **decay_parameters,
                 },
             },
         ],
@@ -414,6 +478,7 @@ def weight_candidates(a1_bundle, *, output_root=None, attractiveness_bundle=None
             source_parameters,
             stage,
             schema,
+            decay_parameters=decay_parameters,
             facility_scores=facility_scores,
             path_schema=FLOAT_SCORE_PATHS if inline_float else PATHS,
         )
@@ -470,9 +535,19 @@ def weight_candidates(a1_bundle, *, output_root=None, attractiveness_bundle=None
 
 
 def _weight_paths(
-    table, origin_totals, parameters, stage, schema, *, facility_scores=None, path_schema=PATHS
+    table,
+    origin_totals,
+    parameters,
+    stage,
+    schema,
+    *,
+    decay_parameters,
+    facility_scores=None,
+    path_schema=PATHS,
 ):
     assigned = {}
+    inverse_power = decay_parameters.get("distance_decay_function") == "inverse_power"
+    exponent = decay_parameters["distance_decay_exponent"]
     rows = (row for batch in table.iter_batches() for row in batch.to_pylist())
     with (
         ParquetRows(stage / PATH_FILE, schema(path_schema)) as paths,
@@ -500,8 +575,18 @@ def _weight_paths(
                     or attractiveness <= 0
                 ):
                     raise ValueError("Spatial A1 contains an invalid candidate path.")
+                if inverse_power and length == 0:
+                    raise ValueError(
+                        f"Inverse power requires a positive length for {row['path_id']}."
+                    )
                 scores.append((length, row["destination_id"], attractiveness))
-            weights, weight_sum = destination_weights(scores, DISTANCE_DECAY_M)
+            if inverse_power:
+                weights = [score / length**exponent for length, _, score in scores]
+                weight_sum = fsum(weights)
+            else:
+                weights, weight_sum = destination_weights(
+                    scores, decay_parameters["distance_decay_m"], exponent=exponent
+                )
             departures = fsum(origin_totals[origin])
             allocated = []
             for row, weight in zip(candidates, weights, strict=True):

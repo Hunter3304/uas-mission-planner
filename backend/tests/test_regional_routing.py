@@ -395,11 +395,14 @@ def test_subdivision_checks_entire_motion(planner):
         assert line.length <= 500.000001
 
 
-def test_api_and_cli_share_core(planner, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("cruise_power_w", [None, 600])
+def test_api_and_cli_share_core(planner, tmp_path, monkeypatch, capsys, cruise_power_w):
     from uas_planner.api.app import create_app
     from uas_planner.cli import main
 
     monkeypatch.setattr(routing, "RegionalPlanner", lambda *a, **kw: planner)
+    if cruise_power_w is not None:
+        planner.constraints.scenario["cruise_power_w"] = cruise_power_w
     (tmp_path / "study").mkdir()
     request = {
         "scenario": planner.constraints.scenario,
@@ -433,6 +436,23 @@ def test_api_and_cli_share_core(planner, tmp_path, monkeypatch, capsys):
         "end",
     }
     assert set(selected_edges) <= {edge["edge_id"] for edge in edges}
+    speed = request["scenario"]["speed_m_s"]
+    assert json.loads((graph / "manifest.json").read_text())["nominal_flight_parameters"] == {
+        "speed_m_s": speed,
+        "cruise_power_w": cruise_power_w,
+    }
+    for edge in edges:
+        assert edge["nominal_duration_s"] == pytest.approx(edge["length_m"] / speed, abs=1e-8)
+        if cruise_power_w is None:
+            assert edge["nominal_energy_wh"] is None
+        else:
+            assert edge["nominal_energy_wh"] == pytest.approx(
+                edge["nominal_duration_s"] * cruise_power_w / 3600
+            )
+    if cruise_power_w is not None:
+        assert result.json()["nominal_energy_wh"] == pytest.approx(
+            result.json()["cruise_time_s"] * cruise_power_w / 3600
+        )
     scenario = tmp_path / "scenario.json"
     scenario.write_text(json.dumps(request["scenario"]))
     assert (
