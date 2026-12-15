@@ -85,6 +85,13 @@ def parser():
     )
     candidates.add_argument("directory", type=Path)
     candidates.add_argument("--demand-bundle", type=Path, required=True)
+    walking = candidates.add_mutually_exclusive_group(required=True)
+    walking.add_argument("--walking-network", type=Path, help="Verified WP1 source-ID graph")
+    walking.add_argument(
+        "--legacy-walking-network",
+        action="store_true",
+        help="Replay historical coordinate-based A1",
+    )
     candidates.add_argument("--strategy", choices=STRATEGIES, default="knn")
     candidates.add_argument("--walk-limit-m", type=float, default=WALK_LIMIT_M)
     candidates.add_argument(
@@ -448,6 +455,8 @@ def main(argv=None):
             result = prepare_candidates(
                 args.directory,
                 args.demand_bundle,
+                walking_network=args.walking_network,
+                legacy_walking_network=args.legacy_walking_network,
                 strategy=args.strategy,
                 max_destinations=args.max_destinations,
                 walk_limit_m=args.walk_limit_m,

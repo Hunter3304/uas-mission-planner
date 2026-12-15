@@ -74,6 +74,8 @@ def publish_bundle(staging, metadata, *, file_names=None, verify_payloads=False)
     descriptor = {"schema_version": 1, **metadata, "files": files}
     version = signature(descriptor)
     manifest = {**descriptor, "version": version}
+    if validate is not None:
+        validate(manifest)
     payload = (json.dumps(manifest, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     (staging / "manifest.json").write_bytes(payload)
     final = staging.parent / version

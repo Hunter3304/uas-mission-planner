@@ -124,7 +124,13 @@ def test_standalone_d0_replays_saved_demand_and_preserves_coverage(tmp_path, mon
         assert paths.read()["daily_trips"].to_pylist() == pytest.approx([10 * factor])
 
     monkeypatch.setattr(candidates, "study_osm", assignment.study_osm)
-    spatial_cmd = ["study-pedestrian-candidates", str(study), "--demand-bundle", str(h0)]
+    spatial_cmd = [
+        "study-pedestrian-candidates",
+        str(study),
+        "--demand-bundle",
+        str(h0),
+        "--legacy-walking-network",
+    ]
     for strategy, args in (("knn", []), ("stratified", ["--strategy", "stratified"])):
         assert main([*spatial_cmd, *args]) == 0
         spatial = json.loads(capsys.readouterr().out)
