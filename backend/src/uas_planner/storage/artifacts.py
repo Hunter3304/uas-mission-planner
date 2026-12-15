@@ -63,7 +63,7 @@ def staging_directory(logbook_directory, collection):
         raise LogbookError(f"Artifact storage failed: {exc}") from exc
 
 
-def publish_bundle(staging, metadata, *, file_names=None, verify_payloads=False):
+def publish_bundle(staging, metadata, *, file_names=None, validate=None, verify_payloads=False):
     paths = (
         staging.glob("*.parquet") if file_names is None else (staging / name for name in file_names)
     )
