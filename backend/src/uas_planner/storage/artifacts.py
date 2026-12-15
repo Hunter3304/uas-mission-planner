@@ -63,7 +63,7 @@ def staging_directory(logbook_directory, collection):
         raise LogbookError(f"Artifact storage failed: {exc}") from exc
 
 
-def publish_bundle(staging, metadata, *, file_names=None):
+def publish_bundle(staging, metadata, *, file_names=None, validate=None):
     paths = (
         staging.glob("*.parquet") if file_names is None else (staging / name for name in file_names)
     )
@@ -74,6 +74,8 @@ def publish_bundle(staging, metadata, *, file_names=None):
     descriptor = {"schema_version": 1, **metadata, "files": files}
     version = signature(descriptor)
     manifest = {**descriptor, "version": version}
+    if validate is not None:
+        validate(manifest)
     payload = (json.dumps(manifest, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     (staging / "manifest.json").write_bytes(payload)
     final = staging.parent / version

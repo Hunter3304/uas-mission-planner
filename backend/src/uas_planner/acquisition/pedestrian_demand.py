@@ -31,6 +31,11 @@ from uas_planner.storage.provenance import (
     file_evidence,
     read_manifest,
 )
+from uas_planner.storage.walking_execution import callable_bindings, remember_source
+from uas_planner.storage.walking_lineage import H0_BINDING_CHECK, demand_command
+
+remember_source(__file__)
+
 
 COLLECTION = "pedestrian-demand"
 CRS = "EPSG:25832"
@@ -261,7 +266,9 @@ def load_demand(directory, *, study_sha256=None, run=None):
     if not isclose(fsum(departures), manifest["daily_walking_departures"]):
         raise ValueError("Saved pedestrian demand does not reconcile with its manifest.")
     if run is not None or "lineage" in manifest:
-        evidence = bundle_evidence("H", directory, manifest, manifest_sha)
+        evidence = bundle_evidence(
+            "H", directory, manifest, manifest_sha, exact=bool(run and run.contract)
+        )
         if run is not None:
             run.add(evidence)
     return HarmonizedDemand(
@@ -292,7 +299,15 @@ def prepare_demand(
     if boundaries is None:
         raise ValueError("Municipal boundaries are required to prepare walking demand.")
     root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
-    with artifact_run(root / ".logbuch", "study-pedestrian-demand") as run:
+    command = ()
+    builtin_bindings = _h0_bindings() == _BUILTIN_H0_BINDINGS
+    if builtin_bindings and (demand_adjustment is None or type(demand_adjustment) is ScaledDemand):
+        command = demand_command(
+            boundary_release,
+            "--walking-rates" if walking_rates else "--mid-workbook",
+            1.0 if demand_adjustment is None else demand_adjustment.factor,
+        )
+    with artifact_run(root / ".logbuch", "study-pedestrian-demand", command=command) as run:
         study = file_evidence("study", safe_file(directory, "study.json"))
         rates = file_evidence(
             "walking_rates" if walking_rates else "sae", walking_rates or sae_data
@@ -322,14 +337,14 @@ def prepare_demand(
             )
         ):
             raise ValueError("Demand input changed before it was read.")
-        gaps = (
-            ("External walking demand adjustment implementation.",)
-            if (
-                demand_adjustment is not None
-                and not type(demand_adjustment).__module__.startswith("uas_planner.")
-            )
-            else ()
-        )
+        gaps = []
+        if not builtin_bindings or _h0_bindings() != _BUILTIN_H0_BINDINGS:
+            gaps.append("Substituted H0 producer callable.")
+            run.execution.clear()
+        elif run.execution:
+            run.execution["h0_bindings"] = H0_BINDING_CHECK
+        if demand_adjustment is not None and type(demand_adjustment) is not ScaledDemand:
+            gaps.append("Unsupported walking demand adjustment for recorded H0 replay.")
         path = save_demand(result, root / ".logbuch", run=run, gaps=gaps)
     return {
         "artifact_path": str(path),
@@ -338,3 +353,20 @@ def prepare_demand(
         "cell_count": len(result.cells),
         "daily_walking_departures": fsum(result.departures),
     }
+
+
+def _h0_bindings():
+    """Track callable identities and code for the main built-in H0 stages."""
+    return callable_bindings(
+        prepare_population_surface,
+        estimate_departures,
+        _demand_model,
+        _MODELS["H0"][1],
+        harmonize_demand,
+        save_demand,
+        ScaledDemand.adjust,
+        ScaledDemand.configuration,
+    )
+
+
+_BUILTIN_H0_BINDINGS = _h0_bindings()

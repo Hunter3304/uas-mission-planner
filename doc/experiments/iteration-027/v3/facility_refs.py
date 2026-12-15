@@ -7,11 +7,16 @@ import argparse
 import json
 import struct
 import zlib
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
 import pyarrow.parquet as pq
 from uas_planner.core.geodata import checksum, safe_file
+from uas_planner.storage.walking_execution import remember_source
+
+remember_source(__file__)
+
 
 TAGS = {
     "level",
@@ -77,24 +82,40 @@ def dense_ids(data):
     return ((unsigned >> 1) ^ -(unsigned & 1)).cumsum()
 
 
-def groups(raw):
+def groups(raw, *, default_coordinates=False, expected_sha256=None):
+    observed = sha256() if expected_sha256 is not None else None
     with raw.open("rb") as stream:
         while header_size := stream.read(4):
-            header = dict(fields(stream.read(struct.unpack(">I", header_size)[0])))
+            if len(header_size) != 4:
+                raise ValueError("Truncated PBF blob header size.")
+            size = struct.unpack(">I", header_size)[0]
+            raw_header = stream.read(size)
+            if len(raw_header) != size:
+                raise ValueError("Truncated PBF blob header.")
+            header = dict(fields(raw_header))
             blob = stream.read(header[3])
+            if len(blob) != header[3]:
+                raise ValueError("Truncated PBF blob.")
+            if observed is not None:
+                for chunk in (header_size, raw_header, blob):
+                    observed.update(chunk)
             if header[1] != b"OSMData":
                 continue
             fields_by_id = dict(fields(blob))
-            payload = (
-                zlib.decompress(fields_by_id[3])
-                if 3 in fields_by_id
-                else fields_by_id[1]
-            )
+            payload = zlib.decompress(fields_by_id[3]) if 3 in fields_by_id else fields_by_id[1]
             block = list(fields(payload))
+            if default_coordinates:
+                config = dict(block)
+                if config.get(17, 100) != 100 or config.get(19, 0) != 0 or config.get(20, 0) != 0:
+                    raise ValueError(
+                        "Topology decoder requires default PBF granularity and offsets."
+                    )
             strings = next(value for key, value in block if key == 1)
             for key, group in block:
                 if key == 2:
                     yield strings, group
+    if observed is not None and observed.hexdigest() != expected_sha256:
+        raise ValueError("PBF bytes read by the topology decoder differ from the input receipt.")
 
 
 def selected_tags(vocab, keys, values):
@@ -122,11 +143,7 @@ def read_facilities(raw, wanted):
                     continue
                 vocab = [value.decode() for _, value in fields(strings)]
                 kv = row.get(10, b"")
-                ends = (
-                    [-1, *np.flatnonzero(np.frombuffer(kv, dtype="u1") == 0)]
-                    if kv
-                    else []
-                )
+                ends = [-1, *np.flatnonzero(np.frombuffer(kv, dtype="u1") == 0)] if kv else []
                 for i in np.searchsorted(ids, targets):
                     if ids[i] not in wanted["node"]:
                         continue
@@ -160,9 +177,7 @@ def read_facilities(raw, wanted):
                         if member_type == 0 and vocab[role] in {"entry", "entrance"}
                     ]
                 found[f"{label}/{osm_id}"] = {
-                    "tags": selected_tags(
-                        vocab, packed(row.get(2, b"")), packed(row.get(3, b""))
-                    ),
+                    "tags": selected_tags(vocab, packed(row.get(2, b"")), packed(row.get(3, b""))),
                     "node_refs": list(refs),
                 }
         elif kind == 1:
@@ -193,10 +208,7 @@ def main():
     ).to_pylist()
     wanted = {label: set() for label in ("node", "way", "relation")}
     for row in rows:
-        if (
-            row["present_in_a1_as_destination"]
-            and row["snapped_a1_surface_node_id"] is not None
-        ):
+        if row["present_in_a1_as_destination"] and row["snapped_a1_surface_node_id"] is not None:
             wanted[row["osm_element_type"]].add(int(row["osm_id"]))
     found = read_facilities(raw, wanted)
     if checksum(raw) != digest or checksum(args.companion) != companion_sha:
@@ -212,9 +224,7 @@ def main():
     with args.output.open("x", encoding="utf-8") as file:
         json.dump(result, file, sort_keys=True, separators=(",", ":"), allow_nan=False)
         file.write("\n")
-    print(
-        f"Found source references for {len(found):,} of {sum(counts.values()):,} facilities."
-    )
+    print(f"Found source references for {len(found):,} of {sum(counts.values()):,} facilities.")
 
 
 if __name__ == "__main__":

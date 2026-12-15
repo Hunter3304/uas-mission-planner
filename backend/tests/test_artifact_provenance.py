@@ -86,7 +86,9 @@ def test_f12_a1_to_route_score_from_frozen_fixture(tmp_path, monkeypatch):
     h = prepare_demand(
         study, boundaries=boundaries, walking_rates=rates, boundary_release="fixture"
     )
-    a1 = prepare_candidates(study, h["artifact_path"], output_root=tmp_path)
+    a1 = prepare_candidates(
+        study, h["artifact_path"], legacy_walking_network=True, output_root=tmp_path
+    )
     assert a1["path_count"] > 0
     a1_dir = Path(a1["artifact_path"])
     verified = verify_artifact(a1_dir)
@@ -99,7 +101,9 @@ def test_f12_a1_to_route_score_from_frozen_fixture(tmp_path, monkeypatch):
     assert h_inputs["walking_rates"]["sha256"] == checksum(rates)
     assert h_inputs["municipal_boundaries"]["sha256"] == checksum(boundaries)
 
-    repeated = prepare_candidates(study, h["artifact_path"], output_root=tmp_path)
+    repeated = prepare_candidates(
+        study, h["artifact_path"], legacy_walking_network=True, output_root=tmp_path
+    )
     assert repeated["artifact_version"] == a1["artifact_version"]
     archive = tmp_path / "example-a1.zip"
     delivery = pack_artifact(a1_dir, archive)

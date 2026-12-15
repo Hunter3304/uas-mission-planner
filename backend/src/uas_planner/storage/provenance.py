@@ -3,10 +3,11 @@
 import json
 import platform
 import subprocess
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from hashlib import file_digest, sha256
+from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from io import BytesIO
 from pathlib import Path
@@ -16,6 +17,14 @@ from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
 from uas_planner.core.geodata import checksum, safe_file, signature
 from uas_planner.storage.artifacts import publish_bundle
 from uas_planner.storage.logbook import atomic_text
+from uas_planner.storage.walking_execution import (
+    attest_loaded,
+    capture_repository,
+    native_environment,
+    verify_execution_snapshot,
+    verify_revision,
+)
+from uas_planner.storage.walking_lineage import validate_contract
 
 RECORD = "provenance.json"
 SOURCE = "producer-source.zip"
@@ -23,6 +32,7 @@ _PACKAGE = Path(__file__).resolve().parents[1]
 _RESOURCE_TYPES = {".py", ".json", ".html", ".csv", ".yaml", ".yml", ".toml"}
 _DEPENDENCIES = (
     "uas-mission-planner",
+    "geopandas",
     "numpy",
     "pandas",
     "networkx",
@@ -44,7 +54,7 @@ def _hash(payload):
     return sha256(payload).hexdigest()
 
 
-def _manifest(raw):
+def verified_manifest_bytes(raw):
     manifest = json.loads(raw)
     descriptor = {key: value for key, value in manifest.items() if key != "version"}
     if manifest["version"] != signature(descriptor):
@@ -59,9 +69,15 @@ def _members(manifest):
     }
 
 
+def _verify_inventory(manifest, names):
+    if manifest.get("contract") and set(names) != {"manifest.json", *_members(manifest)}:
+        raise ValueError("Walking artifact member inventory differs from its manifest.")
+
+
 def _lineage(manifest, read):
     entry = manifest.get("lineage")
     if entry is None:
+        validate_contract(manifest, None, verified_manifest_bytes)
         return None
     if entry["schema_version"] != 1 or entry["files"].keys() != {RECORD, SOURCE}:
         raise ValueError("Unsupported artifact lineage schema.")
@@ -76,6 +92,7 @@ def _lineage(manifest, read):
     ):
         raise ValueError("Artifact provenance descriptor mismatch.")
     _validate_upstream(record)
+    validate_contract(manifest, record, verified_manifest_bytes)
     return record
 
 
@@ -85,6 +102,19 @@ def _validate_upstream(record):
         if item["kind"] != "bundle":
             continue
         upstream = item["upstream_provenance"]
+        exact = item.get("manifest_json")
+        if exact is not None:
+            raw = exact.encode()
+            manifest = verified_manifest_bytes(raw)
+            if (
+                _hash(raw) != item["manifest_sha256"]
+                or manifest["version"] != item["version"]
+                or _members(manifest) != item["files"]
+                or bool(manifest.get("lineage")) != (upstream is not None)
+                or (upstream is not None and manifest["lineage"]["status"] != upstream["status"])
+            ):
+                raise ValueError("Upstream manifest identity or inventory mismatch.")
+            validate_contract(manifest, upstream, verified_manifest_bytes)
         if upstream is None:
             if RECORD in item["files"]:
                 raise ValueError("A captured upstream provenance record is missing.")
@@ -127,16 +157,29 @@ def file_evidence(role, path, *, expected=None, name=None):
     )
 
 
-def bundle_evidence(role, directory, manifest, manifest_sha256):
+def bundle_evidence(role, directory, manifest, manifest_sha256, *, exact=False):
     directory = Path(directory).resolve()
+    _verify_inventory(manifest, (member.name for member in directory.iterdir()))
     record = _lineage(manifest, lambda name: safe_file(directory, name).read_bytes())
     if (
         record is not None
         and checksum(safe_file(directory, SOURCE)) != record["producer"]["snapshot_sha256"]
     ):
         raise ValueError("Artifact producer source snapshot checksum mismatch.")
+    raw_manifest = {}
+    if exact:
+        if record and record["producer"].get("loaded_modules"):
+            verify_execution_snapshot(safe_file(directory, SOURCE).read_bytes(), record["producer"])
+        raw = safe_file(directory, "manifest.json").read_bytes()
+        if _hash(raw) != manifest_sha256 or verified_manifest_bytes(raw) != manifest:
+            raise ValueError("Upstream manifest changed while capturing its identity.")
+        raw_manifest["manifest_json"] = raw.decode()
+        for name, receipt in manifest["files"].items():
+            if safe_file(directory, name).stat().st_size != receipt["bytes"]:
+                raise ValueError(f"Artifact byte count mismatch: {name}.")
     return InputEvidence(
         {
+            **raw_manifest,
             "role": role,
             "kind": "bundle",
             "version": manifest["version"],
@@ -173,8 +216,11 @@ def _git(*args):
         return None
 
 
-def _producer():
+def _producer(extra=None):
     files = _producer_files()
+    if extra is not None:
+        root, _, _, paths = extra
+        files.update({path.relative_to(root).as_posix(): data for path, data in paths.items()})
     buffer = BytesIO()
     with ZipFile(buffer, "w") as archive:
         for name, payload in files.items():
@@ -206,7 +252,7 @@ def _producer():
 class ArtifactRun:
     """Save run-specific evidence separately from deterministic bundle content."""
 
-    def __init__(self, directory, entry_point):
+    def __init__(self, directory, entry_point, *, contract=None, command=(), source_paths=()):
         self.directory = Path(directory) / "provenance-runs"
         self.run_id = uuid4().hex
         self.entry_point = entry_point
@@ -214,18 +260,41 @@ class ArtifactRun:
         self.output = None
         self.inputs = []
         self.effective = None
-        self.snapshot, self.producer, self.source_hashes = _producer()
+        self.contract = contract
+        self.extra_sources = (
+            capture_repository(_PACKAGE, source_paths, required=bool(contract))
+            if contract or command
+            else None
+        )
+        self.execution = {"argv": list(command)} if self.extra_sources is not None else {}
+        self.snapshot, self.producer, self.source_hashes = _producer(self.extra_sources)
 
     def add(self, *inputs):
         self.inputs.extend(inputs)
 
-    def publish(self, stage, descriptor, *, settings, file_names=None, gaps=()):
+    def publish(self, stage, descriptor, *, settings, file_names=None, gaps=(), validation=None):
         self.effective = settings
         for item in self.inputs:
             item.verify()
-        if self.source_hashes != {
-            name: _hash(payload) for name, payload in _producer_files().items()
-        }:
+        files = {
+            _PACKAGE.parent / name: (name, payload) for name, payload in _producer_files().items()
+        }
+        if self.extra_sources is not None:
+            root, commit, dirty, paths = self.extra_sources
+            verify_revision(root, commit)
+            files.update(
+                {path: (path.relative_to(root).as_posix(), path.read_bytes()) for path in paths}
+            )
+            self.producer.update(
+                git_commit=commit,
+                worktree_dirty=dirty,
+                snapshot_scope="package sources, participating experiment scripts and backend lock/configuration",
+                lock_sha256=self.source_hashes["backend/uv.lock"],
+                python_executable_sha256=checksum(Path(sys.executable)),
+                native=native_environment(),
+                loaded_modules=attest_loaded(files),
+            )
+        if self.source_hashes != {name: _hash(payload) for name, payload in files.values()}:
             raise ValueError("Producer source changed during artifact preparation.")
         gaps = [
             *gaps,
@@ -237,17 +306,24 @@ class ArtifactRun:
             ),
         ]
         status = "partial" if gaps else "recorded"
-        payload = _json(
-            {
-                "schema_version": 1,
-                "stage": self.entry_point,
-                "status": status,
-                "gaps": gaps,
-                "producer": self.producer,
-                "settings": settings,
-                "inputs": [item.record for item in self.inputs],
-            }
-        )
+        record = {
+            "schema_version": 1,
+            "stage": self.entry_point,
+            "status": status,
+            "gaps": gaps,
+            "producer": self.producer,
+            "settings": settings,
+            "inputs": [item.record for item in self.inputs],
+        }
+        if self.execution:
+            record["execution"] = self.execution
+        if self.contract:
+            record.update(contract=self.contract, validation=validation)
+            descriptor = {**descriptor, "contract": self.contract}
+            (stage / "validation.json").write_bytes(_json(validation))
+        if self.extra_sources is not None:
+            verify_execution_snapshot(self.snapshot, self.producer)
+        payload = _json(record)
         (stage / SOURCE).write_bytes(self.snapshot)
         (stage / RECORD).write_bytes(payload)
         files = {RECORD: _hash(payload), SOURCE: self.producer["snapshot_sha256"]}
@@ -255,6 +331,7 @@ class ArtifactRun:
             stage,
             {**descriptor, "lineage": {"schema_version": 1, "status": status, "files": files}},
             file_names=file_names,
+            validate=lambda manifest: _lineage(manifest, lambda name: (stage / name).read_bytes()),
         )
         path = stage.parent / artifact / "manifest.json"
         verified = verify_artifact(path.parent)
@@ -264,6 +341,43 @@ class ArtifactRun:
             "lineage_status": status,
         }
         return artifact
+
+    def _execution_receipt(self):
+        output_root = self.directory.parent
+        if self.entry_point in {"study-pedestrian-candidates", "study-pedestrian-demand"}:
+            output_root = output_root.parent
+        arguments = {
+            "<output-root>": str(output_root),
+        }
+        for item in self.inputs:
+            path = item.checks[0][0]
+            role = item.record["role"]
+            if role in {"study", "H", "walking_network"}:
+                label = {
+                    "study": "<study-directory>",
+                    "H": "<H-bundle>",
+                    "walking_network": "<network-bundle>",
+                }[role]
+                arguments[label] = str(path.parent)
+            elif role == "municipal_boundaries":
+                arguments["<municipal-boundaries>"] = str(path)
+            elif role in {"sae", "walking_rates"}:
+                arguments["<walking-rate-source>"] = str(path)
+        return {
+            **self.execution,
+            "resolved_argv": [
+                sys.executable,
+                *(arguments.get(token, token) for token in self.execution["argv"][1:]),
+            ],
+            "cwd": str(Path.cwd()),
+            "input_paths": [[str(path) for path, _ in item.checks] for item in self.inputs],
+            "output_root": str(output_root),
+            "environment_overrides": (
+                {"UAS_DATA_DIR": str(output_root)}
+                if self.entry_point == "study-pedestrian-demand"
+                else {}
+            ),
+        }
 
     def finish(self, status, error=None):
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -280,6 +394,7 @@ class ArtifactRun:
                     "settings": self.effective,
                     "inputs": [item.record for item in self.inputs],
                     "output": self.output,
+                    **({"execution": self._execution_receipt()} if self.execution else {}),
                 },
                 stream,
                 indent=2,
@@ -290,8 +405,8 @@ class ArtifactRun:
 
 
 @contextmanager
-def artifact_run(directory, entry_point):
-    run = ArtifactRun(directory, entry_point)
+def artifact_run(directory, entry_point, **options):
+    run = ArtifactRun(directory, entry_point, **options)
     try:
         yield run
     except BaseException as exc:
@@ -301,18 +416,47 @@ def artifact_run(directory, entry_point):
         run.finish("success")
 
 
-def _verify(read, digest):
+def measure_payload(stream):
+    digest = sha256()
+    size = 0
+    with stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            size += len(chunk)
+    return digest.hexdigest(), size
+
+
+def _verify(read, open_payload, names):
     raw = read("manifest.json")
-    manifest = _manifest(raw)
+    manifest = verified_manifest_bytes(raw)
+    _verify_inventory(manifest, names)
     record = _lineage(manifest, read)
     for name, expected in _members(manifest).items():
-        if digest(name) != expected:
+        digest, size = measure_payload(open_payload(name))
+        if digest != expected:
             raise ValueError(f"Artifact checksum mismatch: {name}.")
+        if name in manifest["files"] and size != manifest["files"][name]["bytes"]:
+            raise ValueError(f"Artifact byte count mismatch: {name}.")
+    if record and record["producer"].get("loaded_modules"):
+        verify_execution_snapshot(read(SOURCE), record["producer"])
     return {
         "version": manifest["version"],
         "manifest_sha256": _hash(raw),
         "lineage_status": "unverified" if record is None else record["status"],
         "provenance": record,
+        **(
+            {
+                "verification": {
+                    "byte_integrity": "verified",
+                    "required_lineage": "verified",
+                    "producer_attribution": "recorded",
+                    "numerical_reproducibility": "not_tested",
+                    "bitwise_reproducibility": "not_tested",
+                }
+            }
+            if manifest.get("contract")
+            else {}
+        ),
     }
 
 
@@ -324,7 +468,8 @@ def verify_artifact(path, *, receipt=None):
             raise ValueError("A delivery receipt requires a ZIP artifact.")
         return _verify(
             lambda name: safe_file(path, name).read_bytes(),
-            lambda name: checksum(safe_file(path, name)),
+            lambda name: safe_file(path, name).open("rb"),
+            (member.name for member in path.iterdir()),
         )
     try:
         with ZipFile(path) as archive:
@@ -332,11 +477,7 @@ def verify_artifact(path, *, receipt=None):
             if len(set(names)) != len(names):
                 raise ValueError("Artifact ZIP contains duplicate names.")
 
-            def digest(name):
-                with archive.open(name) as stream:
-                    return file_digest(stream, "sha256").hexdigest()
-
-            verified = _verify(archive.read, digest)
+            verified = _verify(archive.read, archive.open, names)
     except BadZipFile as exc:
         raise ValueError("Invalid artifact ZIP.") from exc
     if receipt is not None:

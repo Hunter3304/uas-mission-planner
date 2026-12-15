@@ -8,8 +8,10 @@ from random import Random
 
 from uas_planner.core.pedestrian_exposure import (
     CANDIDATE_SELECTION_STRATEGY,
+    different_walking_anchor,
     nearby_destinations,
     validate_destination_limit,
+    walking_neighbors,
 )
 
 STRATEGIES = ("knn", "stratified")
@@ -86,8 +88,12 @@ class StratifiedDestinations:
     def __init__(self, graph, parameters):
         self.nodes = sorted(graph)
         self.indexes = {node: index for index, node in enumerate(self.nodes)}
+        self.graph = graph
         self.adjacency = [
-            [(self.indexes[other], edge["length"]) for other, edge in graph[node].items()]
+            [
+                (self.indexes[other], length, pred)
+                for other, length, pred in walking_neighbors(graph, node)
+            ]
             for node in self.nodes
         ]
         self.walk_limit_m = parameters["walk_limit_m"]
@@ -102,7 +108,7 @@ class StratifiedDestinations:
             self.capacities = [destination_nodes.get(node, 0) for node in self.nodes]
         start = self.indexes[origin]
         distances = [inf] * len(self.nodes)
-        parents = [-1] * len(self.nodes)
+        parents = [None] * len(self.nodes)
         distances[start] = 0.0
         queue = [(0.0, start)]
         bands = [[] for _ in QUOTA_PERCENT]
@@ -111,13 +117,17 @@ class StratifiedDestinations:
             if distance != distances[node]:
                 continue
             capacity = self.capacities[node]
-            if capacity and node != start:
+            if (
+                capacity
+                and (distance > 0 or not self.graph.is_multigraph())
+                and different_walking_anchor(self.graph, origin, self.nodes[node])
+            ):
                 bands[bisect_right(self.boundaries, distance)].append((distance, node, capacity))
-            for other, length in self.adjacency[node]:
+            for other, length, predecessor in self.adjacency[node]:
                 reached = distance + length
                 if reached <= self.walk_limit_m and reached < distances[other]:
                     distances[other] = reached
-                    parents[other] = node
+                    parents[other] = (node, predecessor)
                     heappush(queue, (reached, other))
         return self.sample(origin, start, bands, parents, max_destinations)
 
@@ -134,8 +144,7 @@ class StratifiedDestinations:
         for _, node, _ in sampled:
             current = self.nodes[node]
             while node != start and current not in previous:
-                node = parents[node]
-                parent = self.nodes[node]
-                previous[current] = parent
-                current = parent
+                node, predecessor = parents[node]
+                previous[current] = predecessor
+                current = self.nodes[node]
         return candidates, previous
