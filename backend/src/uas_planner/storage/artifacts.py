@@ -63,7 +63,7 @@ def staging_directory(logbook_directory, collection):
         raise LogbookError(f"Artifact storage failed: {exc}") from exc
 
 
-def publish_bundle(staging, metadata, *, file_names=None):
+def publish_bundle(staging, metadata, *, file_names=None, verify_payloads=False):
     paths = (
         staging.glob("*.parquet") if file_names is None else (staging / name for name in file_names)
     )
@@ -83,6 +83,11 @@ def publish_bundle(staging, metadata, *, file_names=None):
         manifest_path = final / "manifest.json"
         if not manifest_path.is_file() or manifest_path.read_bytes() != payload:
             raise
+    if verify_payloads:
+        for name, receipt in files.items():
+            path = final / name
+            if path.stat().st_size != receipt["bytes"] or checksum(path) != receipt["sha256"]:
+                raise LogbookError(f"Published artifact payload checksum mismatch: {name}.")
     return version
 
 
@@ -99,10 +104,16 @@ def bundle_reference(logbook_directory, collection, version):
         manifest_version = manifest.pop("version")
         if manifest_version != version or signature(manifest) != version:
             raise LogbookError(f"Route artifact manifest does not match version {version}.")
+        verify_bytes = manifest.get("schema_version") in (2, 3) and manifest.get("type") in {
+            "flight_graph",
+            "flight_route_assessment",
+        }
         for name, metadata in manifest["files"].items():
             file = (path.parent / name).resolve()
             if file.parent != path.parent or file.stat().st_size != metadata["bytes"]:
                 raise LogbookError(f"Missing or incomplete route artifact {name}.")
+            if verify_bytes and checksum(file) != metadata["sha256"]:
+                raise LogbookError(f"Route artifact payload checksum mismatch: {name}.")
         return {
             "version": version,
             "manifest_path": relative.as_posix(),

@@ -1,0 +1,52 @@
+{
+  "base_commit": "2862ed55098797f5fac487b105a1320344966591",
+  "changed_files": {
+    "backend/src/uas_planner/acquisition/arrival_aware_replay.py": "72fe3839b3ded19c20b49c657c3ed2d85a50c024d158227f3dc2259f1757e12f",
+    "backend/src/uas_planner/storage/artifacts.py": "2948e785aec5abab43ba2fe28cc02b3caef3a658d2561f473442b58c25eef9c0",
+    "backend/src/uas_planner/cli.py": "a48aff7165e74580f62e146bd18f29e73c34d9e97c0748c3a463631bc2d56e61",
+    "backend/src/uas_planner/storage/flight_graph_bundle.py": "5d190d864e6e9ce0c9f8a3dec7795f84967b1074cc38a350f0eb32d661c1ce8a",
+    "backend/src/uas_planner/acquisition/flight_graph_compatibility.py": "0d21f2c9ae4d884e70f6a7b28a1d0f42f3eb40438e177e66e95353b2ae0e9b02",
+    "backend/src/uas_planner/core/flight_interval.py": "354d46c23e68f0d01f9619ee590a14969bda73e21afd43d422636d9a561dd998",
+    "backend/src/uas_planner/core/flight_solve.py": "eb0d68cfc286797f8d1947019d6b9a11713e83b6a3c2d64819570f0430acebbe",
+    "backend/src/uas_planner/core/full_horizon_graph.py": "40a9d7748de5fac4349a37d80013da85343499962e8741eeca7971130a3dd37b",
+    "backend/src/uas_planner/core/regional_routing.py": "39fecf0a48ed88ff55ea25e783b2148133c4440abf46af10847d24e790421e43",
+    "backend/tests/test_flight_graph_bundle.py": "c9a46922ec4655fa947cf416928775009995ed36e62c25576f45cd185a78b5a1",
+    "backend/tests/test_flight_interval.py": "698d896035851953d29bfc7b80c460a4ecb6af2364121ab16ac7fb1a03d103ac"
+  },
+  "wp1.5_evidence_index_sha256": "093c5ce21cb9ace75ba3b4495a628d38bcf83649aad80387878fe7b5a905d8b6",
+  "artifacts": {
+    "full-horizon": {
+      "version": "d1345cd46d93eaa638b3ed961ba0a975659e18b3df460e367a4a28a25db22042",
+      "manifest_sha256": "eb6d0017369998a146011bbd3612d82c019e1ee1f08918ee4904c4b556bc4f3d"
+    },
+    "complete-route": {
+      "version": "167fe01b34749e2198e374dee1e3a852bcfdef45c6ea2f7c9e77dee527af9920",
+      "manifest_sha256": "543a0d38a164d4cdbb1f392a49e43fcab4e53587fc6cff75dd09e5359d853d38"
+    },
+    "search-snapshot": {
+      "version": "02afbb76c65f5585a42137c6a560bdda42f5f656b625bc4f4143465601f78fdd",
+      "manifest_sha256": "6fe8c41a4543734a6928c8b0062d60e07822b25b80233049f5e69cd1b5f24d09"
+    },
+    "exposure-zero": {
+      "version": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417",
+      "manifest_sha256": "7b7f0dbaa5854e86fa4b963c3429f061c8d53c95919afafbd4f0f3f099915e46"
+    }
+  },
+  "implementation": "0.3.0+sha256:53f6eb6e12f87363ee4bac962ddab220dc7014e25397defc6e85e9c8417eac47",
+  "synthetic_acceptance_pin": "7c130cab1f7271e5e23e3f0a09a84a3f96efad61f02fca825178b96d63272c76",
+  "implementation_patch_sha256": "d839fe423babc55ed3572c1fa4b0628ae9a7c257b0bb295261ecac163a2e888b",
+  "receipts": {
+    "focused": {
+      "passed": 72,
+      "skipped": 1,
+      "failed": 0,
+      "sha256": "01884d56d8f05eeff3e3ce29666bc29885c8fd788b5b65929cd9f22a4045e547"
+    },
+    "backend": {
+      "passed": 513,
+      "skipped": 15,
+      "failed": 0,
+      "sha256": "d53e9b855006d7d2b56c99d2a6b1f763ba65c9ceda6e1d93fc11ef248e52c690"
+    }
+  }
+}

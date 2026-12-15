@@ -14,7 +14,14 @@ from uas_planner.core.flight_graph import (
     nominal_flight_parameters,
     nominal_traversal,
 )
-from uas_planner.core.flight_interval import REQUEST_SECONDS, timestamp_after
+from uas_planner.core.flight_interval import (
+    REQUEST_SECONDS,
+    bind_route_evaluation,
+    interval_contains,
+    interval_of,
+    measured_route_length,
+    route_interval,
+)
 from uas_planner.core.geodata import signature
 from uas_planner.core.grid import MAX_GRID_CELLS, validate_cell_size
 from uas_planner.core.mid_profiles import departure_window, window_metadata
@@ -204,11 +211,16 @@ class RegionalPlanner:
                     break
         return grid
 
-    def plan(
+    def plan(self, start_id, end_id, **controls):
+        """Return a route only after validating its complete cruise interval."""
+        return self._plan(start_id, end_id, provisional=False, **controls)
+
+    def _plan(
         self,
         start_id,
         end_id,
         *,
+        provisional,
         cell_m=250,
         algorithm="astar",
         objective="risk",
@@ -543,17 +555,13 @@ class RegionalPlanner:
         if result["status"] == "success":
             result.pop("message", None)
             path = result["geometry"]["coordinates"]
+            evaluation = self.check(path, planning_mode)
             valid = (
                 path[0] == endpoints["start"]
                 and path[-1] == endpoints["end"]
-                and self.check(path, planning_mode)["state"] == "permitted"
+                and evaluation["state"] == "permitted"
             )
-            length = sum(
-                hypot(*(b[i] - a[i] for i in (0, 1)))
-                for a, b in zip(
-                    [self.forward(*p) for p in path], [self.forward(*p) for p in path][1:]
-                )
-            )
+            length = measured_route_length(result["geometry"])
             valid &= isclose(length, result["length_m"], rel_tol=1e-7, abs_tol=1e-6)
             if pedestrian:
                 checked = model.independently_score(path)
@@ -579,18 +587,54 @@ class RegionalPlanner:
                         )
             else:
                 valid &= isclose(length, result["objective_cost"], rel_tol=1e-7, abs_tol=1e-6)
-            result["independent_validation"] = bool(valid)
-            if not valid:
+            short_interval = False
+            if valid:
+                scenario = self.constraints.scenario
+                assessed = interval_of(scenario)
+                required = route_interval(scenario, length)
+                short_interval = not interval_contains(assessed, required)
+                result["timing"] = {
+                    "mode": "automatic" if provisional else "explicit",
+                    "assessment_scope": (
+                        "provisional"
+                        if provisional
+                        else "interval_only"
+                        if short_interval
+                        else "complete_route"
+                    ),
+                    "departure": required["mission_start"],
+                    "estimated_arrival": required["mission_end"],
+                    "estimated_interval": required,
+                    "assessed_interval": assessed,
+                    "cruise_time_s": result["length_m"] / scenario["speed_m_s"],
+                    "cruise_only": True,
+                }
+            result["independent_validation"] = bool(
+                valid and not provisional and not short_interval
+            )
+            if not valid or (short_interval and not provisional):
                 result.update(
-                    status="computational_failure",
+                    status="insufficient_assessment_interval"
+                    if short_interval
+                    else "computational_failure",
                     geometry=None,
                     length_m=None,
                     risk_length_cost=None,
                     population_length_cost=None,
                     objective_cost=None,
-                    message="Independent route validation failed.",
+                    solution_kind="none",
+                    message=(
+                        "Required cruise arrival exceeds the supplied assessment interval."
+                        if short_interval
+                        else "Independent route validation failed."
+                    ),
                 )
                 result.update({field: None for field in getattr(model, "component_fields", ())})
+                if short_interval:
+                    result.pop("nodes", None)
+                    result.pop("edge_ids", None)
+                if pedestrian:
+                    result[EXPOSURE_FIELD] = None
         result["final_validation_ms"] = (perf_counter() - validation_started) * 1000
         if objective == "distance" or pedestrian:
             result["risk_length_cost"] = None
@@ -682,7 +726,7 @@ class RegionalPlanner:
         length = result["length_m"]
         result["cruise_time_s"] = length / scenario["speed_m_s"] if length is not None else None
         if pedestrian and length is not None:
-            arrival = departure_window(timestamp_after(scenario, result["cruise_time_s"]))
+            arrival = departure_window(result["timing"]["estimated_arrival"])
             result["pedestrian_exposure"].update(
                 assessment="assessed",
                 arrival_window=window_metadata(arrival),
@@ -719,6 +763,8 @@ class RegionalPlanner:
                 if planning_mode == "conservative"
                 else 0
             )
+        if result.get("independent_validation") and result["status"] == "success":
+            bind_route_evaluation(result, evaluation)
         result["runtime_ms"] = (perf_counter() - started) * 1000
         return result
 
@@ -807,6 +853,7 @@ def _plan_regional_route(
                 "runtime_ms": max(0, (perf_counter() - started) * 1000 - source_ms),
                 **{field: None for field in FIELDS + ("fused_risk_length_cost",)},
             }
+            result.pop("timing", None)
     finally:
         planner.constraints.terrain.close()
     result["source_preparation_ms"] = source_ms

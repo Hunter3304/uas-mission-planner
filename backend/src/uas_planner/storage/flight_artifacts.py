@@ -17,8 +17,13 @@ def record_graph(directory, graph, inputs):
     import pyarrow as pa
 
     positions, edges, excluded, coordinates, grid, model = graph
-    scenario = (
-        grid.get("effective_scenario") or inputs.get("effective_scenario") or inputs.get("scenario")
+    search_scenario = grid.get("effective_scenario") or grid.get("assumptions")
+    scenario = search_scenario or inputs.get("effective_scenario") or inputs.get("scenario")
+    interval_keys = ("mission_start", "mission_end")
+    assessed_interval = (
+        {key: search_scenario[key] for key in interval_keys}
+        if search_scenario and all(key in search_scenario for key in interval_keys)
+        else None
     )
     speed, power = nominal_flight_parameters(scenario or grid.get("assumptions") or {})
     flight_edges = {edge.edge_id: edge for edge in grid.get("_flight_edges", ())}
@@ -145,6 +150,8 @@ def record_graph(directory, graph, inputs):
                 "constraints": grid.get("assumptions"),
                 "source_versions": grid.get("evidence_sources"),
                 "scenario": scenario,
+                "assessment_scope": "search_snapshot",
+                "assessed_interval": assessed_interval,
                 "nominal_flight_parameters": {"speed_m_s": speed, "cruise_power_w": power},
                 "dataset_id": inputs.get("dataset_id"),
                 "terrain_id": inputs.get("terrain_id"),

@@ -141,7 +141,7 @@ def corridor_cells_and_edges(boundary, cell_m, check, reverse, deadline):
                     "center": center,
                     "center_metric": [point.x, point.y],
                     "geometry": mapping(transform(reverse, polygon)),
-                    "state": check([center]),
+                    "state": check([center]) if check is not None else "unassessed",
                     "reasons": [],
                 }
             )
@@ -156,7 +156,9 @@ def corridor_cells_and_edges(boundary, cell_m, check, reverse, deadline):
                 continue
             other = by_id[other_id]
             state = (
-                check([cell["center"], other["center"]])
+                "unassessed"
+                if check is None
+                else check([cell["center"], other["center"]])
                 if cell["state"] == other["state"] == "permitted"
                 else "unresolved"
                 if "unresolved" in (cell["state"], other["state"])

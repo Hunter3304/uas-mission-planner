@@ -90,7 +90,16 @@ def planner(monkeypatch):
             return [(box(500100, 5800100, 500300, 5800300), {"building": "hospital"}, "building/1")]
 
     monkeypatch.setattr(routing, "RegionalConstraints", FixtureConstraints)
-    result = routing.RegionalPlanner("unused", {"agl_m": 100, "speed_m_s": 30, "clearance_m": 0})
+    result = routing.RegionalPlanner(
+        "unused",
+        {
+            "agl_m": 100,
+            "speed_m_s": 30,
+            "clearance_m": 0,
+            "mission_start": "2026-10-07T08:00:00+02:00",
+            "mission_end": "2026-10-07T08:20:00+02:00",
+        },
+    )
 
     def population(*args, **kwargs):
         from math import ceil, floor

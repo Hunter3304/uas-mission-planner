@@ -157,6 +157,14 @@ def parser():
     arrival.add_argument("--speed-m-s", required=True)
     arrival.add_argument("--distance-budget-m", required=True)
     arrival.add_argument("--label-limit", type=int)
+    arrival.add_argument("--mode", choices=("prospective", "legacy"), default="prospective")
+    arrival.add_argument(
+        "--mission-expectations", type=Path, help="Trusted prospective mission JSON"
+    )
+    arrival.add_argument(
+        "--acceptance-sha256", help="Independently retained acceptance receipt digest"
+    )
+    arrival.add_argument("--duration-limit-s")
     arrival.add_argument("--method", choices=("monotone", "reference"), default="monotone")
     route_score = commands.add_parser(
         "study-pedestrian-score-route", help="Score an existing flight under both exposure policies"
@@ -494,6 +502,7 @@ def main(argv=None):
             return 0
         if args.command == "study-pedestrian-arrival-aware":
             from uas_planner.acquisition.arrival_aware_replay import solve_saved_graph
+            from uas_planner.core.geodata import read_json
 
             result = solve_saved_graph(
                 args.flight_graph,
@@ -503,6 +512,12 @@ def main(argv=None):
                 args.distance_budget_m,
                 label_limit=args.label_limit,
                 method=args.method,
+                mode=args.mode,
+                duration_limit_s=args.duration_limit_s,
+                acceptance_sha256=args.acceptance_sha256,
+                expected_mission=read_json(args.mission_expectations)
+                if args.mission_expectations
+                else None,
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0

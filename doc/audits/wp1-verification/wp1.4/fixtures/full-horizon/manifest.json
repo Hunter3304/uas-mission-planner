@@ -1,0 +1,112 @@
+{
+  "assessment_scope": "fixed_graph_full_horizon",
+  "distance_unit": "m",
+  "files": {
+    "assessment.json": {
+      "bytes": 111702,
+      "sha256": "c52135797c3363106f074a17d18d83f0ad9fdd05dc11e65543f582e0020864d9"
+    }
+  },
+  "graph_status": "ready",
+  "implementation": "0.3.0+sha256:0ba67f7eac36c75063e2311375e85b1a41023f5540d3fce41e33bdceefdf06e2",
+  "mission": {
+    "assessment_identity": "865191b4934c22d68b137c09157d981fa70682a3259253b93064c2db44c9ce81",
+    "assessment_scope": "fixed_graph_full_horizon",
+    "assessments": [
+      {
+        "assessed_interval": {
+          "mission_end": "2026-10-07T10:00:20+02:00",
+          "mission_start": "2026-10-07T10:00:00+02:00"
+        },
+        "constraint_provenance": {
+          "model_signature": "4a5f85956b8583b7579b79dc38ce8e6443be25a789568c264ee57778c9980d60",
+          "restriction_coverage": {
+            "reason": "Synthetic coverage remains unverified",
+            "status": "unverified"
+          },
+          "restrictions_rules_version": "synthetic-restrictions",
+          "scenario": {
+            "agl_m": 100,
+            "clearance_m": 0,
+            "mission_end": "2026-10-07T10:00:20+02:00",
+            "mission_start": "2026-10-07T10:00:00+02:00",
+            "scenario": "civil",
+            "speed_m_s": 30
+          },
+          "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+          "terrain_signature": "synthetic-terrain-signature"
+        },
+        "planning_mode": "conservative",
+        "required_interval": {
+          "mission_end": "2026-10-07T10:00:20+02:00",
+          "mission_start": "2026-10-07T10:00:00+02:00"
+        },
+        "restriction_evidence_identity": "6c0992c54c712f191aaacbe37202445a2bc6e342385fc3501cb0ebb1a94162f1"
+      },
+      {
+        "assessed_interval": {
+          "mission_end": "2026-10-07T10:00:50+02:00",
+          "mission_start": "2026-10-07T10:00:30+02:00"
+        },
+        "constraint_provenance": {
+          "model_signature": "209155a6295d918a1c759503f21a71b40dba5d0ba070858a75475e5046440e56",
+          "restriction_coverage": {
+            "reason": "Synthetic coverage remains unverified",
+            "status": "unverified"
+          },
+          "restrictions_rules_version": "synthetic-restrictions",
+          "scenario": {
+            "agl_m": 100,
+            "clearance_m": 0,
+            "mission_end": "2026-10-07T10:00:50+02:00",
+            "mission_start": "2026-10-07T10:00:30+02:00",
+            "scenario": "civil",
+            "speed_m_s": 30
+          },
+          "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+          "terrain_signature": "synthetic-terrain-signature"
+        },
+        "planning_mode": "conservative",
+        "required_interval": {
+          "mission_end": "2026-10-07T10:00:50+02:00",
+          "mission_start": "2026-10-07T10:00:30+02:00"
+        },
+        "restriction_evidence_identity": "6c0992c54c712f191aaacbe37202445a2bc6e342385fc3501cb0ebb1a94162f1"
+      }
+    ],
+    "cell_size_m": 100.0,
+    "connector_radius_m": 200.0,
+    "duration_model": "constant_speed_cruise_only",
+    "effective_duration_s": "20",
+    "endpoint_ids": {
+      "end": "b",
+      "start": "a"
+    },
+    "endpoint_overrides": {},
+    "endpoints": {
+      "end": [
+        9.005505774952184,
+        52.35231606621141
+      ],
+      "start": [
+        9.000367051664394,
+        52.35231619389875
+      ]
+    },
+    "maximum_distance_m": 600,
+    "maximum_duration_s": null,
+    "planning_mode": "conservative",
+    "source_identities": {
+      "restrictions_rules_version": "synthetic-restrictions",
+      "study_manifest_sha256": "501adaa59b9f05dd08fd90cbe1a2289f836988561f8ad52bc06411bbbe57978b",
+      "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+      "terrain_signature": "synthetic-terrain-signature"
+    },
+    "speed_m_s": 30
+  },
+  "node_crs": "EPSG:25832",
+  "schema_version": 2,
+  "shortest_distance_m": 354.95097567976484,
+  "type": "flight_graph",
+  "version": "8eb19e226b64a40b4ec5dc6ac73c91dccab9b4e2bce1a55eed1b6a56a06751fa"
+}

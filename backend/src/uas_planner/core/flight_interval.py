@@ -2,7 +2,8 @@
 
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
-from math import ceil, hypot, isfinite
+from fractions import Fraction
+from math import ceil, fsum, hypot, isfinite
 from time import perf_counter
 from zoneinfo import ZoneInfo
 
@@ -17,18 +18,118 @@ MAX_PASSES = 3
 REQUEST_SECONDS = 300  # Regional browser requests allow 10 s for response/transfer overhead.
 
 
+def utc_instant(value):
+    instant = datetime.fromisoformat(value)
+    if instant.utcoffset() is None:
+        raise ValueError("Mission timestamps require an explicit UTC offset.")
+    return instant.astimezone(timezone.utc)
+
+
 def timestamp_after(scenario, seconds):
-    """Round elapsed time upwards to a microsecond, then format in the declared zone."""
-    if not isfinite(seconds) or not 0 <= seconds <= 86400:
-        raise ValueError("Automatic cruise duration must be finite and within 24 hours.")
-    start = datetime.fromisoformat(scenario["mission_start"])
-    if start.tzinfo is None:
-        raise ValueError("Departure requires an explicit UTC offset.")
+    """Round elapsed time upwards to a microsecond in the declared timezone."""
+    if not isfinite(seconds) or seconds < 0:
+        raise ValueError("Elapsed mission duration must be finite and nonnegative.")
+    start = utc_instant(scenario["mission_start"])
     return (
-        (start.astimezone(timezone.utc) + timedelta(microseconds=ceil(seconds * 1_000_000)))
+        (start + timedelta(microseconds=ceil(Fraction(str(seconds)) * 1_000_000)))
         .astimezone(ZoneInfo(scenario.get("timezone", "Europe/Berlin")))
         .isoformat()
     )
+
+
+def mission_interval(scenario, seconds):
+    return {
+        "mission_start": scenario["mission_start"],
+        "mission_end": timestamp_after(scenario, seconds),
+    }
+
+
+def stored_rational(value):
+    """Use the exact decimal spelling of a stored numeric value."""
+    return Fraction(str(value))
+
+
+def cruise_duration(length_m, speed_m_s):
+    if not isfinite(length_m) or length_m < 0 or not isfinite(speed_m_s) or speed_m_s <= 0:
+        raise ValueError(
+            "Cruise requires a finite nonnegative distance and a finite positive speed."
+        )
+    return stored_rational(length_m) / stored_rational(speed_m_s)
+
+
+def route_interval(scenario, length_m):
+    return mission_interval(scenario, cruise_duration(length_m, scenario["speed_m_s"]))
+
+
+def measured_route_length(geometry):
+    """Project GeoJSON longitude/latitude to EPSG:25832 and sum segment lengths."""
+    if geometry.get("type") != "LineString" or len(geometry["coordinates"]) < 2:
+        raise ValueError("A route receipt requires a geographic LineString.")
+    coordinates = geometry["coordinates"]
+    query_geometry(coordinates)
+    forward = Transformer.from_crs(4326, 25832, always_xy=True).transform
+    points = [forward(*point) for point in coordinates]
+    return fsum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
+
+
+def route_evaluation_identity(result, report):
+    return signature(
+        {
+            "geometry_crs": "EPSG:4326",
+            "metric_crs": "EPSG:25832",
+            "geometry": result["geometry"],
+            "mission": result["mission"],
+            "catalog_endpoints": result["catalog_endpoints"],
+            "endpoint_overrides": result["endpoint_overrides"],
+            "assessed_interval": result["timing"]["assessed_interval"],
+            "policy": result["controls"]["planning_mode"],
+            "provenance": result["provenance"],
+            "report": report,
+        }
+    )
+
+
+def bind_route_evaluation(result, report):
+    result["route_evaluation"] = {
+        "geometry_crs": "EPSG:4326",
+        "metric_crs": "EPSG:25832",
+        "report": report,
+        "identity": route_evaluation_identity(result, report),
+    }
+
+
+def admissible_duration(scenario, *, maximum_distance_m=None, maximum_duration_s=None):
+    """Return the tighter exact limit on constant-speed cruise without waiting."""
+    limits = []
+    if maximum_distance_m is not None:
+        distance = stored_rational(maximum_distance_m)
+        if distance < 0:
+            raise ValueError("Maximum distance must be nonnegative.")
+        limits.append(cruise_duration(distance, scenario["speed_m_s"]))
+    if maximum_duration_s is not None:
+        limit = stored_rational(maximum_duration_s)
+        if limit < 0:
+            raise ValueError("Maximum duration must be nonnegative.")
+        limits.append(limit)
+    if not limits:
+        raise ValueError("Supply a physical distance or duration limit.")
+    return min(limits)
+
+
+def admissible_interval(scenario, *, maximum_distance_m=None, maximum_duration_s=None):
+    """Return the envelope for hard limits on constant-speed cruise without waiting."""
+    return mission_interval(
+        scenario,
+        admissible_duration(
+            scenario, maximum_distance_m=maximum_distance_m, maximum_duration_s=maximum_duration_s
+        ),
+    )
+
+
+def interval_contains(assessed, required):
+    start, end = (utc_instant(assessed[key]) for key in ("mission_start", "mission_end"))
+    first, last = (utc_instant(required[key]) for key in ("mission_start", "mission_end"))
+    return start <= first <= last <= end
 
 
 def seed_interval(
@@ -50,7 +151,7 @@ def seed_interval(
     validate_scenario(provisional)
     forward = Transformer.from_crs(4326, 25832, always_xy=True).transform
     a, b = [forward(*point) for point in endpoints]
-    lower_bound = hypot(b[0] - a[0], b[1] - a[1]) / scenario["speed_m_s"]
+    lower_bound = cruise_duration(hypot(b[0] - a[0], b[1] - a[1]), scenario["speed_m_s"])
     provisional["mission_end"] = timestamp_after(scenario, max(0.000001, lower_bound))
     validate_scenario(provisional)
     return provisional
@@ -108,7 +209,9 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
         for number in range(1, MAX_PASSES + 1):
             planner.ensure_deadline()
             remaining = max(0, budget - search_ms / 1000)
-            result = planner.plan(start_id, end_id, **{**controls, "time_budget_s": remaining})
+            result = planner._plan(
+                start_id, end_id, provisional=True, **{**controls, "time_budget_s": remaining}
+            )
             search_ms += result["planner_ms"]
             validation_ms += result.get("final_validation_ms", 0.0)
             preparation_ms += result["preparation_ms"]
@@ -124,16 +227,18 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
             )
             if result["status"] != "success":
                 break
-            duration = result["length_m"] / original["speed_m_s"]
+            duration = cruise_duration(
+                measured_route_length(result["geometry"]), original["speed_m_s"]
+            )
             if not isfinite(duration) or duration > 86400:
                 result = {
                     "status": "duration_limit",
                     "message": "Estimated flight interval exceeds 24 hours.",
                 }
                 break
-            arrival = timestamp_after(original, duration)
-            assessed_end = datetime.fromisoformat(planner.constraints.scenario["mission_end"])
-            if datetime.fromisoformat(arrival) > assessed_end:
+            required = mission_interval(original, duration)
+            arrival = required["mission_end"]
+            if not interval_contains(interval_of(planner.constraints.scenario), required):
                 planner.constraints.expand_interval(arrival)
             planner.ensure_deadline()
             interval_validation_started = perf_counter()
@@ -143,7 +248,9 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
             interval_validation_ms += (perf_counter() - interval_validation_started) * 1000
             passes[-1]["complete_interval_state"] = checked["state"]
             passes[-1]["rechecked_interval"] = interval_of(planner.constraints.scenario)
-            if checked["state"] == "permitted":
+            if checked["state"] == "permitted" and interval_contains(
+                interval_of(planner.constraints.scenario), required
+            ):
                 planner.ensure_deadline()
                 current = planner.constraints.scenario
                 cost_reports = {
@@ -213,15 +320,14 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
                         ),
                     }
                 )
+                result["independent_validation"] = True
                 result["timing"] = {
                     "mode": "automatic",
+                    "assessment_scope": "complete_route",
                     "departure": original["mission_start"],
                     "estimated_arrival": arrival,
-                    "cruise_time_s": duration,
-                    "estimated_interval": {
-                        "mission_start": original["mission_start"],
-                        "mission_end": arrival,
-                    },
+                    "cruise_time_s": float(duration),
+                    "estimated_interval": required,
                     "assessed_interval": interval_of(current),
                     "provisional_interval": initial_interval,
                     "passes": passes,
@@ -230,6 +336,7 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
                     if duration == 0
                     else None,
                 }
+                bind_route_evaluation(result, checked)
                 planner.ensure_deadline()
                 break
             result = None
@@ -237,7 +344,10 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
                 "duration_unstable",
                 "No candidate passed complete-interval validation within three bounded passes.",
             )
-        if result is None or result.get("status") == "success" and "timing" not in result:
+        if result is None or (
+            result["status"] == "success"
+            and result.get("timing", {}).get("assessment_scope") != "complete_route"
+        ):
             result = {"status": status, "message": message}
     except TimeoutError:
         result = {
@@ -278,6 +388,7 @@ def automatic_route(directory, scenario, start_id, end_id, *, terrain_directory=
                 exposure.pop(field, None)
         result["timing"] = {
             "mode": "automatic",
+            "assessment_scope": "interval_only",
             "estimated_arrival": None,
             "estimated_interval": None,
             "cruise_time_s": None,

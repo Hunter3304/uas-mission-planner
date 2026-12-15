@@ -1,0 +1,14 @@
+{
+  "assessment_scope": "complete_route",
+  "files": {
+    "assessment.json": {
+      "bytes": 7023,
+      "sha256": "50b4b0ec6171a4b22066d06461c424e00afee43d0363be282bfee29b2718fa7b"
+    }
+  },
+  "implementation": "0.3.0+sha256:0ba67f7eac36c75063e2311375e85b1a41023f5540d3fce41e33bdceefdf06e2",
+  "schema_version": 2,
+  "search_snapshot_version": "02afbb76c65f5585a42137c6a560bdda42f5f656b625bc4f4143465601f78fdd",
+  "type": "flight_route_assessment",
+  "version": "d81087665ef98a2fa2fea1f3e54c1a66f7a6b4814197cf7a4b52cf28a398dc99"
+}

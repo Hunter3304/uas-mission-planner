@@ -5,6 +5,7 @@ from heapq import heappop, heappush
 from math import hypot
 from time import perf_counter
 
+from uas_planner.core.flight_interval import stored_rational
 from uas_planner.core.validation import nonnegative
 
 MAX_EXPANSIONS = 10002
@@ -59,12 +60,16 @@ def search_graph(
     objective="distance",
     distance_weight=0.1,
     deadline=None,
+    exact_distance=False,
 ):
     """A* or its zero-heuristic Dijkstra oracle; finish on current goal pop."""
     if algorithm not in ("astar", "dijkstra"):
         raise ValueError("Unknown routing algorithm.")
     if objective not in ("distance", "risk"):
         raise ValueError("Unknown graph objective.")
+    if exact_distance and (algorithm != "dijkstra" or objective != "distance"):
+        raise ValueError("Exact physical distance requires distance-only Dijkstra.")
+    zero = stored_rational(0) if exact_distance else 0.0
     scale = 1.0 if objective == "distance" else nonnegative(distance_weight, "Distance weight")
     adjacency = {node: [] for node in positions}
     for edge in edges:
@@ -83,6 +88,8 @@ def search_graph(
             raise ValueError("Edge length is shorter than its metric displacement.")
         if weight + 1e-6 < scale * length:
             raise ValueError("Edge objective is below its distance lower bound.")
+        if exact_distance:
+            weight = length = stored_rational(edge[2])
         adjacency[u].append((v, weight, length))
         adjacency[v].append((u, weight, length))
 
@@ -93,11 +100,11 @@ def search_graph(
                 positions[node][0] - positions[goal][0], positions[node][1] - positions[goal][1]
             )
             if algorithm == "astar"
-            else 0.0
+            else zero
         )
 
-    queue = [(heuristic(start), 0.0, start)]
-    distances, previous, travelled, expanded = {start: 0.0}, {}, {start: 0.0}, 0
+    queue = [(heuristic(start), zero, start)]
+    distances, previous, travelled, expanded = {start: zero}, {}, {start: zero}, 0
     while queue:
         _, distance, node = heappop(queue)
         if distance != distances[node]:
