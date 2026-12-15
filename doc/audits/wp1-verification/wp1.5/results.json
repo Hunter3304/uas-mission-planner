@@ -1,0 +1,160 @@
+{
+  "python": "3.13.16 (main, Sep 30 2026, 18:57:20) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "base": "2862ed55098797f5fac487b105a1320344966591",
+  "phases": {
+    "wp1.1-wp1.2": {
+      "checksum_manifest": "a8218ebb651d6046534971ab6ec202ecaf4c3bfe58da4c3bfa3a81569cdcb85b",
+      "entries": 2,
+      "wp1-f01-f07-focused.xml": {
+        "sha256": "d88fa9a28ff5dbe3d0be8c96d67f4348a326c677cc25091486178861f2a53002",
+        "passed": 85,
+        "skips": {
+          "Optional OMPL absent": 1,
+          "Optional native OMPL absent": 4,
+          "Optional native OMPL unavailable": 1
+        },
+        "failed": 0
+      },
+      "wp1-f01-f07-verification.xml": {
+        "sha256": "b98610ef362e3eb3f7ffedbbdb969abd8445720925867b2f83f8fa226f62708a",
+        "passed": 472,
+        "skips": {
+          "Optional native OMPL absent": 12,
+          "Native OMPL unavailable": 1,
+          "Optional OMPL absent": 1,
+          "Optional native OMPL unavailable": 1
+        },
+        "failed": 0
+      }
+    },
+    "wp1.3": {
+      "checksum_manifest": "fd0380d4094cad2dd5a5b006dcc52b0be9e54b9093341fae1ce36005c66b20f0",
+      "entries": 9,
+      "backend.xml": {
+        "sha256": "be88528dd39cafd1d3f3d3cf9bbbf05448a4ace7217e37c4151b316bbe5e7bc9",
+        "passed": 480,
+        "skips": {
+          "Optional native OMPL absent": 12,
+          "Native OMPL unavailable": 1,
+          "Optional OMPL absent": 1,
+          "Optional native OMPL unavailable": 1
+        },
+        "failed": 0
+      },
+      "focused.xml": {
+        "sha256": "28200bf87f9e0b7f7da0a62611c895af3ba9919386ef277bc77791b338f7dc5e",
+        "passed": 114,
+        "skips": {
+          "Optional OMPL absent": 1,
+          "Optional native OMPL absent": 5,
+          "Optional native OMPL unavailable": 1
+        },
+        "failed": 0
+      }
+    },
+    "wp1.4": {
+      "checksum_manifest": "5775715241f1cdecd947a4bb93373b5ef0d52ad00df1359f07e1203aa524e914",
+      "entries": 26,
+      "backend.xml": {
+        "sha256": "d38daa7b5ca237d127e2bc29f6f629372867e2466ea08d2a73575927dd30085c",
+        "passed": 506,
+        "skips": {
+          "Optional native OMPL absent": 12,
+          "Native OMPL unavailable": 1,
+          "Optional OMPL absent": 1,
+          "Optional native OMPL unavailable": 1
+        },
+        "failed": 0
+      },
+      "focused.xml": {
+        "sha256": "4f32da579f799b3c6d358486280d483322b11b746b9a605c3b007bf8d0190492",
+        "passed": 97,
+        "skips": {
+          "Optional OMPL absent": 1,
+          "Optional native OMPL absent": 4
+        },
+        "failed": 0
+      }
+    }
+  },
+  "patches": {
+    "wp1.4/accepted-wp1.1-wp1.2.patch": "381d742633ce3613b7f9bcdb12e47af8f0fb7e5c0235017e318d04cd3e63137a",
+    "wp1.3/implementation.patch": "0b2b852b709274e99206b9d761dd2f65d872231f928533fe18069f2916816ea2",
+    "wp1.4/implementation.patch": "7a244fac0b7fcf2fefadad5056ddf805b9cc7e2d6414b21910872ed102acbebc"
+  },
+  "files": {
+    "backend/src/uas_planner/acquisition/arrival_aware_replay.py": "8e230d0df1b7ef6c19708dcd968bb49b42ad214d3a1eb590782fdf3343495423",
+    "backend/src/uas_planner/acquisition/flight_graph_compatibility.py": "2d41584eba1b792a7c77d61f483bc7092053f54a7a3a9ef68be2c1808bdaf5d3",
+    "backend/src/uas_planner/cli.py": "9add6ec8939660e6bb39060b5af1e6af56e303c6b0c9bfa545e73666fa6cad30",
+    "backend/src/uas_planner/core/flight_exposure.py": "eb7d7f605da9d662807f376a8eba9d8d0d7cf61e53073cbf98e1908b37701c61",
+    "backend/src/uas_planner/core/flight_graph.py": "fb78a4f483c8528d023c8856d6ebc4be42ca17aa80ebae1be83a2dc97e4fbb51",
+    "backend/src/uas_planner/core/flight_interval.py": "2fd0fd9f89fd52814393eb65de84da284a1f53663ddf18bc8a2a02992fa7d251",
+    "backend/src/uas_planner/core/full_horizon_graph.py": "8775afee71f7d9f7efb327243fc31822f9d0af27d048f6d0592225e5432e018c",
+    "backend/src/uas_planner/core/regional_routing.py": "5dfbc5f904b6b3065a7ec28c3a839ba9af3f31cda3603c53a2adbabd11975987",
+    "backend/src/uas_planner/core/routing.py": "f2a5c91583eff19a783cb6e1cc07f11d3e18c119f55ff9921bcaed8183b35c79",
+    "backend/src/uas_planner/storage/artifacts.py": "d5442d1e84b597ed184221a86929be8fc78c1be4518cc51802421f7d6a7b8bec",
+    "backend/src/uas_planner/storage/flight_artifacts.py": "62091978683432a21704ab319eb6f35d21fb4d0c32930d1c6d9d3dccbc28a526",
+    "backend/src/uas_planner/storage/flight_graph_bundle.py": "5dceb8a73a9bcf8f7aa79c358df1d15c0d164e84c910ea68e3ee9d4c70bb50df",
+    "backend/tests/test_flight_graph_bundle.py": "22c5a8b3c1cdee7f8a95a1da7751366f7bf469c9ac47ebb90c7d40bdb15e303c",
+    "backend/tests/test_flight_interval.py": "ed7929c04e1464afe952a15a5ac99d035898731648fbed0f62b63d27e214b7ba",
+    "backend/tests/test_full_horizon_graph.py": "4d68ea7c52893e1686f640796fdd779ca24b68de7d55eace804223076a5ca137",
+    "backend/tests/test_population_routing.py": "30b4dac74914da18927b669f878b93bb81a511b72d0c1635db6513ce983fc1cb",
+    "backend/tests/test_regional_routing.py": "5341266a61c462f98bf5bb6d7cb4bded6a8164fa2bee119a93955be3097992af"
+  },
+  "package_digest": "0ba67f7eac36c75063e2311375e85b1a41023f5540d3fce41e33bdceefdf06e2",
+  "route": {
+    "length_m": 370.7106781186136,
+    "utc_arrival": "2026-10-07T08:00:12.357023+00:00"
+  },
+  "geometry": {
+    "neighbors": 42,
+    "connectors": 14,
+    "exact_saved_path_m": "354.95097567976481",
+    "graph_shortest_m": "354.95097567976484",
+    "difference_m": "3E-14",
+    "midpoint": "354.950975679764825"
+  },
+  "extension": {
+    "payload_sha256": "c52135797c3363106f074a17d18d83f0ad9fdd05dc11e65543f582e0020864d9",
+    "modified_version": "612ed8995ce7142f2247e97538965f1cec03fc5dde44a93988ae4dc40af4e579",
+    "original_pin": "Graph mission compatibility mismatch: graph_version.",
+    "self_derived_pin": {
+      "verified": true,
+      "assessment_identity": "14c27e3302384ace237cc35ec90a66a66144d1b11c483a80f126b4454d16de7f",
+      "required_interval": {
+        "mission_start": "2026-10-07T10:00:00+02:00",
+        "mission_end": "2026-10-07T10:00:25+02:00"
+      },
+      "assessed_interval": {
+        "mission_end": "2026-10-07T10:00:25+02:00",
+        "mission_start": "2026-10-07T10:00:00+02:00"
+      },
+      "restriction_evidence_identity": "6c0992c54c712f191aaacbe37202445a2bc6e342385fc3501cb0ebb1a94162f1"
+    }
+  },
+  "relabel": "Unsupported flight artifact schema or assessment scope.",
+  "changed_route": {
+    "length_m": 2455.168732348348,
+    "claimed_m": 370.71067811927213,
+    "scope": "complete_route",
+    "gate": "Prospective search requires a full-horizon graph. Use legacy mode for a search snapshot."
+  },
+  "same_site": {
+    "status": "ready",
+    "shortest": 0,
+    "zero_edges": [
+      "[\"end\",\"start\"]"
+    ]
+  },
+  "budget_counterexample": {
+    "start": [
+      9.000367052564394,
+      52.35231619389875
+    ],
+    "status": "ready",
+    "budget": "354.95091557091087",
+    "lower_bound": "354.95091557091088",
+    "feasible_witness": "354.95091557091088",
+    "gap": "1E-14"
+  }
+}

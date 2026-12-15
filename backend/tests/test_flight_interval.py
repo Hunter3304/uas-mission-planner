@@ -1,7 +1,8 @@
 """Automatic arrival is checked against actual complete-flight restrictions."""
 
+import json
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timedelta
 from importlib.util import find_spec
 
 import pytest
@@ -11,6 +12,7 @@ from shapely.strtree import STRtree
 from test_restrictions import assessment
 
 from uas_planner.api.app import create_app
+from uas_planner.cli import main
 from uas_planner.core import flight_interval as flight
 from uas_planner.core import regional
 from uas_planner.core import regional_routing as routing
@@ -90,6 +92,7 @@ def test_actual_detour_expands_interval_without_reloading_or_second_search(autom
     assert result["status"] == "success" and result["independent_validation"]
     timing = result["timing"]
     assert result["length_m"] > 350
+    assert timing["assessment_scope"] == "complete_route"
     assert timing["cruise_time_s"] == pytest.approx(result["length_m"] / 30)
     assert datetime.fromisoformat(timing["estimated_arrival"]) > datetime.fromisoformat(
         timing["provisional_interval"]["mission_end"]
@@ -111,6 +114,136 @@ def test_actual_detour_expands_interval_without_reloading_or_second_search(autom
     )
 
 
+EXPLICIT_CONTROLS = {"objective": "distance", "planning_mode": "conservative", "cell_m": 50}
+
+
+def assert_insufficient(result, assessed_end, required_end):
+    assert result["status"] == "insufficient_assessment_interval"
+    assert result["independent_validation"] is False
+    assert result.get("geometry") is result["length_m"] is None
+    assert not result["exact"] and result["solution_kind"] == "none"
+    timing = result["timing"]
+    assert timing["assessment_scope"] == "interval_only"
+    assert timing["assessed_interval"]["mission_end"] == assessed_end
+    assert timing["estimated_arrival"] == required_end
+
+
+def check_original_explicit_fixture(model):
+    end = "2026-10-07T10:00:10+02:00"
+    result = routing.plan_regional_route(
+        "unused", {**model.scenario, "mission_end": end}, "a", "b", **EXPLICIT_CONTROLS
+    )
+    assert_insufficient(result, end, "2026-10-07T10:00:14.428091+02:00")
+
+
+@pytest.mark.parametrize("offset_us", [-2_000_000, -1, 0, 1, 2_000_000])
+def test_direct_planner_requires_arrival_coverage(automatic, offset_us):
+    model, _, run = automatic
+    required_end = run()["timing"]["estimated_arrival"]
+    scenario = {
+        **model.scenario,
+        "mission_end": (
+            datetime.fromisoformat(required_end) + timedelta(microseconds=offset_us)
+        ).isoformat(),
+    }
+    planner = routing.RegionalPlanner("unused", scenario)
+    result = planner.plan("a", "b", **EXPLICIT_CONTROLS)
+    if offset_us < 0:
+        assert_insufficient(result, scenario["mission_end"], required_end)
+    else:
+        assert result["status"] == "success" and result["independent_validation"]
+        assert result["timing"]["assessment_scope"] == "complete_route"
+        assert result["timing"]["estimated_arrival"] == required_end
+
+
+def test_provisional_candidate_is_distinct_from_validated_route(automatic):
+    model, _, _ = automatic
+    departure = {k: v for k, v in model.scenario.items() if k != "mission_end"}
+    seed = flight.seed_interval(departure, model.manifest["config"]["locations"], "a", "b")
+    planner = routing.RegionalPlanner("unused", seed)
+    candidate = planner._plan("a", "b", provisional=True, **EXPLICIT_CONTROLS)
+    assert candidate["status"] == "success" and candidate["geometry"] is not None
+    assert candidate["independent_validation"] is False
+    assert candidate["timing"]["assessment_scope"] == "provisional"
+
+
+def test_api_default_duration_and_cli_reject_short_intervals(
+    automatic, tmp_path, monkeypatch, capsys
+):
+    model, _, _ = automatic
+    case = tmp_path / "case"
+    case.mkdir()
+    monkeypatch.setenv("UAS_DATA_DIR", str(tmp_path))
+    end = "2026-10-07T10:00:10+02:00"
+    required = "2026-10-07T10:00:14.428091+02:00"
+    scenario = {**model.scenario, "mission_end": end}
+    with TestClient(create_app(tmp_path)) as client:
+        response = client.post(
+            "/api/datasets/case/study/route",
+            json={
+                "scenario": scenario,
+                "start_id": "a",
+                "end_id": "b",
+                "export": True,
+                **EXPLICIT_CONTROLS,
+            },
+        )
+        assert response.status_code == 200
+        assert response.json()["features"] == []
+        assert_insufficient(response.json()["metadata"], end, required)
+
+    scenario_file = tmp_path / "scenario.json"
+    scenario_file.write_text(json.dumps(scenario))
+    assert (
+        main(
+            [
+                "study-route",
+                str(case),
+                "--scenario",
+                str(scenario_file),
+                "--start-id",
+                "a",
+                "--end-id",
+                "b",
+                "--cell-m",
+                "50",
+                "--objective",
+                "distance",
+                "--planning-mode",
+                "conservative",
+            ]
+        )
+        == 0
+    )
+    assert_insufficient(json.loads(capsys.readouterr().out), end, required)
+
+
+def test_admissible_horizon_and_containment_across_dst_fold():
+    departure = {"mission_start": "2026-10-25T02:59:59+02:00", "speed_m_s": 30}
+    required = flight.admissible_interval(departure, maximum_distance_m=60, maximum_duration_s=3)
+    assert required["mission_end"] == "2026-10-25T02:00:01+01:00"
+    assert required == flight.route_interval(departure, 60)
+    assessed = {
+        "mission_start": "2026-10-25T00:59:59+00:00",
+        "mission_end": "2026-10-25T01:00:01+00:00",
+    }
+    assert flight.interval_contains(assessed, required)
+    assert not flight.interval_contains(
+        {**assessed, "mission_end": "2026-10-25T01:00:00.999999+00:00"}, required
+    )
+    assert not flight.interval_contains(
+        {**assessed, "mission_start": "2026-10-25T00:59:59.000001+00:00"}, required
+    )
+    assert (
+        flight.admissible_interval(departure, maximum_distance_m=60, maximum_duration_s=1)[
+            "mission_end"
+        ]
+        == "2026-10-25T02:00:00+01:00"
+    )
+    with pytest.raises(ValueError, match="physical distance or duration"):
+        flight.admissible_interval(departure)
+
+
 def test_notice_activating_during_detour_rejects_candidate(automatic):
     model, counts, run = automatic
     notice = deepcopy(model.records[0])
@@ -126,11 +259,13 @@ def test_notice_activating_during_detour_rejects_candidate(automatic):
     )
     model.records.append(notice)
     model.tree = STRtree([r["geometry"] for r in model.records])
+    check_original_explicit_fixture(model)
+    assert counts == {"prepare": 1, "close": 1}
     result = run()
     assert result["status"] != "success"
     assert result["timing"]["passes"][0]["complete_interval_state"] == "blocked"
     assert result["geometry"] is result["timing"]["estimated_arrival"] is None
-    assert counts == {"prepare": 1, "close": 1}
+    assert counts == {"prepare": 2, "close": 2}
 
 
 def test_evidence_expiring_during_flight_cannot_retain_permission(automatic):
@@ -149,11 +284,13 @@ def test_evidence_expiring_during_flight_cannot_retain_permission(automatic):
     model.scenario["zone_assessments"] = {zone["source"]: consent}
     model.records.append(obstacle)
     model.tree = STRtree([r["geometry"] for r in model.records])
+    check_original_explicit_fixture(model)
+    assert counts == {"prepare": 1, "close": 1}
     result = run()
     assert result["status"] != "success"
     assert result["timing"]["passes"][0]["complete_interval_state"] == "blocked"
     assert result["length_m"] is result["cruise_time_s"] is None
-    assert counts["close"] == 1
+    assert counts == {"prepare": 2, "close": 2}
 
 
 def test_zero_length_is_instantaneous_but_endpoint_is_checked(automatic):
@@ -212,10 +349,10 @@ def test_bounded_nonconvergence_and_one_shared_search_budget(
             "length_m": 1000 * len(budgets),
             "planner_ms": 200,
             "preparation_ms": 0,
-            "geometry": {"coordinates": [[9, 52], [9.01, 52]]},
+            "geometry": {"type": "LineString", "coordinates": [[9, 52], [9.01, 52]]},
         }
 
-    monkeypatch.setattr(routing.RegionalPlanner, "plan", candidate)
+    monkeypatch.setattr(routing.RegionalPlanner, "_plan", candidate)
     monkeypatch.setattr(routing.RegionalPlanner, "check", lambda *a, **kw: {"state": "blocked"})
     result = run(algorithm=algorithm, objective=objective, time_budget_s=budget)
     assert result["status"] == "duration_unstable" and len(budgets) == 3

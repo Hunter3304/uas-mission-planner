@@ -1,0 +1,247 @@
+{
+  "python": "3.13.16 (main, Sep 30 2026, 18:57:20) [Clang 21.0.0 (clang-2100.3.34.2)]",
+  "pyproj": "3.8.0",
+  "shapely": "2.1.2",
+  "base": "2862ed55098797f5fac487b105a1320344966591",
+  "plan": "0b40c07aa2239fd71d2eb9a940681187a1a9ba02d1aa257e5c518e7e2ce43c0e",
+  "script": "3cd794a95d4b584b6523eeef795f28cb645d3c3f61882cec49bfbe2524e0c3a1",
+  "indices": {
+    "wp1.1-wp1.2": "a8218ebb651d6046534971ab6ec202ecaf4c3bfe58da4c3bfa3a81569cdcb85b",
+    "wp1.3": "fd0380d4094cad2dd5a5b006dcc52b0be9e54b9093341fae1ce36005c66b20f0",
+    "wp1.4": "5775715241f1cdecd947a4bb93373b5ef0d52ad00df1359f07e1203aa524e914",
+    "wp1.5": "093c5ce21cb9ace75ba3b4495a628d38bcf83649aad80387878fe7b5a905d8b6",
+    "wp1.5-R": "ddc52635b4d5faea3c5e464df0297eb4cbe85617a9a837f11d4f52fb50a37c22"
+  },
+  "counts": {
+    "wp1.1-wp1.2": 2,
+    "wp1.3": 9,
+    "wp1.4": 26,
+    "wp1.5": 5,
+    "wp1.5-R": 25
+  },
+  "prior_only": {
+    "focused": {
+      "passed": 72,
+      "skipped": 1,
+      "failed": 0,
+      "sha256": "01884d56d8f05eeff3e3ce29666bc29885c8fd788b5b65929cd9f22a4045e547"
+    },
+    "backend": {
+      "passed": 513,
+      "skipped": 15,
+      "failed": 0,
+      "sha256": "d53e9b855006d7d2b56c99d2a6b1f763ba65c9ceda6e1d93fc11ef248e52c690"
+    }
+  },
+  "patches": {
+    "wp1.4/accepted-wp1.1-wp1.2.patch": "381d742633ce3613b7f9bcdb12e47af8f0fb7e5c0235017e318d04cd3e63137a",
+    "wp1.3/implementation.patch": "0b2b852b709274e99206b9d761dd2f65d872231f928533fe18069f2916816ea2",
+    "wp1.4/implementation.patch": "7a244fac0b7fcf2fefadad5056ddf805b9cc7e2d6414b21910872ed102acbebc",
+    "wp1.5-R/implementation.patch": "d839fe423babc55ed3572c1fa4b0628ae9a7c257b0bb295261ecac163a2e888b"
+  },
+  "files": {
+    "backend/src/uas_planner/acquisition/arrival_aware_replay.py": "72fe3839b3ded19c20b49c657c3ed2d85a50c024d158227f3dc2259f1757e12f",
+    "backend/src/uas_planner/acquisition/flight_graph_compatibility.py": "0d21f2c9ae4d884e70f6a7b28a1d0f42f3eb40438e177e66e95353b2ae0e9b02",
+    "backend/src/uas_planner/cli.py": "a48aff7165e74580f62e146bd18f29e73c34d9e97c0748c3a463631bc2d56e61",
+    "backend/src/uas_planner/core/flight_exposure.py": "eb7d7f605da9d662807f376a8eba9d8d0d7cf61e53073cbf98e1908b37701c61",
+    "backend/src/uas_planner/core/flight_graph.py": "fb78a4f483c8528d023c8856d6ebc4be42ca17aa80ebae1be83a2dc97e4fbb51",
+    "backend/src/uas_planner/core/flight_interval.py": "354d46c23e68f0d01f9619ee590a14969bda73e21afd43d422636d9a561dd998",
+    "backend/src/uas_planner/core/flight_solve.py": "eb0d68cfc286797f8d1947019d6b9a11713e83b6a3c2d64819570f0430acebbe",
+    "backend/src/uas_planner/core/full_horizon_graph.py": "40a9d7748de5fac4349a37d80013da85343499962e8741eeca7971130a3dd37b",
+    "backend/src/uas_planner/core/regional_routing.py": "39fecf0a48ed88ff55ea25e783b2148133c4440abf46af10847d24e790421e43",
+    "backend/src/uas_planner/core/routing.py": "f2a5c91583eff19a783cb6e1cc07f11d3e18c119f55ff9921bcaed8183b35c79",
+    "backend/src/uas_planner/storage/artifacts.py": "2948e785aec5abab43ba2fe28cc02b3caef3a658d2561f473442b58c25eef9c0",
+    "backend/src/uas_planner/storage/flight_artifacts.py": "62091978683432a21704ab319eb6f35d21fb4d0c32930d1c6d9d3dccbc28a526",
+    "backend/src/uas_planner/storage/flight_graph_bundle.py": "5d190d864e6e9ce0c9f8a3dec7795f84967b1074cc38a350f0eb32d661c1ce8a",
+    "backend/tests/test_flight_graph_bundle.py": "c9a46922ec4655fa947cf416928775009995ed36e62c25576f45cd185a78b5a1",
+    "backend/tests/test_flight_interval.py": "698d896035851953d29bfc7b80c460a4ecb6af2364121ab16ac7fb1a03d103ac",
+    "backend/tests/test_full_horizon_graph.py": "4d68ea7c52893e1686f640796fdd779ca24b68de7d55eace804223076a5ca137",
+    "backend/tests/test_population_routing.py": "30b4dac74914da18927b669f878b93bb81a511b72d0c1635db6513ce983fc1cb",
+    "backend/tests/test_regional_routing.py": "5341266a61c462f98bf5bb6d7cb4bded6a8164fa2bee119a93955be3097992af"
+  },
+  "implementation": "0.3.0+sha256:53f6eb6e12f87363ee4bac962ddab220dc7014e25397defc6e85e9c8417eac47",
+  "artifacts": {
+    "full-horizon": {
+      "version": "d1345cd46d93eaa638b3ed961ba0a975659e18b3df460e367a4a28a25db22042",
+      "manifest_sha256": "eb6d0017369998a146011bbd3612d82c019e1ee1f08918ee4904c4b556bc4f3d"
+    },
+    "complete-route": {
+      "version": "167fe01b34749e2198e374dee1e3a852bcfdef45c6ea2f7c9e77dee527af9920",
+      "manifest_sha256": "543a0d38a164d4cdbb1f392a49e43fcab4e53587fc6cff75dd09e5359d853d38"
+    },
+    "search-snapshot": {
+      "version": "02afbb76c65f5585a42137c6a560bdda42f5f656b625bc4f4143465601f78fdd",
+      "manifest_sha256": "6fe8c41a4543734a6928c8b0062d60e07822b25b80233049f5e69cd1b5f24d09"
+    },
+    "exposure-zero": {
+      "version": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417",
+      "manifest_sha256": "7b7f0dbaa5854e86fa4b963c3429f061c8d53c95919afafbd4f0f3f099915e46"
+    }
+  },
+  "fixture_sources": {
+    "test_restrictions.py": "ef6d9ae8074340e9e97eec5ca16955cc3a2d060fe6410956f8253ae19a5c09e0",
+    "test_full_horizon_graph.py": "4d68ea7c52893e1686f640796fdd779ca24b68de7d55eace804223076a5ca137",
+    "test_flight_graph_bundle.py": "c9a46922ec4655fa947cf416928775009995ed36e62c25576f45cd185a78b5a1"
+  },
+  "R1": {
+    "common_pin": "7c130cab1f7271e5e23e3f0a09a84a3f96efad61f02fca825178b96d63272c76",
+    "bindings": [
+      "fbe13ff8b5cd625d14790f63a708711c884eac7a528a4146dab1387299568333",
+      "84554ba86d9e09037882f6f4801b7bfe9d7ef29472680a7be362d788b6e8849e"
+    ],
+    "swap": "Graph evaluation evidence does not bind the declared horizon.",
+    "original": {
+      "graph_version": "58de336d7147330930dde130b3c8b0ab1a4c9141645f51eba446fa5bc98d61be",
+      "acceptance_schema_version": 1,
+      "approved_departure": "2026-10-07T10:00:00+02:00",
+      "assessment_identity": "fbb930306e1937fcff44ee0eaab8cae86ab74c86c9333caeb3b170e98f332b2b",
+      "duration_model": "constant_speed_cruise_only",
+      "endpoint_ids": {
+        "end": "b",
+        "start": "a"
+      },
+      "endpoints": {
+        "end": [
+          9.005505774952184,
+          52.35231606621141
+        ],
+        "start": [
+          9.000367051664394,
+          52.35231619389875
+        ]
+      },
+      "endpoint_overrides": {},
+      "planning_mode": "conservative",
+      "source_identities": {
+        "restrictions_rules_version": "synthetic-restrictions",
+        "study_manifest_sha256": "501adaa59b9f05dd08fd90cbe1a2289f836988561f8ad52bc06411bbbe57978b",
+        "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+        "terrain_signature": "synthetic-terrain-signature"
+      },
+      "restriction_evidence_identity": "6c0992c54c712f191aaacbe37202445a2bc6e342385fc3501cb0ebb1a94162f1"
+    },
+    "anchor": "251606509f7bbfa5887a4e4134a0aa7598f96ce67274db4bfe45c45cb284049c",
+    "unchanged_payload": "c2c10ec43c76550717f7f284611bfee5769746f352884f35fa8101b7b72e2309",
+    "fake_version": "62ca5c7253fa687a96d59fca6cfc20e29be6feba4cf976cf4024a7bb1a44d0f9",
+    "extension": "Graph evaluation evidence does not bind the declared horizon.",
+    "lost": [
+      "[\"0:1\",\"0:2\"]"
+    ],
+    "regenerated": {
+      "graph_version": "81a656c4290b8cbb1ce4df6d51e0f7097c4a605620cc1e2fd65a6c416f37e3de",
+      "acceptance_schema_version": 1,
+      "approved_departure": "2026-10-07T10:00:00+02:00",
+      "assessment_identity": "8b01bfb2902552d786d3fe8d8500001268d55f647ddf3a01b67cb72c92779d1f",
+      "duration_model": "constant_speed_cruise_only",
+      "endpoint_ids": {
+        "end": "b",
+        "start": "a"
+      },
+      "endpoints": {
+        "end": [
+          9.005505774952184,
+          52.35231606621141
+        ],
+        "start": [
+          9.000367051664394,
+          52.35231619389875
+        ]
+      },
+      "endpoint_overrides": {},
+      "planning_mode": "conservative",
+      "source_identities": {
+        "restrictions_rules_version": "synthetic-restrictions",
+        "study_manifest_sha256": "501adaa59b9f05dd08fd90cbe1a2289f836988561f8ad52bc06411bbbe57978b",
+        "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+        "terrain_signature": "synthetic-terrain-signature"
+      },
+      "restriction_evidence_identity": "6c0992c54c712f191aaacbe37202445a2bc6e342385fc3501cb0ebb1a94162f1"
+    },
+    "new_digest": "dd485de3a2ee08803d71d9b0cf63b24683d9e4f5f2acf591b4f0e886b7bdd470",
+    "reference_missing": "Independent acceptance receipt digest missing or mismatched.",
+    "reference_regenerated": "Independent acceptance receipt digest missing or mismatched.",
+    "reference_original": "Graph mission compatibility mismatch: graph_version.",
+    "monotone_missing": "Independent acceptance receipt digest missing or mismatched.",
+    "monotone_regenerated": "Independent acceptance receipt digest missing or mismatched.",
+    "monotone_original": "Graph mission compatibility mismatch: graph_version.",
+    "cli_missing": "Error: Independent acceptance receipt digest missing or mismatched.\n"
+  },
+  "R2": {
+    "length": 370.7106781186136,
+    "arrival": {
+      "length": 370.7106781186136,
+      "arrival": "2026-10-07 08:00:12.357023+00:00",
+      "payload": "a54c0b16bcc4df7fe51356cb3d742d60faf8b0e00af615b8caa9a892c0a295b6",
+      "publication": "Only a complete-arrival route assessment can be exported.",
+      "loading": "Only a complete-arrival route assessment can be exported."
+    },
+    "scope": "complete_route",
+    "gate": "Prospective search requires a full-horizon graph. Use legacy mode for a search snapshot.",
+    "waypoint": {
+      "length": 2455.168732348348,
+      "arrival": "2026-10-07 08:01:21.838958+00:00",
+      "payload": "78e4fe54ad8afa772eb93629b5123b0c71ef086c0abcc867f611deafbf1f859a",
+      "publication": "Complete-route geometry, length or mission endpoints do not reconcile.",
+      "loading": "Complete-route geometry, length or mission endpoints do not reconcile."
+    },
+    "reflection": {
+      "length": 370.71067811859655,
+      "arrival": "2026-10-07 08:00:12.357023+00:00",
+      "payload": "a62da3c41cf38ebd4ebe0b4ad0ceceef4daa24d644536d9cb60f24056e0c644a",
+      "publication": "Complete-route geometry or mission differs from evaluated evidence.",
+      "loading": "Complete-route geometry or mission differs from evaluated evidence."
+    },
+    "endpoint": {
+      "length": 370.7106781186136,
+      "arrival": "2026-10-07 08:00:12.357023+00:00",
+      "payload": "8761cc51439b7eb7291f26d8703f4c7776c3a5360695bde35cd2fe8ae6ce555d",
+      "publication": "Complete-route geometry, length or mission endpoints do not reconcile.",
+      "loading": "Complete-route geometry, length or mission endpoints do not reconcile."
+    }
+  },
+  "R3": {
+    "original": {
+      "start": [
+        9.000367052564394,
+        52.35231619389875
+      ],
+      "status": "ready",
+      "budget": "354.95091557091087",
+      "lower_bound": "354.95091557091088",
+      "feasible_witness": "354.95091557091088",
+      "gap": "1E-14"
+    },
+    "controls": [
+      {
+        "budget": 354.95091557091087,
+        "minimum": "354.95091557091088",
+        "rational": "2218443222318193/6250000000000",
+        "status": "no_admissible_route",
+        "edge_digest": "cbf4df7a9dd76c034a4e82ae7a4041e7f465113c4c37f5b54e4aec6ac59d4b88"
+      },
+      {
+        "budget": "354.95091557091087",
+        "minimum": "354.95091557091088",
+        "rational": "2218443222318193/6250000000000",
+        "status": "no_admissible_route",
+        "edge_digest": "cbf4df7a9dd76c034a4e82ae7a4041e7f465113c4c37f5b54e4aec6ac59d4b88"
+      },
+      {
+        "budget": "354.95091557091088",
+        "minimum": "354.95091557091088",
+        "rational": "2218443222318193/6250000000000",
+        "status": "ready",
+        "edge_digest": "cbf4df7a9dd76c034a4e82ae7a4041e7f465113c4c37f5b54e4aec6ac59d4b88"
+      },
+      {
+        "budget": "354.95091557091089",
+        "minimum": "354.95091557091088",
+        "rational": "2218443222318193/6250000000000",
+        "status": "ready",
+        "edge_digest": "cbf4df7a9dd76c034a4e82ae7a4041e7f465113c4c37f5b54e4aec6ac59d4b88"
+      }
+    ],
+    "barrier": "disconnected",
+    "exact_replay_arcs": 112
+  }
+}

@@ -238,13 +238,17 @@ def plan_route(
         if capture is not None:
             from uas_planner.storage.flight_artifacts import edge_id
 
+            captured_grid = {**grid, "_flight_edges": graph.edges}
+            for field in ("assumptions", "effective_scenario", "evidence_sources"):
+                if field in captured_grid:
+                    captured_grid[field] = deepcopy(captured_grid[field])
             result["graph_search_order"] = capture.searched_graph(
                 (
                     positions,
                     edges,
                     excluded if hasattr(risk_model, "coverage_pieces") else [],
                     coordinates,
-                    {**grid, "_flight_edges": graph.edges},
+                    captured_grid,
                     risk_model,
                 )
             )

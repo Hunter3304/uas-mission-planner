@@ -4,6 +4,17 @@ December 14, 2026 · Phase 1 · Independent inspection and controlled verificati
 
 **Phase 2 update, December 14, 2026.** See the [research impact assessment](#phase-2-research-impact-verification), [historical input receipt](phase2/RECEIPT.md) and [verification guide](phase2/README.md). The summary below describes Phase 1.
 
+## Researcher disposition · 15 December 2026
+
+**F01 and F07 closed.** The researcher accepted WP1.1–WP1.4 and the targeted
+independent resolution of R1–R3 for the [identified implementation and
+evidence](wp1-remediation-tracker.md). This disposition supersedes the
+F01/F07 action status in the historical matrix and priority plan below.
+The original observations, severity, historical A2 scope and other findings
+remain as recorded. The [schema-3 interface](../flight-graph-interface.md)
+requires independent approval for prospective use. Replacement Hannover A2
+and Stage 4 release remain separate decisions.
+
 ## Executive summary
 
 The inspected Hannover bundles reconcile internally. The original K6 ledger and spatial K20 demand totals balanced. Both A1 files passed identifier and segment checks, including all 26,335,994 segments. Independent costs on the saved A2 graph reproduced both original routes' objective within 1e-5 m. These results support the stated numerical checks on these particular files. Operational validity and source modeling require separate evidence.

@@ -1,27 +1,129 @@
-"""Replay a frozen flight graph with the arrival-aware Pareto solvers."""
+"""Replay a saved flight graph with explicit mission and scoring compatibility."""
 
 from datetime import datetime
 from fractions import Fraction
+from hashlib import sha256
+from io import BytesIO
+from math import isclose
 from zoneinfo import ZoneInfo
 
 import pyarrow.parquet as pq
 from pyproj import Transformer
 from shapely import STRtree, from_wkb
+from shapely.geometry import LineString
 from shapely.ops import transform
 
+from uas_planner.acquisition.flight_graph_compatibility import verify_graph_mission
 from uas_planner.acquisition.pedestrian_exposure import CELL_FILE, EXPOSURE_FILE, load_exposure
-from uas_planner.core.geodata import checksum, read_json, safe_file, signature
+from uas_planner.core.flight_interval import stored_rational
+from uas_planner.core.geodata import safe_file
 from uas_planner.core.mid_profiles import WINDOWS
 from uas_planner.legacy.yao_o.arrival_aware import Arc
-from uas_planner.legacy.yao_o.monotone_arrival_aware import MissionContract, search
+from uas_planner.legacy.yao_o.arrival_aware import search as reference_search
+from uas_planner.legacy.yao_o.monotone_arrival_aware import MissionContract, applicability, search
 from uas_planner.legacy.yao_o.route_exposure import ordered_pieces
+from uas_planner.storage.flight_graph_bundle import SEARCH_SNAPSHOT, load_flight_artifact
 
 
-def _read_graph_table(directory, manifest, name):
-    path = safe_file(directory, name)
-    if checksum(path) != manifest["files"][name]["sha256"]:
-        raise ValueError(f"Flight graph checksum mismatch: {name}.")
-    return pq.read_table(path).to_pylist()
+def _exposure_rows(bundle, name, columns):
+    payload = safe_file(bundle.directory, name).read_bytes()
+    if sha256(payload).hexdigest() != bundle.manifest["files"][name]["sha256"]:
+        raise ValueError(f"Exposure payload checksum mismatch: {name}.")
+    return pq.read_table(BytesIO(payload), columns=columns).to_pylist()
+
+
+def _graph_geometry(artifact):
+    manifest = artifact.manifest
+    if artifact.scope == SEARCH_SNAPSHOT:
+        nodes = pq.read_table(BytesIO(artifact.payloads["flight_nodes.parquet"])).to_pylist()
+        edges = pq.read_table(BytesIO(artifact.payloads["flight_edges.parquet"])).to_pylist()
+        (source,) = (row["node_id"] for row in nodes if row["is_start"])
+        (target,) = (row["node_id"] for row in nodes if row["is_end"])
+        rows = (
+            (
+                row["edge_id"],
+                row["from_node"],
+                row["to_node"],
+                row["direction"],
+                from_wkb(row["geometry"]),
+                None,
+            )
+            for row in edges
+            if row["feasible"]
+        )
+        return (
+            {row["node_id"]: [] for row in nodes},
+            source,
+            target,
+            manifest["edge_geometry_crs"],
+            rows,
+        )
+
+    receipt = artifact.receipt
+    if receipt["exposure"] is None:
+        raise ValueError("Prospective search requires a recorded exposure screen.")
+    positions = receipt["candidates"]["positions"]
+    rows = (
+        (
+            key,
+            edge["tail"],
+            edge["head"],
+            "both",
+            LineString((positions[edge["tail"]], positions[edge["head"]])),
+            edge["length_m"],
+        )
+        for key, edge in receipt["candidates"]["edges"].items()
+        if receipt["edge_assessments"][key]["eligible"]
+        and receipt["exposure"]["edge_assessments"][key]["optimization_eligible"]
+    )
+    return {key: [] for key in positions}, "start", "end", manifest["node_crs"], rows
+
+
+def _arcs(artifact, bundle):
+    graph, source, target, crs, rows = _graph_geometry(artifact)
+    cells = _exposure_rows(bundle, CELL_FILE, ["cell_id", "geometry"])
+    tree = STRtree([from_wkb(cell["geometry"]) for cell in cells])
+    ids = [cell["cell_id"] for cell in cells]
+    to_crs = Transformer.from_crs(crs, bundle.manifest["provenance"]["crs"], always_xy=True)
+    arcs = {}
+    for key, u, v, direction, geometry, certified_length in rows:
+        line = transform(to_crs.transform, geometry)
+        if certified_length is not None and (
+            certified_length <= 0
+            or not isclose(line.length, certified_length, abs_tol=1e-6, rel_tol=1e-9)
+        ):
+            raise ValueError(f"Edge {key} has zero or inconsistent certified scoring length.")
+        pieces = ordered_pieces(line, tree, ids, [True] * len(ids))
+        if not pieces or any(piece.status != "known" for piece in pieces):
+            raise ValueError(f"Edge {key} lacks unambiguous E grid coverage.")
+        scale = Fraction(1)
+        if certified_length is not None:
+            scale = stored_rational(certified_length) / Fraction(str(pieces[-1].end_m))
+        ordered = tuple(
+            (piece.cell_id, scale * (Fraction(str(piece.end_m)) - Fraction(str(piece.start_m))))
+            for piece in pieces
+        )
+        if direction == "both":
+            directions = ((u, v, ordered), (v, u, ordered[::-1]))
+        elif direction == "forward":
+            directions = ((u, v, ordered),)
+        else:
+            raise ValueError(f"Unsupported edge direction: {direction}.")
+        for tail, head, slices in directions:
+            name = str(len(arcs))
+            arc = Arc(name, tail, head, slices)
+            graph[tail].append(arc)
+            arcs[name] = arc
+    if artifact.scope != SEARCH_SNAPSHOT:
+        pending, reachable = [source], {source}
+        while pending:
+            for arc in graph[pending.pop()]:
+                if arc.head not in reachable:
+                    reachable.add(arc.head)
+                    pending.append(arc.head)
+        if target not in reachable:
+            raise ValueError("The endpoints are disconnected after exposure screening.")
+    return graph, source, target, arcs
 
 
 def solve_saved_graph(
@@ -33,94 +135,108 @@ def solve_saved_graph(
     *,
     label_limit=None,
     method="monotone",
+    mode="prospective",
+    duration_limit_s=None,
+    expected_mission=None,
+    acceptance_sha256=None,
 ):
-    """Return a distance–exposure front for routes on the saved, fixed graph."""
-    manifest = read_json(safe_file(graph_directory, "manifest.json"))
-    if (
-        manifest.get("type") != "flight_graph"
-        or manifest.get("schema_version") != 1
-        or manifest.get("version")
-        != signature({k: v for k, v in manifest.items() if k != "version"})
-    ):
-        raise ValueError("Invalid frozen flight graph manifest.")
-    study = (manifest.get("exposure_model") or {}).get("study_sha256")
-    bundle = load_exposure(exposure_directory, study_sha256=study)
-    instant = datetime.fromisoformat(departure)
-    if instant.utcoffset() is None:
-        raise ValueError("Departure must include a UTC offset.")
-    local = instant.astimezone(ZoneInfo(bundle.manifest["provenance"]["timezone"]))
-    clock = Fraction((local.hour * 60 + local.minute) * 60 + local.second)
-    clock += Fraction(local.microsecond, 1_000_000)
-    speed = Fraction(str(speed_m_s))
-    budget = Fraction(str(distance_budget_m))
+    """Run on a compatible full-horizon graph or explicitly reproduce a snapshot."""
+    if mode not in {"prospective", "legacy"} or method not in {"monotone", "reference"}:
+        raise ValueError("Unknown replay mode or arrival-aware method.")
+    speed = stored_rational(speed_m_s)
+    budget = stored_rational(distance_budget_m)
     if speed <= 0 or budget < 0 or label_limit is not None and label_limit < 1:
         raise ValueError(
             "Require positive speed, nonnegative distance budget and a positive label limit."
         )
-
-    nodes = _read_graph_table(graph_directory, manifest, "flight_nodes.parquet")
-    edges = _read_graph_table(graph_directory, manifest, "flight_edges.parquet")
-    graph = {row["node_id"]: [] for row in nodes}
-    (source,) = (row["node_id"] for row in nodes if row["is_start"])
-    (target,) = (row["node_id"] for row in nodes if row["is_end"])
-    cells = bundle.parquet(CELL_FILE).read(columns=["cell_id", "geometry"]).to_pylist()
-    tree = STRtree([from_wkb(cell["geometry"]) for cell in cells])
-    ids = [cell["cell_id"] for cell in cells]
-    projection = Transformer.from_crs(
-        manifest["edge_geometry_crs"], bundle.manifest["provenance"]["crs"], always_xy=True
-    )
-    arcs = {}
-    for row in edges:
-        if not row["feasible"]:
-            continue
-        line = transform(projection.transform, from_wkb(row["geometry"]))
-        pieces = ordered_pieces(line, tree, ids, [True] * len(ids))
-        if not pieces or any(piece.status != "known" for piece in pieces):
-            raise ValueError(f"Edge {row['edge_id']} lacks unambiguous E grid coverage.")
-        # Convert cumulative offsets first, so rational piece lengths telescope.
-        ordered = tuple(
-            (piece.cell_id, Fraction(str(piece.end_m)) - Fraction(str(piece.start_m)))
-            for piece in pieces
+    artifact = load_flight_artifact(graph_directory)
+    manifest = artifact.manifest
+    instant = datetime.fromisoformat(departure)
+    if instant.utcoffset() is None:
+        raise ValueError("Departure must include a UTC offset.")
+    if mode == "legacy":
+        if (
+            artifact.scope != SEARCH_SNAPSHOT
+            or expected_mission is not None
+            or acceptance_sha256 is not None
+            or duration_limit_s is not None
+        ):
+            raise ValueError(
+                "Legacy mode requires a historical search snapshot and its original input interface."
+            )
+        constraint_coverage = {"verified": False, "reason": "historical_search_snapshot"}
+        study = (manifest.get("exposure_model") or {}).get("study_sha256")
+    else:
+        constraint_coverage = verify_graph_mission(
+            artifact,
+            departure,
+            speed,
+            budget,
+            duration_limit_s=duration_limit_s,
+            expected=expected_mission,
+            acceptance_sha256=acceptance_sha256,
         )
-        u, v = row["from_node"], row["to_node"]
-        directions = [(u, v, ordered)]
-        if row["direction"] == "both":
-            directions.append((v, u, ordered[::-1]))
-        elif row["direction"] != "forward":
-            raise ValueError(f"Unsupported edge direction: {row['direction']}.")
-        for tail, head, slices in directions:
-            name = str(len(arcs))
-            arc = Arc(name, tail, head, slices)
-            graph[tail].append(arc)
-            arcs[name] = arc
+        study = manifest["mission"]["source_identities"]["study_manifest_sha256"]
 
+    bundle = load_exposure(exposure_directory, study_sha256=study)
+    timezone = ZoneInfo(bundle.manifest["provenance"]["timezone"])
+    local = instant.astimezone(timezone)
+    if mode == "prospective":
+        arrival = datetime.fromisoformat(constraint_coverage["required_interval"]["mission_end"])
+        if local.utcoffset() != arrival.astimezone(timezone).utcoffset():
+            raise ValueError("Prospective arrival-aware search does not support a DST transition.")
+    clock = Fraction((local.hour * 60 + local.minute) * 60 + local.second)
+    clock += Fraction(local.microsecond, 1_000_000)
+
+    graph, source, target, arcs = _arcs(artifact, bundle)
     density = {}
     used_cells = {cell for arc in arcs.values() for cell, _ in arc.pieces}
-    for row in (
-        bundle.parquet(EXPOSURE_FILE)
-        .read(columns=["cell_id", "window_id", "density_people_km2"])
-        .to_pylist()
+    for row in _exposure_rows(
+        bundle, EXPOSURE_FILE, ["cell_id", "window_id", "density_people_km2"]
     ):
         value = row["density_people_km2"]
         if value is not None and row["cell_id"] in used_cells:
             density.setdefault(row["cell_id"], {})[row["window_id"]] = Fraction(str(value))
+
+    contract = MissionContract(
+        fixed_graph_and_constraints=constraint_coverage["verified"],
+        no_waiting=True,
+        upper_budget_only=True,
+    )
+    gate = applicability(graph, clock, speed, WINDOWS, density, budget, contract)
+    if gate["invalid_cell_windows"]:
+        raise ValueError("Exposure values are unavailable in the requested flight horizon.")
+    if mode == "prospective":
+        exposure = artifact.receipt["exposure"]
+        recorded_windows = {
+            entry["window"]["id"]
+            for entry in exposure["scorer_provenance"].values()
+            if entry["artifact_version"] == bundle.manifest["version"]
+        }
+        if not set(gate["active_windows"]) <= recorded_windows:
+            raise ValueError(
+                "Graph exposure screen does not bind this E bundle and every active window."
+            )
     arguments = (graph, source, target, clock, speed, WINDOWS, density, budget)
-    if method == "monotone":
-        front, stats = search(
-            *arguments, contract=MissionContract(True, True, True), label_limit=label_limit
-        )
-    elif method == "reference":
-        # Use the same input gate while disabling the monotone shortcut.
-        front, stats = search(*arguments, label_limit=label_limit)
+    if method == "reference":
+        front, stats = reference_search(*arguments, simple=True, label_limit=label_limit)
+        stats.update(mode="reference", gate=gate)
     else:
-        raise ValueError(f"Unknown arrival-aware method: {method}.")
+        front, stats = search(*arguments, contract=contract, label_limit=label_limit)
+
     return {
         "graph_version": manifest["version"],
         "exposure_version": bundle.manifest["version"],
         "departure": local.isoformat(),
         "speed_m_s": float(speed),
         "distance_budget_m": float(budget),
+        "mode": mode,
+        "assessment_scope": artifact.scope,
+        "modeled_constraint_coverage": constraint_coverage,
+        "operational_authorization": "not_established",
+        "exposure_windows": gate["active_windows"],
         "complete": stats["queue_exhausted"],
+        "optimizer_certified_exact_front": stats.get("certified_exact_front", False),
         "statistics": stats,
         "routes": [
             {

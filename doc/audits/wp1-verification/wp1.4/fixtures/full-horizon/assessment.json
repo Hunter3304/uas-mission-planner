@@ -1,0 +1,4118 @@
+{
+  "candidates": {
+    "coordinates": {
+      "0:0": [
+        9.000734077264518,
+        52.35074286874605
+      ],
+      "0:1": [
+        9.002202231792769,
+        52.35074285050603
+      ],
+      "0:2": [
+        9.003670386318666,
+        52.350742814025985
+      ],
+      "0:3": [
+        9.005138540840639,
+        52.35074275930591
+      ],
+      "1:0": [
+        9.000734092158078,
+        52.35164191076486
+      ],
+      "1:1": [
+        9.00220227647345,
+        52.35164189252424
+      ],
+      "1:2": [
+        9.00367046078647,
+        52.351641856043024
+      ],
+      "1:3": [
+        9.005138645095565,
+        52.35164180132119
+      ],
+      "2:0": [
+        9.000734107052425,
+        52.352540952646066
+      ],
+      "2:1": [
+        9.002202321156489,
+        52.35254093440487
+      ],
+      "2:2": [
+        9.003670535258196,
+        52.352540897922474
+      ],
+      "2:3": [
+        9.005138749355984,
+        52.35254084319888
+      ],
+      "3:0": [
+        9.000734121947554,
+        52.35343999438968
+      ],
+      "3:1": [
+        9.002202365841878,
+        52.35343997614791
+      ],
+      "3:2": [
+        9.003670609733849,
+        52.35343993966432
+      ],
+      "3:3": [
+        9.005138853621894,
+        52.35343988493897
+      ],
+      "start": [
+        9.000367051664394,
+        52.35231619389875
+      ],
+      "end": [
+        9.005505774952184,
+        52.35231606621141
+      ]
+    },
+    "positions": {
+      "0:0": [
+        500050.0,
+        5800050.0
+      ],
+      "0:1": [
+        500150.0,
+        5800050.0
+      ],
+      "0:2": [
+        500250.0,
+        5800050.0
+      ],
+      "0:3": [
+        500350.0,
+        5800050.0
+      ],
+      "1:0": [
+        500050.0,
+        5800150.0
+      ],
+      "1:1": [
+        500150.0,
+        5800150.0
+      ],
+      "1:2": [
+        500250.0,
+        5800150.0
+      ],
+      "1:3": [
+        500350.0,
+        5800150.0
+      ],
+      "2:0": [
+        500050.0,
+        5800250.0
+      ],
+      "2:1": [
+        500150.0,
+        5800250.0
+      ],
+      "2:2": [
+        500250.0,
+        5800250.0
+      ],
+      "2:3": [
+        500350.0,
+        5800250.0
+      ],
+      "3:0": [
+        500050.0,
+        5800350.0
+      ],
+      "3:1": [
+        500150.0,
+        5800350.0
+      ],
+      "3:2": [
+        500250.0,
+        5800350.0
+      ],
+      "3:3": [
+        500350.0,
+        5800350.0
+      ],
+      "start": [
+        500025.00000000006,
+        5800224.999999999
+      ],
+      "end": [
+        500375.0,
+        5800225.0
+      ]
+    },
+    "cells": {
+      "0:0": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468169422203,
+              52.35119238293253
+            ],
+            [
+              9.001468139635866,
+              52.35029334084514
+            ],
+            [
+              9.0,
+              52.35029334996501
+            ],
+            [
+              9.0,
+              52.35119239205268
+            ],
+            [
+              9.001468169422203,
+              52.35119238293253
+            ]
+          ]
+        ]
+      },
+      "0:1": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468169422203,
+              52.35119238293253
+            ],
+            [
+              9.002936338842838,
+              52.35119235557206
+            ],
+            [
+              9.002936279270164,
+              52.350293313485544
+            ],
+            [
+              9.001468139635866,
+              52.35029334084514
+            ],
+            [
+              9.001468169422203,
+              52.35119238293253
+            ]
+          ]
+        ]
+      },
+      "0:2": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.002936338842838,
+              52.35119235557206
+            ],
+            [
+              9.004404508260334,
+              52.35119230997125
+            ],
+            [
+              9.004404418901323,
+              52.35029326788624
+            ],
+            [
+              9.002936279270164,
+              52.350293313485544
+            ],
+            [
+              9.002936338842838,
+              52.35119235557206
+            ]
+          ]
+        ]
+      },
+      "0:3": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.005872558527775,
+              52.35029320404718
+            ],
+            [
+              9.004404418901323,
+              52.35029326788624
+            ],
+            [
+              9.004404508260334,
+              52.35119230997125
+            ],
+            [
+              9.005872677673123,
+              52.351192246130154
+            ],
+            [
+              9.005872558527775,
+              52.35029320404718
+            ]
+          ]
+        ]
+      },
+      "1:0": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468199210109,
+              52.352091424882325
+            ],
+            [
+              9.001468169422203,
+              52.35119238293253
+            ],
+            [
+              9.0,
+              52.35119239205268
+            ],
+            [
+              9.0,
+              52.35209143400277
+            ],
+            [
+              9.001468199210109,
+              52.352091424882325
+            ]
+          ]
+        ]
+      },
+      "1:1": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468169422203,
+              52.35119238293253
+            ],
+            [
+              9.001468199210109,
+              52.352091424882325
+            ],
+            [
+              9.002936398418651,
+              52.352091397520965
+            ],
+            [
+              9.002936338842838,
+              52.35119235557206
+            ],
+            [
+              9.001468169422203,
+              52.35119238293253
+            ]
+          ]
+        ]
+      },
+      "1:2": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.002936338842838,
+              52.35119235557206
+            ],
+            [
+              9.002936398418651,
+              52.352091397520965
+            ],
+            [
+              9.004404597624054,
+              52.35209135191871
+            ],
+            [
+              9.004404508260334,
+              52.35119230997125
+            ],
+            [
+              9.002936338842838,
+              52.35119235557206
+            ]
+          ]
+        ]
+      },
+      "1:3": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.005872677673123,
+              52.351192246130154
+            ],
+            [
+              9.004404508260334,
+              52.35119230997125
+            ],
+            [
+              9.004404597624054,
+              52.35209135191871
+            ],
+            [
+              9.005872796824747,
+              52.35209128807554
+            ],
+            [
+              9.005872677673123,
+              52.351192246130154
+            ]
+          ]
+        ]
+      },
+      "2:0": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468228999585,
+              52.352990466694514
+            ],
+            [
+              9.001468199210109,
+              52.352091424882325
+            ],
+            [
+              9.0,
+              52.35209143400277
+            ],
+            [
+              9.0,
+              52.35299047581526
+            ],
+            [
+              9.001468228999585,
+              52.352990466694514
+            ]
+          ]
+        ]
+      },
+      "2:1": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468199210109,
+              52.352091424882325
+            ],
+            [
+              9.001468228999585,
+              52.352990466694514
+            ],
+            [
+              9.002936457997603,
+              52.35299043933229
+            ],
+            [
+              9.002936398418651,
+              52.352091397520965
+            ],
+            [
+              9.001468199210109,
+              52.352091424882325
+            ]
+          ]
+        ]
+      },
+      "2:2": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.002936398418651,
+              52.352091397520965
+            ],
+            [
+              9.002936457997603,
+              52.35299043933229
+            ],
+            [
+              9.00440468699248,
+              52.35299039372856
+            ],
+            [
+              9.004404597624054,
+              52.35209135191871
+            ],
+            [
+              9.002936398418651,
+              52.352091397520965
+            ]
+          ]
+        ]
+      },
+      "2:3": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.005872796824747,
+              52.35209128807554
+            ],
+            [
+              9.004404597624054,
+              52.35209135191871
+            ],
+            [
+              9.00440468699248,
+              52.35299039372856
+            ],
+            [
+              9.00587291598265,
+              52.35299032988334
+            ],
+            [
+              9.005872796824747,
+              52.35209128807554
+            ]
+          ]
+        ]
+      },
+      "3:0": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.001468228999585,
+              52.352990466694514
+            ],
+            [
+              9.0,
+              52.35299047581526
+            ],
+            [
+              9.0,
+              52.35388951749016
+            ],
+            [
+              9.00146825879063,
+              52.35388950836912
+            ],
+            [
+              9.001468228999585,
+              52.352990466694514
+            ]
+          ]
+        ]
+      },
+      "3:1": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.002936457997603,
+              52.35299043933229
+            ],
+            [
+              9.001468228999585,
+              52.352990466694514
+            ],
+            [
+              9.00146825879063,
+              52.35388950836912
+            ],
+            [
+              9.002936517579693,
+              52.35388948100599
+            ],
+            [
+              9.002936457997603,
+              52.35299043933229
+            ]
+          ]
+        ]
+      },
+      "3:2": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.00440468699248,
+              52.35299039372856
+            ],
+            [
+              9.002936457997603,
+              52.35299043933229
+            ],
+            [
+              9.002936517579693,
+              52.35388948100599
+            ],
+            [
+              9.004404776365616,
+              52.353889435400795
+            ],
+            [
+              9.00440468699248,
+              52.35299039372856
+            ]
+          ]
+        ]
+      },
+      "3:3": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.00587291598265,
+              52.35299032988334
+            ],
+            [
+              9.00440468699248,
+              52.35299039372856
+            ],
+            [
+              9.004404776365616,
+              52.353889435400795
+            ],
+            [
+              9.00587303514683,
+              52.35388937155352
+            ],
+            [
+              9.00587291598265,
+              52.35299032988334
+            ]
+          ]
+        ]
+      }
+    },
+    "edges": {
+      "[\"0:0\",\"0:1\"]": {
+        "tail": "0:0",
+        "head": "0:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:0\",\"1:0\"]": {
+        "tail": "0:0",
+        "head": "1:0",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:0\",\"1:1\"]": {
+        "tail": "0:0",
+        "head": "1:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:1\",\"0:2\"]": {
+        "tail": "0:1",
+        "head": "0:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:1\",\"1:0\"]": {
+        "tail": "0:1",
+        "head": "1:0",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:1\",\"1:1\"]": {
+        "tail": "0:1",
+        "head": "1:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:1\",\"1:2\"]": {
+        "tail": "0:1",
+        "head": "1:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:2\",\"0:3\"]": {
+        "tail": "0:2",
+        "head": "0:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:2\",\"1:1\"]": {
+        "tail": "0:2",
+        "head": "1:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:2\",\"1:2\"]": {
+        "tail": "0:2",
+        "head": "1:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:2\",\"1:3\"]": {
+        "tail": "0:2",
+        "head": "1:3",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:3\",\"1:2\"]": {
+        "tail": "0:3",
+        "head": "1:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"0:3\",\"1:3\"]": {
+        "tail": "0:3",
+        "head": "1:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:0\",\"1:1\"]": {
+        "tail": "1:0",
+        "head": "1:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:0\",\"2:0\"]": {
+        "tail": "1:0",
+        "head": "2:0",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:0\",\"2:1\"]": {
+        "tail": "1:0",
+        "head": "2:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:1\",\"1:2\"]": {
+        "tail": "1:1",
+        "head": "1:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:1\",\"2:0\"]": {
+        "tail": "1:1",
+        "head": "2:0",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:1\",\"2:1\"]": {
+        "tail": "1:1",
+        "head": "2:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:1\",\"2:2\"]": {
+        "tail": "1:1",
+        "head": "2:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:2\",\"1:3\"]": {
+        "tail": "1:2",
+        "head": "1:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:2\",\"2:1\"]": {
+        "tail": "1:2",
+        "head": "2:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:2\",\"2:2\"]": {
+        "tail": "1:2",
+        "head": "2:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"1:2\",\"2:3\"]": {
+        "tail": "1:2",
+        "head": "2:3",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:3\",\"2:2\"]": {
+        "tail": "1:3",
+        "head": "2:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"1:3\",\"2:3\"]": {
+        "tail": "1:3",
+        "head": "2:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:0\",\"2:1\"]": {
+        "tail": "2:0",
+        "head": "2:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:0\",\"3:0\"]": {
+        "tail": "2:0",
+        "head": "3:0",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:0\",\"3:1\"]": {
+        "tail": "2:0",
+        "head": "3:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:1\",\"2:2\"]": {
+        "tail": "2:1",
+        "head": "2:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:1\",\"3:0\"]": {
+        "tail": "2:1",
+        "head": "3:0",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:1\",\"3:1\"]": {
+        "tail": "2:1",
+        "head": "3:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:1\",\"3:2\"]": {
+        "tail": "2:1",
+        "head": "3:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:2\",\"2:3\"]": {
+        "tail": "2:2",
+        "head": "2:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:2\",\"3:1\"]": {
+        "tail": "2:2",
+        "head": "3:1",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:2\",\"3:2\"]": {
+        "tail": "2:2",
+        "head": "3:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"2:2\",\"3:3\"]": {
+        "tail": "2:2",
+        "head": "3:3",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:3\",\"3:2\"]": {
+        "tail": "2:3",
+        "head": "3:2",
+        "length_m": 141.4213562373095,
+        "nominal_duration_s": 4.714045207910317,
+        "nominal_energy_wh": null
+      },
+      "[\"2:3\",\"3:3\"]": {
+        "tail": "2:3",
+        "head": "3:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"3:0\",\"3:1\"]": {
+        "tail": "3:0",
+        "head": "3:1",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"3:1\",\"3:2\"]": {
+        "tail": "3:1",
+        "head": "3:2",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"3:2\",\"3:3\"]": {
+        "tail": "3:2",
+        "head": "3:3",
+        "length_m": 100.0,
+        "nominal_duration_s": 3.3333333333333335,
+        "nominal_energy_wh": null
+      },
+      "[\"0:0\",\"start\"]": {
+        "tail": "start",
+        "head": "0:0",
+        "length_m": 176.77669529570667,
+        "nominal_duration_s": 5.892556509856889,
+        "nominal_energy_wh": null
+      },
+      "[\"1:0\",\"start\"]": {
+        "tail": "start",
+        "head": "1:0",
+        "length_m": 79.05694150330754,
+        "nominal_duration_s": 2.6352313834435845,
+        "nominal_energy_wh": null
+      },
+      "[\"1:1\",\"start\"]": {
+        "tail": "start",
+        "head": "1:1",
+        "length_m": 145.77379737060343,
+        "nominal_duration_s": 4.859126579020114,
+        "nominal_energy_wh": null
+      },
+      "[\"2:0\",\"start\"]": {
+        "tail": "start",
+        "head": "2:0",
+        "length_m": 35.35533905994476,
+        "nominal_duration_s": 1.1785113019981588,
+        "nominal_energy_wh": null
+      },
+      "[\"2:1\",\"start\"]": {
+        "tail": "start",
+        "head": "2:1",
+        "length_m": 127.47548783994519,
+        "nominal_duration_s": 4.249182927998173,
+        "nominal_energy_wh": null
+      },
+      "[\"3:0\",\"start\"]": {
+        "tail": "start",
+        "head": "3:0",
+        "length_m": 127.47548784072144,
+        "nominal_duration_s": 4.249182928024048,
+        "nominal_energy_wh": null
+      },
+      "[\"3:1\",\"start\"]": {
+        "tail": "start",
+        "head": "3:1",
+        "length_m": 176.77669529725426,
+        "nominal_duration_s": 5.892556509908475,
+        "nominal_energy_wh": null
+      },
+      "[\"0:3\",\"end\"]": {
+        "tail": "end",
+        "head": "0:3",
+        "length_m": 176.7766952966369,
+        "nominal_duration_s": 5.892556509887896,
+        "nominal_energy_wh": null
+      },
+      "[\"1:2\",\"end\"]": {
+        "tail": "end",
+        "head": "1:2",
+        "length_m": 145.7737973711325,
+        "nominal_duration_s": 4.85912657903775,
+        "nominal_energy_wh": null
+      },
+      "[\"1:3\",\"end\"]": {
+        "tail": "end",
+        "head": "1:3",
+        "length_m": 79.05694150420949,
+        "nominal_duration_s": 2.63523138347365,
+        "nominal_energy_wh": null
+      },
+      "[\"2:2\",\"end\"]": {
+        "tail": "end",
+        "head": "2:2",
+        "length_m": 127.47548783981962,
+        "nominal_duration_s": 4.249182927993988,
+        "nominal_energy_wh": null
+      },
+      "[\"2:3\",\"end\"]": {
+        "tail": "end",
+        "head": "2:3",
+        "length_m": 35.35533905932738,
+        "nominal_duration_s": 1.1785113019775793,
+        "nominal_energy_wh": null
+      },
+      "[\"3:2\",\"end\"]": {
+        "tail": "end",
+        "head": "3:2",
+        "length_m": 176.7766952966369,
+        "nominal_duration_s": 5.892556509887896,
+        "nominal_energy_wh": null
+      },
+      "[\"3:3\",\"end\"]": {
+        "tail": "end",
+        "head": "3:3",
+        "length_m": 127.47548783981962,
+        "nominal_duration_s": 4.249182927993988,
+        "nominal_energy_wh": null
+      }
+    },
+    "required_nodes": {
+      "[\"0:0\",\"0:1\"]": [
+        "0:0",
+        "0:1"
+      ],
+      "[\"0:0\",\"1:0\"]": [
+        "0:0",
+        "1:0"
+      ],
+      "[\"0:0\",\"1:1\"]": [
+        "0:0",
+        "1:1",
+        "0:1",
+        "1:0"
+      ],
+      "[\"0:1\",\"0:2\"]": [
+        "0:1",
+        "0:2"
+      ],
+      "[\"0:1\",\"1:0\"]": [
+        "0:1",
+        "1:0",
+        "0:0",
+        "1:1"
+      ],
+      "[\"0:1\",\"1:1\"]": [
+        "0:1",
+        "1:1"
+      ],
+      "[\"0:1\",\"1:2\"]": [
+        "0:1",
+        "1:2",
+        "0:2",
+        "1:1"
+      ],
+      "[\"0:2\",\"0:3\"]": [
+        "0:2",
+        "0:3"
+      ],
+      "[\"0:2\",\"1:1\"]": [
+        "0:2",
+        "1:1",
+        "0:1",
+        "1:2"
+      ],
+      "[\"0:2\",\"1:2\"]": [
+        "0:2",
+        "1:2"
+      ],
+      "[\"0:2\",\"1:3\"]": [
+        "0:2",
+        "1:3",
+        "0:3",
+        "1:2"
+      ],
+      "[\"0:3\",\"1:2\"]": [
+        "0:3",
+        "1:2",
+        "0:2",
+        "1:3"
+      ],
+      "[\"0:3\",\"1:3\"]": [
+        "0:3",
+        "1:3"
+      ],
+      "[\"1:0\",\"1:1\"]": [
+        "1:0",
+        "1:1"
+      ],
+      "[\"1:0\",\"2:0\"]": [
+        "1:0",
+        "2:0"
+      ],
+      "[\"1:0\",\"2:1\"]": [
+        "1:0",
+        "2:1",
+        "1:1",
+        "2:0"
+      ],
+      "[\"1:1\",\"1:2\"]": [
+        "1:1",
+        "1:2"
+      ],
+      "[\"1:1\",\"2:0\"]": [
+        "1:1",
+        "2:0",
+        "1:0",
+        "2:1"
+      ],
+      "[\"1:1\",\"2:1\"]": [
+        "1:1",
+        "2:1"
+      ],
+      "[\"1:1\",\"2:2\"]": [
+        "1:1",
+        "2:2",
+        "1:2",
+        "2:1"
+      ],
+      "[\"1:2\",\"1:3\"]": [
+        "1:2",
+        "1:3"
+      ],
+      "[\"1:2\",\"2:1\"]": [
+        "1:2",
+        "2:1",
+        "1:1",
+        "2:2"
+      ],
+      "[\"1:2\",\"2:2\"]": [
+        "1:2",
+        "2:2"
+      ],
+      "[\"1:2\",\"2:3\"]": [
+        "1:2",
+        "2:3",
+        "1:3",
+        "2:2"
+      ],
+      "[\"1:3\",\"2:2\"]": [
+        "1:3",
+        "2:2",
+        "1:2",
+        "2:3"
+      ],
+      "[\"1:3\",\"2:3\"]": [
+        "1:3",
+        "2:3"
+      ],
+      "[\"2:0\",\"2:1\"]": [
+        "2:0",
+        "2:1"
+      ],
+      "[\"2:0\",\"3:0\"]": [
+        "2:0",
+        "3:0"
+      ],
+      "[\"2:0\",\"3:1\"]": [
+        "2:0",
+        "3:1",
+        "2:1",
+        "3:0"
+      ],
+      "[\"2:1\",\"2:2\"]": [
+        "2:1",
+        "2:2"
+      ],
+      "[\"2:1\",\"3:0\"]": [
+        "2:1",
+        "3:0",
+        "2:0",
+        "3:1"
+      ],
+      "[\"2:1\",\"3:1\"]": [
+        "2:1",
+        "3:1"
+      ],
+      "[\"2:1\",\"3:2\"]": [
+        "2:1",
+        "3:2",
+        "2:2",
+        "3:1"
+      ],
+      "[\"2:2\",\"2:3\"]": [
+        "2:2",
+        "2:3"
+      ],
+      "[\"2:2\",\"3:1\"]": [
+        "2:2",
+        "3:1",
+        "2:1",
+        "3:2"
+      ],
+      "[\"2:2\",\"3:2\"]": [
+        "2:2",
+        "3:2"
+      ],
+      "[\"2:2\",\"3:3\"]": [
+        "2:2",
+        "3:3",
+        "2:3",
+        "3:2"
+      ],
+      "[\"2:3\",\"3:2\"]": [
+        "2:3",
+        "3:2",
+        "2:2",
+        "3:3"
+      ],
+      "[\"2:3\",\"3:3\"]": [
+        "2:3",
+        "3:3"
+      ],
+      "[\"3:0\",\"3:1\"]": [
+        "3:0",
+        "3:1"
+      ],
+      "[\"3:1\",\"3:2\"]": [
+        "3:1",
+        "3:2"
+      ],
+      "[\"3:2\",\"3:3\"]": [
+        "3:2",
+        "3:3"
+      ],
+      "[\"0:0\",\"start\"]": [
+        "start",
+        "0:0"
+      ],
+      "[\"1:0\",\"start\"]": [
+        "start",
+        "1:0"
+      ],
+      "[\"1:1\",\"start\"]": [
+        "start",
+        "1:1"
+      ],
+      "[\"2:0\",\"start\"]": [
+        "start",
+        "2:0"
+      ],
+      "[\"2:1\",\"start\"]": [
+        "start",
+        "2:1"
+      ],
+      "[\"3:0\",\"start\"]": [
+        "start",
+        "3:0"
+      ],
+      "[\"3:1\",\"start\"]": [
+        "start",
+        "3:1"
+      ],
+      "[\"0:3\",\"end\"]": [
+        "end",
+        "0:3"
+      ],
+      "[\"1:2\",\"end\"]": [
+        "end",
+        "1:2"
+      ],
+      "[\"1:3\",\"end\"]": [
+        "end",
+        "1:3"
+      ],
+      "[\"2:2\",\"end\"]": [
+        "end",
+        "2:2"
+      ],
+      "[\"2:3\",\"end\"]": [
+        "end",
+        "2:3"
+      ],
+      "[\"3:2\",\"end\"]": [
+        "end",
+        "3:2"
+      ],
+      "[\"3:3\",\"end\"]": [
+        "end",
+        "3:3"
+      ]
+    },
+    "boundary": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            500400.0,
+            5800000.0
+          ],
+          [
+            500400.0,
+            5800400.0
+          ],
+          [
+            500000.0,
+            5800400.0
+          ],
+          [
+            500000.0,
+            5800000.0
+          ],
+          [
+            500400.0,
+            5800000.0
+          ]
+        ]
+      ]
+    }
+  },
+  "node_assessments": {
+    "0:0": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "0:1": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "0:2": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "0:3": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "1:0": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "1:1": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "1:2": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "1:3": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "2:0": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "2:1": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "2:2": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "2:3": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "3:0": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "3:1": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "3:2": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "3:3": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "start": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ],
+    "end": [
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      },
+      {
+        "blocked": [],
+        "unresolved": [],
+        "assumptions": [
+          {
+            "source": "DIPUL",
+            "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+          }
+        ],
+        "state": "permitted",
+        "vertical_comparisons": []
+      }
+    ]
+  },
+  "edge_assessments": {
+    "[\"0:0\",\"0:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:0\",\"1:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:0\",\"1:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:1\",\"0:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:1\",\"1:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:1\",\"1:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:1\",\"1:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:2\",\"0:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:2\",\"1:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:2\",\"1:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:2\",\"1:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:3\",\"1:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:3\",\"1:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:0\",\"1:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:0\",\"2:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:0\",\"2:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:1\",\"1:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:1\",\"2:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:1\",\"2:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:1\",\"2:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:2\",\"1:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:2\",\"2:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:2\",\"2:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:2\",\"2:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:3\",\"2:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:3\",\"2:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:0\",\"2:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:0\",\"3:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:0\",\"3:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:1\",\"2:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:1\",\"3:0\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:1\",\"3:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:1\",\"3:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:2\",\"2:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:2\",\"3:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:2\",\"3:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:2\",\"3:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:3\",\"3:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:3\",\"3:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:0\",\"3:1\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:1\",\"3:2\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:2\",\"3:3\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:0\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:0\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:1\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:0\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:1\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:0\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:1\",\"start\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"0:3\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:2\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"1:3\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:2\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"2:3\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:2\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    },
+    "[\"3:3\",\"end\"]": {
+      "eligible": true,
+      "ineligible_required_nodes": [],
+      "motion_by_interval": [
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        },
+        {
+          "blocked": [],
+          "unresolved": [],
+          "assumptions": [
+            {
+              "source": "DIPUL",
+              "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+            }
+          ],
+          "state": "permitted",
+          "vertical_comparisons": []
+        }
+      ]
+    }
+  },
+  "exposure": {
+    "graph_identity": "da3c3649494f4a4da5b32768e090ccfaa02b7801eca9ffe40375e960be81c728",
+    "scorer_provenance": {
+      "synthetic-10-13": {
+        "rules_version": "pedestrian-distance-v2",
+        "window": {
+          "id": "10-13",
+          "label": "10:00\u201313:00",
+          "start_hour": 10,
+          "end_hour": 13,
+          "overnight": false,
+          "minutes": 180,
+          "timezone": "Europe/Berlin"
+        },
+        "layer_identity": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417:10-13",
+        "product_key": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417",
+        "model_version": "E0",
+        "study_sha256": "501adaa59b9f05dd08fd90cbe1a2289f836988561f8ad52bc06411bbbe57978b",
+        "reference_density_people_per_km2": 100.0,
+        "artifact_version": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417"
+      }
+    },
+    "edge_assessments": {
+      "[\"0:0\",\"0:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:0\",\"1:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:0\",\"1:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:1\",\"0:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:1\",\"1:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:1\",\"1:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:1\",\"1:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:2\",\"0:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:2\",\"1:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:2\",\"1:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:2\",\"1:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:3\",\"1:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:3\",\"1:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:0\",\"1:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:0\",\"2:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:0\",\"2:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:1\",\"1:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:1\",\"2:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:1\",\"2:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:1\",\"2:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:2\",\"1:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:2\",\"2:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:2\",\"2:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:2\",\"2:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:3\",\"2:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:3\",\"2:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:0\",\"2:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:0\",\"3:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:0\",\"3:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:1\",\"2:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:1\",\"3:0\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:1\",\"3:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:1\",\"3:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:2\",\"2:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:2\",\"3:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:2\",\"3:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:2\",\"3:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:3\",\"3:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:3\",\"3:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:0\",\"3:1\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:1\",\"3:2\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:2\",\"3:3\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:0\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:0\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:1\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:0\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:1\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:0\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:1\",\"start\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"0:3\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:2\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"1:3\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:2\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"2:3\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:2\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      },
+      "[\"3:3\",\"end\"]": {
+        "by_scorer": {
+          "synthetic-10-13": {
+            "geometric_support": "complete",
+            "uncovered_distance_m": 0.0,
+            "values_available_on_support": true,
+            "unavailable_cell_ids": [],
+            "assessment": "assessed"
+          }
+        },
+        "optimization_eligible": true
+      }
+    }
+  }
+}

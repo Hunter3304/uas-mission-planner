@@ -1,0 +1,283 @@
+{
+  "algorithm": "astar",
+  "objective": "distance",
+  "rules_version": "distance-grid-v2",
+  "start": [
+    9.000367051664394,
+    52.35231619389875
+  ],
+  "end": [
+    9.005505774952184,
+    52.35231606621141
+  ],
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [
+        9.000367051664394,
+        52.35231619389875
+      ],
+      [
+        9.000734107052425,
+        52.352540952646066
+      ],
+      [
+        9.002202321156489,
+        52.35254093440487
+      ],
+      [
+        9.003670535258196,
+        52.352540897922474
+      ],
+      [
+        9.005138749355984,
+        52.35254084319888
+      ],
+      [
+        9.005505774952184,
+        52.35231606621141
+      ]
+    ]
+  },
+  "length_m": 370.71067811927213,
+  "risk_length_cost": null,
+  "objective_cost": 370.71067811927213,
+  "status": "success",
+  "planning_mode": "conservative",
+  "endpoint_diagnostics": {
+    "start": {
+      "blocked": [],
+      "unresolved": [],
+      "assumptions": [
+        {
+          "source": "DIPUL",
+          "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+        }
+      ],
+      "state": "permitted",
+      "vertical_comparisons": []
+    },
+    "end": {
+      "blocked": [],
+      "unresolved": [],
+      "assumptions": [
+        {
+          "source": "DIPUL",
+          "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+        }
+      ],
+      "state": "permitted",
+      "vertical_comparisons": []
+    }
+  },
+  "population_length_cost": null,
+  "population_model": null,
+  "population_active": false,
+  "population_preparation_ms": 0.0,
+  "fusion_preparation_ms": 0.0,
+  "effective_objective": "distance",
+  "effective_weights": {
+    "building": 0,
+    "distance": 1,
+    "population": 0.0
+  },
+  "controls": {
+    "cell_m": 100.0,
+    "algorithm": "astar",
+    "objective": "distance",
+    "planning_mode": "conservative",
+    "background_cost": null,
+    "risk_weight": 0.9,
+    "distance_weight": 0.1,
+    "include_population": false,
+    "population_weight": null,
+    "time_budget_s": 3.0,
+    "corridor_margin_m": 1000
+  },
+  "provenance": {
+    "study_signature": "a7b53eadfffa46d30ecdc52c2dc27cdb94075ab1efc027fbf490aa191aedca6b",
+    "terrain_signature": "synthetic-terrain-signature",
+    "restrictions_rules_version": "synthetic-restrictions",
+    "restriction_coverage": {
+      "status": "unverified",
+      "reason": "Synthetic coverage remains unverified"
+    },
+    "scenario": {
+      "agl_m": 100,
+      "speed_m_s": 30,
+      "scenario": "civil",
+      "clearance_m": 0,
+      "mission_start": "2026-10-07T10:00:00+02:00",
+      "mission_end": "2026-10-07T10:00:22+02:00"
+    },
+    "model_signature": "c1c0c72dd4a284b1a6ff411c82f02519a35b1392092cd5cda68cbb6268f73a88"
+  },
+  "mission": {
+    "agl_m": 100,
+    "speed_m_s": 30,
+    "scenario": "civil",
+    "clearance_m": 0,
+    "mission_start": "2026-10-07T10:00:00+02:00",
+    "mission_end": "2026-10-07T10:00:22+02:00",
+    "start_id": "a",
+    "end_id": "b"
+  },
+  "cell_size_m": 100.0,
+  "analysis_crs": "EPSG:25832",
+  "policy": "block_unresolved",
+  "assumptions": {
+    "agl_m": 100,
+    "speed_m_s": 30,
+    "scenario": "civil",
+    "clearance_m": 0,
+    "mission_start": "2026-10-07T10:00:00+02:00",
+    "mission_end": "2026-10-07T10:00:22+02:00"
+  },
+  "connectors": [
+    {
+      "endpoint": "start",
+      "coordinate": [
+        9.000367051664394,
+        52.35231619389875
+      ],
+      "cell": "2:0",
+      "length_m": 35.35533905932738,
+      "state": "permitted",
+      "point_state": "permitted",
+      "reasons": []
+    },
+    {
+      "endpoint": "end",
+      "coordinate": [
+        9.005505774952184,
+        52.35231606621141
+      ],
+      "cell": "2:3",
+      "length_m": 35.355339059286216,
+      "state": "permitted",
+      "point_state": "permitted",
+      "reasons": []
+    }
+  ],
+  "safety_distance_m": 0.0,
+  "expanded": 6,
+  "nodes": [
+    "start",
+    "2:0",
+    "2:1",
+    "2:2",
+    "2:3",
+    "end"
+  ],
+  "graph_search_order": 0,
+  "edge_ids": [
+    "[\"2:0\",\"start\"]",
+    "[\"2:0\",\"2:1\"]",
+    "[\"2:1\",\"2:2\"]",
+    "[\"2:2\",\"2:3\"]",
+    "[\"2:3\",\"end\"]"
+  ],
+  "runtime_ms": 105.56412604637444,
+  "preparation_ms": 89.54787603579462,
+  "planner_ms": 3.531707974616438,
+  "timing": {
+    "mode": "explicit",
+    "assessment_scope": "complete_route",
+    "departure": "2026-10-07T10:00:00+02:00",
+    "estimated_arrival": "2026-10-07T10:00:12.357023+02:00",
+    "estimated_interval": {
+      "mission_start": "2026-10-07T10:00:00+02:00",
+      "mission_end": "2026-10-07T10:00:12.357023+02:00"
+    },
+    "assessed_interval": {
+      "mission_start": "2026-10-07T10:00:00+02:00",
+      "mission_end": "2026-10-07T10:00:22+02:00"
+    },
+    "cruise_time_s": 12.357022603975738,
+    "cruise_only": true
+  },
+  "independent_validation": true,
+  "final_validation_ms": 6.185374979395419,
+  "population_assessment": "not_evaluated",
+  "catalog_endpoints": {
+    "start": [
+      9.000367051664394,
+      52.35231619389875
+    ],
+    "end": [
+      9.005505774952184,
+      52.35231606621141
+    ]
+  },
+  "endpoint_overrides": {},
+  "search_attempts": [
+    {
+      "scope": "initial_corridor",
+      "candidate_cells": 16
+    }
+  ],
+  "search_regions": [
+    {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            9.0,
+            52.35029334996501
+          ],
+          [
+            9.0,
+            52.35388951749016
+          ],
+          [
+            9.00587303514683,
+            52.35388937155352
+          ],
+          [
+            9.005872558527775,
+            52.35029320404718
+          ],
+          [
+            9.0,
+            52.35029334996501
+          ]
+        ]
+      ]
+    }
+  ],
+  "exact": true,
+  "solution_kind": "exact",
+  "optimality": "Minimum objective on the assessed constructed graph only.",
+  "research_assumptions": [
+    {
+      "source": "DIPUL",
+      "reason": "Temporary/NOTAM completeness and scenario applicability unverified; acquisition dates are not validity."
+    }
+  ],
+  "prepared_identity": "b8109c5d8b32b35458f8d522f016268df323c7c107dd1249c1baae4f5f342a72",
+  "cruise_time_s": 12.357022603975738,
+  "cruise_time_range_s": [
+    10.591733660550632,
+    14.828427124770885
+  ],
+  "time_estimate_scope": "Constant cruise only; excludes takeoff, landing, wind and dynamics.",
+  "constraint_validation": "conservative_candidate_unverified_coverage",
+  "restriction_report": {
+    "counts": {
+      "prohibited": 0,
+      "conditional_allowed": 0,
+      "not_applicable": 0,
+      "unresolved": 0
+    },
+    "decisions": [],
+    "coverage": {
+      "status": "unverified",
+      "reason": "Synthetic coverage remains unverified"
+    },
+    "building_counts": {},
+    "planning_mode": "conservative",
+    "policy_exclusions": 0
+  },
+  "source_preparation_ms": 2.6874590548686683,
+  "graph_version": "02afbb76c65f5585a42137c6a560bdda42f5f656b625bc4f4143465601f78fdd"
+}

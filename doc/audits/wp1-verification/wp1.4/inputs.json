@@ -1,0 +1,30 @@
+{
+  "base_commit": "2862ed55098797f5fac487b105a1320344966591",
+  "patch_base": "accepted, unstaged WP1.1\u2013WP1.3",
+  "scope": "synthetic verification only",
+  "fixture_artifacts": {
+    "full-horizon": {
+      "version": "8eb19e226b64a40b4ec5dc6ac73c91dccab9b4e2bce1a55eed1b6a56a06751fa",
+      "manifest_sha256": "dd629fccd58056b5765cd1bfa125002ae7e2f129636887381b44a96d87baf460"
+    },
+    "complete-route": {
+      "version": "d81087665ef98a2fa2fea1f3e54c1a66f7a6b4814197cf7a4b52cf28a398dc99",
+      "manifest_sha256": "93db9acabfe2fdec3c343bb1b7d5b5d669c755f92fa78e438723dd21d8d0c609"
+    },
+    "search-snapshot": {
+      "version": "02afbb76c65f5585a42137c6a560bdda42f5f656b625bc4f4143465601f78fdd",
+      "manifest_sha256": "6fe8c41a4543734a6928c8b0062d60e07822b25b80233049f5e69cd1b5f24d09"
+    },
+    "exposure-zero": {
+      "version": "f8b92311c90aa2e291f0c7cf952daf3d4f01e01342525261efc206a16ca22417",
+      "manifest_sha256": "7b7f0dbaa5854e86fa4b963c3429f061c8d53c95919afafbd4f0f3f099915e46"
+    }
+  },
+  "fixture_study_sha256": "501adaa59b9f05dd08fd90cbe1a2289f836988561f8ad52bc06411bbbe57978b",
+  "fixture_expectations_sha256": "d8205f35847ed0f2ae71d617b44a02d2812e33f768e0953c4db9e25f3ee7658e",
+  "test_source_sha256": "22c5a8b3c1cdee7f8a95a1da7751366f7bf469c9ac47ebb90c7d40bdb15e303c",
+  "accepted_checksum_manifests": {
+    "wp1.1-wp1.2": "a8218ebb651d6046534971ab6ec202ecaf4c3bfe58da4c3bfa3a81569cdcb85b",
+    "wp1.3": "fd0380d4094cad2dd5a5b006dcc52b0be9e54b9093341fae1ce36005c66b20f0"
+  }
+}

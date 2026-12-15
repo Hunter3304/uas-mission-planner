@@ -4,6 +4,9 @@ Plan and inspect research routes in the Hannover–Lehrte study area. This guide
 starts with a fresh clone and uses A* to run a route scored by outdoor pedestrian
 exposure.
 
+For regional route validation and saved-graph replay, see the
+[mission and flight-graph interface](doc/flight-graph-interface.md).
+
 ## 1. Install the application
 
 Install [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/),

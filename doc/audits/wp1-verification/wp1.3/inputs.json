@@ -1,0 +1,40 @@
+{
+  "base_commit": "2862ed55098797f5fac487b105a1320344966591",
+  "patch_base": "accepted, unstaged WP1.1/WP1.2",
+  "graph_inputs": {
+    "study": "synthetic-study-400m-square",
+    "terrain": "synthetic-known-terrain",
+    "crs": "EPSG:25832",
+    "boundary_m": [
+      500000,
+      5800000,
+      500400,
+      5800400
+    ],
+    "start_m": [
+      500025,
+      5800225
+    ],
+    "end_m": [
+      500375,
+      5800225
+    ],
+    "cell_size_m": 50,
+    "speed_m_s": 30,
+    "planning_mode": "conservative",
+    "departure": "2026-10-07T10:00:00+02:00",
+    "second_departure": "2026-10-07T10:00:20+02:00",
+    "duration_limits_s": [
+      12,
+      20
+    ],
+    "distance_limit_m": 351,
+    "transition": "2026-10-07T10:00:15+02:00",
+    "coverage": "unverified synthetic fixture"
+  },
+  "fixture_sha256": {
+    "backend/tests/test_full_horizon_graph.py": "4d68ea7c52893e1686f640796fdd779ca24b68de7d55eace804223076a5ca137",
+    "backend/tests/test_restrictions.py": "ef6d9ae8074340e9e97eec5ca16955cc3a2d060fe6410956f8253ae19a5c09e0",
+    "backend/tests/test_flight_interval.py": "ed7929c04e1464afe952a15a5ac99d035898731648fbed0f62b63d27e214b7ba"
+  }
+}

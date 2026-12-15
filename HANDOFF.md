@@ -2,6 +2,13 @@
 
 ## Current status
 
+### WP1 · Researcher closure (2026-12-15)
+
+F01/F07 and R1–R3 are closed within the [verified modeled contract](doc/audits/wp1-remediation-tracker.md).
+Saved-graph consumers must follow the [schema-3 handoff](doc/flight-graph-interface.md).
+Earlier snapshot replay requires explicit legacy mode. Hannover replacement
+approval is pending and Stage 4 remains paused.
+
 ### Iteration 026 local implementation and verification (2026-12-14)
 
 - The standalone `study-pedestrian-weight` command defaults to Yao Yao's

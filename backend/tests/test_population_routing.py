@@ -463,7 +463,7 @@ def test_automatic_nonconvergence_retains_population_diagnostics(monkeypatch):
         lambda *a, **kw: surface(model.boundary, [(model.boundary, "study", 2)]),
     )
     original = routing.RegionalPlanner.check
-    original_plan = routing.RegionalPlanner.plan
+    original_plan = routing.RegionalPlanner._plan
     identities = []
 
     def candidate(self, *args, **kwargs):
@@ -482,7 +482,7 @@ def test_automatic_nonconvergence_retains_population_diagnostics(monkeypatch):
         return report
 
     monkeypatch.setattr(routing.RegionalPlanner, "check", block_completed)
-    monkeypatch.setattr(routing.RegionalPlanner, "plan", candidate)
+    monkeypatch.setattr(routing.RegionalPlanner, "_plan", candidate)
     result = run(include_population=True, time_budget_s=3)
     assert result["status"] == "duration_unstable"
     assert len(identities) == 3 and len(set(identities)) == 1
