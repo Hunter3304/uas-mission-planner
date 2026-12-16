@@ -1,0 +1,81 @@
+{
+  "purpose": "Separate Friederikenstift to Limbach Lehrte OD2 Research-policy physical flight graph",
+  "producer": {
+    "commit": "934e2b7beccc389854d4d91a7aca076a76e5869c",
+    "implementation": "0.3.0+sha256:a4168e0fdda68649b1947ad52333e0d5dfb05d77e3534d0bb3a499a761ae5ad7"
+  },
+  "mission_reference": {
+    "aircraft": "Wingcopter 198 Delivery Variant, v04-2021",
+    "packed_payload_kg": 2,
+    "duration_model": "constant_speed_cruise_only",
+    "direction": "one-way",
+    "usable_energy_wh": null,
+    "historical_temporal_coverage_verified": false,
+    "operational_authorization_established": false
+  },
+  "sources": {
+    "study_manifest_sha256": "6b8a4cfadcc11395d186ee03d0d5a1da237697a624ee6f5c806f2a1e66e0898e",
+    "terrain_manifest_sha256": "fddb68566fc21416d078adc574ebd65337fd919ea8b145c78a3e1c9e696e2686",
+    "airspace_source": "DIPUL:WFS:2.0.0 as archived in the pinned study"
+  },
+  "expected_endpoints_wgs84_lon_lat": {
+    "start": [
+      9.7246387,
+      52.3711038
+    ],
+    "end": [
+      9.9934419,
+      52.3660066
+    ]
+  },
+  "builder_arguments": {
+    "directory": "data/hannover-part1-v4",
+    "terrain_directory": "data/hannover-part2-terrain-v1",
+    "start_id": "friederikenstift",
+    "end_id": "limbach-lehrte",
+    "planning_mode": "research",
+    "maximum_distance_m": 25000,
+    "cell_m": 500,
+    "scenario": {
+      "scenario": "civil",
+      "timezone": "Europe/Berlin",
+      "mission_start": "2026-10-07T06:30:00+02:00",
+      "speed_m_s": 30,
+      "agl_m": 100,
+      "clearance_m": 0,
+      "vertical_clearance_m": 0,
+      "vertical_reference_policy": "source",
+      "building_unknown_height": "unresolved",
+      "research_geometry": "derived",
+      "research_geometry_buffer_m": 20,
+      "research_height_m": 30,
+      "zone_assessments": {},
+      "restriction_notices": []
+    },
+    "additional_departures": [
+      "2026-10-07T09:00:00+02:00",
+      "2026-10-07T11:30:00+02:00",
+      "2026-10-07T14:30:00+02:00",
+      "2026-10-07T17:30:00+02:00",
+      "2026-10-07T20:30:00+02:00",
+      "2026-10-07T23:30:00+02:00",
+      "2026-10-07T04:55:00+02:00",
+      "2026-10-07T12:55:00+02:00",
+      "2026-10-07T21:55:00+02:00"
+    ]
+  },
+  "expected_assessment": {
+    "scope": "fixed_graph_full_horizon",
+    "schema_version": 3,
+    "interval_count": 10,
+    "rounded_interval_seconds": "833.333334",
+    "node_crs": "EPSG:25832",
+    "connector_radius_m": 1000
+  },
+  "generation_gates": {
+    "independent_od2_acceptance": "pending NightFast verification after delivery",
+    "reference": "OD1 Research accepted configuration"
+  },
+  "reference_graph_version": "f2bca8ba80e33bec8fd5e5ec1ea03b95fb530034cdaff140a8d9144c028e0069",
+  "research_checkpoint": "1ccc516"
+}

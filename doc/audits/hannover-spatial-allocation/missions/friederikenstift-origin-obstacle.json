@@ -1,0 +1,13 @@
+{
+  "source": "relation/4283065",
+  "source_file": "data/hannover-part1-v4/osm/features.gpkg",
+  "source_file_sha256": "6678ed0b55cb58dbfc23b570dda5474d42da78f984563cae910cde673e65e8a6",
+  "original_geometry_type": "GeometryCollection",
+  "source_building_tag": "hospital",
+  "non_polygon_remainder_geometry_type": "MultiLineString",
+  "origin_distance_to_non_polygon_remainder_m": 3.5663887328512307,
+  "research_uncertain_extent_buffer_m": 20,
+  "origin_intersects_derived_uncertain_extent": true,
+  "reason": "Localized uncertain building extent is excluded.",
+  "reports_confirmed_for_all_departures": true
+}

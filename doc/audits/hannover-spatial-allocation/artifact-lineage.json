@@ -1,0 +1,101 @@
+{
+  "scope": "Metadata-only, frozen Hannover research provenance",
+  "input_manifests": {
+    "study.json": "6b8a4cfadcc11395d186ee03d0d5a1da237697a624ee6f5c806f2a1e66e0898e",
+    "terrain.json": "fddb68566fc21416d078adc574ebd65337fd919ea8b145c78a3e1c9e696e2686"
+  },
+  "a1": {
+    "version": "81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212",
+    "producer_commit": "92c29c9dd2451565b6ca05236e5f5774fa1bbcb8",
+    "source_archive_sha256": "111250e94ffcf3c1a4126b5a674f8dd0d083a1808dd5c760e53ec38675227508",
+    "cells_sha256": "2efc41210761411c35789405fa1f3a3cff298852b2fd64e1f0192b3ef79107ac",
+    "origin_allocations_sha256": "d720043cad1172fd86bdd65de2638181f21d6a69fb9c3ad86af13774f39c7305",
+    "directed_walking_network_version": "1f43ec1c2a75d6bd41aa5de6b50d0226d0dd8fed7e21e9619bb58bb694b52d59",
+    "directed_walking_network_payload_sha256": "cf0ad30b0ac282afe9574dece46b0af30303dadb52e481dce08a17a681a215f5"
+  },
+  "h0": {
+    "version": "35e5ce75bb019a15cb6e9436d065f7babc4fdcc606fc6a7cfa54efadd7906929",
+    "grid_sha256": "2015b0ba62d0716d3404996fbe5ce3a32747d0000140db93b075814d5ca2ddf1"
+  },
+  "a2_producer": {
+    "commit": "934e2b7beccc389854d4d91a7aca076a76e5869c",
+    "implementation": "0.3.0+sha256:a4168e0fdda68649b1947ad52333e0d5dfb05d77e3534d0bb3a499a761ae5ad7"
+  },
+  "research_a2_physical_assessments": {
+    "mhh": {
+      "version": "f2bca8ba80e33bec8fd5e5ec1ea03b95fb530034cdaff140a8d9144c028e0069",
+      "manifest_sha256": "8604f0cb7671fa80b5122796dae1d934af7dcc0f5f2b8c4e1cbe8dce00328bdf",
+      "assessment_payload": {
+        "bytes": 3423912923,
+        "sha256": "009fccc25830d0d231b6ecd283c51930ccecbdabcc23c298325551443c1fb51d"
+      },
+      "generation_inputs_sha256": "f986e22f5dc136ab1c83d8ace9253253a67f42110f4917b73cbabfdd06417186",
+      "archive_sha256": "c40c27cda6416d1abe9227c3b8d2870378206fb52be2a5a39efe9e95f801cd87",
+      "status": "ready",
+      "nodes": 1725,
+      "edges": 6622,
+      "components": 1,
+      "eligible_endpoint_connectors": {
+        "start": 13,
+        "end": 13
+      },
+      "shortest_stored_distance_exact_m": "6755688636718811/500000000000",
+      "exposure_screen_applied": false,
+      "generation_evidence_sha256": "07a6edb218d6cca7d3f9c6cc0fdb4dddf834017f546e6ee93c3573e7bc70baf4"
+    },
+    "friederikenstift": {
+      "version": "de12b6b3164ede723805afab1188ed1db159965efce524ee42333d2f49967293",
+      "manifest_sha256": "82b484ccaf0ead9ce1987e402aceb140c2658a5c0775dcf3cd471638f322e5ec",
+      "assessment_payload": {
+        "bytes": 3423770031,
+        "sha256": "b9db8a8f0c1670e88955f6f1e7fce86bed8ef17d17ac627e80712288eaec62e1"
+      },
+      "generation_inputs_sha256": "74f577ea59c289deae27dd4d6648ab518d28875a4d684ab3ef86a2911ad0c1e3",
+      "archive_sha256": "b08dac677b6657cace3793a4f83e8bdafb8b1fefbd48f299ed8042761b956212",
+      "status": "disconnected",
+      "nodes": 1725,
+      "edges": 6609,
+      "components": 2,
+      "eligible_endpoint_connectors": {
+        "start": 0,
+        "end": 13
+      },
+      "shortest_stored_distance_exact_m": null,
+      "exposure_screen_applied": false,
+      "generation_evidence_sha256": "b6750b0aeb8e6216cf454344918e7e107b56bb9286e5d546cde9e5690a1e4fbb"
+    },
+    "henriettenstift": {
+      "version": "a8b0c95e3f289319f063161927d8629455a6bc2f568238d57c4f00a4ffd037fd",
+      "manifest_sha256": "829015ba9d4deb735ea6d6860acf65efa87ba4ea7a0241800e077da957aa872f",
+      "assessment_payload": {
+        "bytes": 3425384504,
+        "sha256": "d0f42c302d3aacdc39612beacaf0b55c283e88231ca184427a91d85466f4ba5e"
+      },
+      "generation_inputs_sha256": "ab78ead801a2b247fcbed23b7c5f67fc695d63e40316fbc88d9f343f0f03231b",
+      "archive_sha256": "52e70fb0e1737fba6f0fa5b094de3c1c8e56bf77e4c50c43da9d92854e702974",
+      "status": "ready",
+      "nodes": 1725,
+      "edges": 6623,
+      "components": 1,
+      "eligible_endpoint_connectors": {
+        "start": 14,
+        "end": 13
+      },
+      "shortest_stored_distance_exact_m": "40762168233484279/2500000000000",
+      "exposure_screen_applied": false,
+      "generation_evidence_sha256": "a7c48e206f9de8f2d5a207a6cfdc45291b96f2fa1da681eec5e2ade677151e9b"
+    }
+  },
+  "additional_read_only_checks": {
+    "zero_height_building_footprints_in_frozen_gpkg": 319,
+    "zero_height_positive_length_intersections_on_eligible_edges": {
+      "mhh": 79,
+      "henriettenstift": 81
+    },
+    "henriettenstift_physical_witness_edges_with_positive_length_zero_height_overlap": 0,
+    "a1_population_cells": 18574,
+    "a1_uncertain_shelter_cells": 0,
+    "a1_unmapped_origin_cells": 647,
+    "a1_unreachable_destination_cells": 551
+  }
+}

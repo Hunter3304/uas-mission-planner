@@ -1,0 +1,7123 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-native-terrain",
+  "bounds_wgs84": [
+    9.650495867959657,
+    52.32042221571155,
+    10.068841103123809,
+    52.45032927853548
+  ],
+  "planned_bounds": [
+    [
+      544000,
+      5796000,
+      546000,
+      5798000
+    ],
+    [
+      546000,
+      5796000,
+      548000,
+      5798000
+    ],
+    [
+      548000,
+      5796000,
+      550000,
+      5798000
+    ],
+    [
+      550000,
+      5796000,
+      552000,
+      5798000
+    ],
+    [
+      552000,
+      5796000,
+      554000,
+      5798000
+    ],
+    [
+      554000,
+      5796000,
+      556000,
+      5798000
+    ],
+    [
+      556000,
+      5796000,
+      558000,
+      5798000
+    ],
+    [
+      558000,
+      5796000,
+      560000,
+      5798000
+    ],
+    [
+      560000,
+      5796000,
+      562000,
+      5798000
+    ],
+    [
+      562000,
+      5796000,
+      564000,
+      5798000
+    ],
+    [
+      564000,
+      5796000,
+      566000,
+      5798000
+    ],
+    [
+      566000,
+      5796000,
+      568000,
+      5798000
+    ],
+    [
+      568000,
+      5796000,
+      570000,
+      5798000
+    ],
+    [
+      570000,
+      5796000,
+      572000,
+      5798000
+    ],
+    [
+      572000,
+      5796000,
+      574000,
+      5798000
+    ],
+    [
+      544000,
+      5798000,
+      546000,
+      5800000
+    ],
+    [
+      546000,
+      5798000,
+      548000,
+      5800000
+    ],
+    [
+      548000,
+      5798000,
+      550000,
+      5800000
+    ],
+    [
+      550000,
+      5798000,
+      552000,
+      5800000
+    ],
+    [
+      552000,
+      5798000,
+      554000,
+      5800000
+    ],
+    [
+      554000,
+      5798000,
+      556000,
+      5800000
+    ],
+    [
+      556000,
+      5798000,
+      558000,
+      5800000
+    ],
+    [
+      558000,
+      5798000,
+      560000,
+      5800000
+    ],
+    [
+      560000,
+      5798000,
+      562000,
+      5800000
+    ],
+    [
+      562000,
+      5798000,
+      564000,
+      5800000
+    ],
+    [
+      564000,
+      5798000,
+      566000,
+      5800000
+    ],
+    [
+      566000,
+      5798000,
+      568000,
+      5800000
+    ],
+    [
+      568000,
+      5798000,
+      570000,
+      5800000
+    ],
+    [
+      570000,
+      5798000,
+      572000,
+      5800000
+    ],
+    [
+      572000,
+      5798000,
+      574000,
+      5800000
+    ],
+    [
+      544000,
+      5800000,
+      546000,
+      5802000
+    ],
+    [
+      546000,
+      5800000,
+      548000,
+      5802000
+    ],
+    [
+      548000,
+      5800000,
+      550000,
+      5802000
+    ],
+    [
+      550000,
+      5800000,
+      552000,
+      5802000
+    ],
+    [
+      552000,
+      5800000,
+      554000,
+      5802000
+    ],
+    [
+      554000,
+      5800000,
+      556000,
+      5802000
+    ],
+    [
+      556000,
+      5800000,
+      558000,
+      5802000
+    ],
+    [
+      558000,
+      5800000,
+      560000,
+      5802000
+    ],
+    [
+      560000,
+      5800000,
+      562000,
+      5802000
+    ],
+    [
+      562000,
+      5800000,
+      564000,
+      5802000
+    ],
+    [
+      564000,
+      5800000,
+      566000,
+      5802000
+    ],
+    [
+      566000,
+      5800000,
+      568000,
+      5802000
+    ],
+    [
+      568000,
+      5800000,
+      570000,
+      5802000
+    ],
+    [
+      570000,
+      5800000,
+      572000,
+      5802000
+    ],
+    [
+      572000,
+      5800000,
+      574000,
+      5802000
+    ],
+    [
+      544000,
+      5802000,
+      546000,
+      5804000
+    ],
+    [
+      546000,
+      5802000,
+      548000,
+      5804000
+    ],
+    [
+      548000,
+      5802000,
+      550000,
+      5804000
+    ],
+    [
+      550000,
+      5802000,
+      552000,
+      5804000
+    ],
+    [
+      552000,
+      5802000,
+      554000,
+      5804000
+    ],
+    [
+      554000,
+      5802000,
+      556000,
+      5804000
+    ],
+    [
+      556000,
+      5802000,
+      558000,
+      5804000
+    ],
+    [
+      558000,
+      5802000,
+      560000,
+      5804000
+    ],
+    [
+      560000,
+      5802000,
+      562000,
+      5804000
+    ],
+    [
+      562000,
+      5802000,
+      564000,
+      5804000
+    ],
+    [
+      564000,
+      5802000,
+      566000,
+      5804000
+    ],
+    [
+      566000,
+      5802000,
+      568000,
+      5804000
+    ],
+    [
+      568000,
+      5802000,
+      570000,
+      5804000
+    ],
+    [
+      570000,
+      5802000,
+      572000,
+      5804000
+    ],
+    [
+      572000,
+      5802000,
+      574000,
+      5804000
+    ],
+    [
+      544000,
+      5804000,
+      546000,
+      5806000
+    ],
+    [
+      546000,
+      5804000,
+      548000,
+      5806000
+    ],
+    [
+      548000,
+      5804000,
+      550000,
+      5806000
+    ],
+    [
+      550000,
+      5804000,
+      552000,
+      5806000
+    ],
+    [
+      552000,
+      5804000,
+      554000,
+      5806000
+    ],
+    [
+      554000,
+      5804000,
+      556000,
+      5806000
+    ],
+    [
+      556000,
+      5804000,
+      558000,
+      5806000
+    ],
+    [
+      558000,
+      5804000,
+      560000,
+      5806000
+    ],
+    [
+      560000,
+      5804000,
+      562000,
+      5806000
+    ],
+    [
+      562000,
+      5804000,
+      564000,
+      5806000
+    ],
+    [
+      564000,
+      5804000,
+      566000,
+      5806000
+    ],
+    [
+      566000,
+      5804000,
+      568000,
+      5806000
+    ],
+    [
+      568000,
+      5804000,
+      570000,
+      5806000
+    ],
+    [
+      570000,
+      5804000,
+      572000,
+      5806000
+    ],
+    [
+      572000,
+      5804000,
+      574000,
+      5806000
+    ],
+    [
+      544000,
+      5806000,
+      546000,
+      5808000
+    ],
+    [
+      546000,
+      5806000,
+      548000,
+      5808000
+    ],
+    [
+      548000,
+      5806000,
+      550000,
+      5808000
+    ],
+    [
+      550000,
+      5806000,
+      552000,
+      5808000
+    ],
+    [
+      552000,
+      5806000,
+      554000,
+      5808000
+    ],
+    [
+      554000,
+      5806000,
+      556000,
+      5808000
+    ],
+    [
+      556000,
+      5806000,
+      558000,
+      5808000
+    ],
+    [
+      558000,
+      5806000,
+      560000,
+      5808000
+    ],
+    [
+      560000,
+      5806000,
+      562000,
+      5808000
+    ],
+    [
+      562000,
+      5806000,
+      564000,
+      5808000
+    ],
+    [
+      564000,
+      5806000,
+      566000,
+      5808000
+    ],
+    [
+      566000,
+      5806000,
+      568000,
+      5808000
+    ],
+    [
+      568000,
+      5806000,
+      570000,
+      5808000
+    ],
+    [
+      570000,
+      5806000,
+      572000,
+      5808000
+    ],
+    [
+      572000,
+      5806000,
+      574000,
+      5808000
+    ],
+    [
+      544000,
+      5808000,
+      546000,
+      5810000
+    ],
+    [
+      546000,
+      5808000,
+      548000,
+      5810000
+    ],
+    [
+      548000,
+      5808000,
+      550000,
+      5810000
+    ],
+    [
+      550000,
+      5808000,
+      552000,
+      5810000
+    ],
+    [
+      552000,
+      5808000,
+      554000,
+      5810000
+    ],
+    [
+      554000,
+      5808000,
+      556000,
+      5810000
+    ],
+    [
+      556000,
+      5808000,
+      558000,
+      5810000
+    ],
+    [
+      558000,
+      5808000,
+      560000,
+      5810000
+    ],
+    [
+      560000,
+      5808000,
+      562000,
+      5810000
+    ],
+    [
+      562000,
+      5808000,
+      564000,
+      5810000
+    ],
+    [
+      564000,
+      5808000,
+      566000,
+      5810000
+    ],
+    [
+      566000,
+      5808000,
+      568000,
+      5810000
+    ],
+    [
+      568000,
+      5808000,
+      570000,
+      5810000
+    ],
+    [
+      570000,
+      5808000,
+      572000,
+      5810000
+    ],
+    [
+      572000,
+      5808000,
+      574000,
+      5810000
+    ],
+    [
+      544000,
+      5810000,
+      546000,
+      5812000
+    ],
+    [
+      546000,
+      5810000,
+      548000,
+      5812000
+    ],
+    [
+      548000,
+      5810000,
+      550000,
+      5812000
+    ],
+    [
+      550000,
+      5810000,
+      552000,
+      5812000
+    ],
+    [
+      552000,
+      5810000,
+      554000,
+      5812000
+    ],
+    [
+      554000,
+      5810000,
+      556000,
+      5812000
+    ],
+    [
+      556000,
+      5810000,
+      558000,
+      5812000
+    ],
+    [
+      558000,
+      5810000,
+      560000,
+      5812000
+    ],
+    [
+      560000,
+      5810000,
+      562000,
+      5812000
+    ],
+    [
+      562000,
+      5810000,
+      564000,
+      5812000
+    ],
+    [
+      564000,
+      5810000,
+      566000,
+      5812000
+    ],
+    [
+      566000,
+      5810000,
+      568000,
+      5812000
+    ],
+    [
+      568000,
+      5810000,
+      570000,
+      5812000
+    ],
+    [
+      570000,
+      5810000,
+      572000,
+      5812000
+    ],
+    [
+      572000,
+      5810000,
+      574000,
+      5812000
+    ]
+  ],
+  "tiles": [
+    {
+      "path": "dgm1-544000-5796000.tif",
+      "sha256": "57037cc8a793e64161bcd0bfbba7d039f3dd0e646703153bcd46caea03079085",
+      "bounds": [
+        544000.0,
+        5796000.0,
+        546000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5796000,
+        546000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:09:59.549362+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:28.806198+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11073548,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5798000.tif",
+      "sha256": "e5dfd19070d16156e84dfc0855cdcec9ae0d896d640b667a0cca1f1ed7322745",
+      "bounds": [
+        544000.0,
+        5798000.0,
+        546000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5798000,
+        546000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:11:39.572569+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:53.075029+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10928050,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5800000.tif",
+      "sha256": "71793bb52ed2a719f05543bf08e6ba3acc4c80a869c9ac949ec1742f98f97d6a",
+      "bounds": [
+        544000.0,
+        5800000.0,
+        546000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5800000,
+        546000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:13:24.124831+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:45.167676+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11189912,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5802000.tif",
+      "sha256": "7c828c318f1ac642b010516098eb7c8b6e8865828833de4cde6a903b4e77a8eb",
+      "bounds": [
+        544000.0,
+        5802000.0,
+        546000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5802000,
+        546000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:06.781366+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:27.596328+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10868409,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5804000.tif",
+      "sha256": "1cadd44651a59ec2aeedb6588352282fb7ad76ce475140b8d7b5c7d748468416",
+      "bounds": [
+        544000.0,
+        5804000.0,
+        546000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5804000,
+        546000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:16:46.609523+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:05.715364+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11243394,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5806000.tif",
+      "sha256": "207c1fd8dabbd0891c83edeb491f80f6fe9754282005fc831f6c09878585a3ce",
+      "bounds": [
+        544000.0,
+        5806000.0,
+        546000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5806000,
+        546000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:18:33.945816+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:59.074851+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10464073,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5808000.tif",
+      "sha256": "403247f6332a46f101d13b5fbf4bb7816f176352f9cb08d4cdb8a4b51db1501c",
+      "bounds": [
+        544000.0,
+        5808000.0,
+        546000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5808000,
+        546000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:21:12.555114+00:00",
+      "retrieved_at_utc": "2026-10-06T11:21:29.909394+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11068301,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-544000-5810000.tif",
+      "sha256": "8bd354f608282b1f0b7ea5b99e754143e33ff3dce50d56180f0e1c1eb3c92b4a",
+      "bounds": [
+        544000.0,
+        5810000.0,
+        546000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        544000,
+        5810000,
+        546000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(544000,546000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28544000%2C546000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:16.251495+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:29.816703+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11093576,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5796000.tif",
+      "sha256": "acdb2429f565d4bb3a4b37bb133cc2aa28412af4f26e9c09fc71a8465530bd43",
+      "bounds": [
+        546000.0,
+        5796000.0,
+        548000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5796000,
+        548000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:09:59.549822+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:32.820283+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11131853,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5798000.tif",
+      "sha256": "2b2f67b21ee495227c72f009b132c161c170e6b2f8d8a16a084379b3c7ed5957",
+      "bounds": [
+        546000.0,
+        5798000.0,
+        548000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5798000,
+        548000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:11:45.761382+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:04.754618+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11080647,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5800000.tif",
+      "sha256": "98a53ba3fab227d26535526db5601843b8b341538d56b7445b4adc1446a48f7f",
+      "bounds": [
+        546000.0,
+        5800000.0,
+        548000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5800000,
+        548000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:13:24.434125+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:43.677981+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10975190,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5802000.tif",
+      "sha256": "527ea6f16400e0902c611c56019ee1a055b64f1097ea5dab26f6e4fb9bb6ecff",
+      "bounds": [
+        546000.0,
+        5802000.0,
+        548000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5802000,
+        548000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:11.671098+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:30.811378+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11030704,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5804000.tif",
+      "sha256": "36e1d91c7b49b87b077fb7d83d270c97577c58c19e97f5664842ba1466bb9018",
+      "bounds": [
+        546000.0,
+        5804000.0,
+        548000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5804000,
+        548000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:16:52.557419+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:13.302844+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11225844,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5806000.tif",
+      "sha256": "068053aa3671a0b76378099a89db45d4eaefde64fe28d5e54128b2428cd972b6",
+      "bounds": [
+        546000.0,
+        5806000.0,
+        548000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5806000,
+        548000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:18:39.834321+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:00.121865+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11100642,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5808000.tif",
+      "sha256": "64178acce74cc37b6eb58f670bfe3fd648451d6a6a7e931247f5aa96ee416f5d",
+      "bounds": [
+        546000.0,
+        5808000.0,
+        548000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5808000,
+        548000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:21:21.721771+00:00",
+      "retrieved_at_utc": "2026-10-06T11:21:36.454120+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10955384,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-546000-5810000.tif",
+      "sha256": "5cb340028a168d83bfe070b0e95020383caca01297f80b3c71d4e3da433278ce",
+      "bounds": [
+        546000.0,
+        5810000.0,
+        548000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        546000,
+        5810000,
+        548000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(546000,548000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28546000%2C548000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:20.336022+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:34.459244+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10507367,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5796000.tif",
+      "sha256": "d376a86b5209a8ac3cdce0f3ba6eed5bde094466fb992e5fba2386147d225457",
+      "bounds": [
+        548000.0,
+        5796000.0,
+        550000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5796000,
+        550000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:09:59.551115+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:18.709113+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11179208,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5798000.tif",
+      "sha256": "decb24df7f8cf807e3168dcd7137378843e35cff1c0d3e68a34efd55d9e2654c",
+      "bounds": [
+        548000.0,
+        5798000.0,
+        550000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5798000,
+        550000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:11:53.098340+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:16.901159+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11280685,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5800000.tif",
+      "sha256": "a72dc6d69b9cc35000a5caeff25042c9691c89c3ebf691dc4525b22644c28881",
+      "bounds": [
+        548000.0,
+        5800000.0,
+        550000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5800000,
+        550000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:13:43.067332+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:02.539749+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10855651,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5802000.tif",
+      "sha256": "c6b6ee53776d0f929a80f88b7a9242fe8776e4485f97ef6d260703394d4cdcea",
+      "bounds": [
+        548000.0,
+        5802000.0,
+        550000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5802000,
+        550000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:15.081292+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:37.478331+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10877914,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5804000.tif",
+      "sha256": "e917b720642b6ad7e49f8f101c940e75fc25da41ec039e1e0e5b3078e568c981",
+      "bounds": [
+        548000.0,
+        5804000.0,
+        550000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5804000,
+        550000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:05.737757+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:27.447161+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11070042,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5806000.tif",
+      "sha256": "3fd30f3080e38d96381611d7f774eca0e9c2939914e96bd51450fd365136504a",
+      "bounds": [
+        548000.0,
+        5806000.0,
+        550000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5806000,
+        550000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:18:42.780564+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:03.231330+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10855512,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5808000.tif",
+      "sha256": "9077e7124c80c460656310af16254ba57b82e44563d18f05880a14fbaf77de10",
+      "bounds": [
+        548000.0,
+        5808000.0,
+        550000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5808000,
+        550000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:21:29.931442+00:00",
+      "retrieved_at_utc": "2026-10-06T11:21:44.004498+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11055537,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-548000-5810000.tif",
+      "sha256": "5e486107d69b5b11997f302d0a3f9ee7c587b32ce9a80ad624beb168d6637d64",
+      "bounds": [
+        548000.0,
+        5810000.0,
+        550000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        548000,
+        5810000,
+        550000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(548000,550000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28548000%2C550000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:29.838929+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:44.314774+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11014223,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5796000.tif",
+      "sha256": "dcc46fea52d5ad57f36902045db15ae1e3a78a0b9450f56b449d2612b8d5871b",
+      "bounds": [
+        550000.0,
+        5796000.0,
+        552000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5796000,
+        552000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:18.788127+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:38.987580+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10512595,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5798000.tif",
+      "sha256": "f038f1e04cd3d2417b55fdca96512acff085d9dc997ded64c9456ac60aa5ca2c",
+      "bounds": [
+        550000.0,
+        5798000.0,
+        552000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5798000,
+        552000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:11:57.033908+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:18.644417+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10230043,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5800000.tif",
+      "sha256": "46b90475d27bcea1ddfa3ffe9d046e65af8b51d5de569f3df1b79ffcc994e85e",
+      "bounds": [
+        550000.0,
+        5800000.0,
+        552000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5800000,
+        552000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:13:43.706645+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:04.458814+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10594554,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5802000.tif",
+      "sha256": "1a7fb3d8f6eca0a7c3a92c6acbf50f5381a6502c4a0b57ab6184dd607a2adeeb",
+      "bounds": [
+        550000.0,
+        5802000.0,
+        552000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5802000,
+        552000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:27.621269+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:47.508548+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10778675,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5804000.tif",
+      "sha256": "0cfaa32891e43f1d16db8a6d04af61df8c5072bff52c381fdba093f2a354380d",
+      "bounds": [
+        550000.0,
+        5804000.0,
+        552000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5804000,
+        552000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:06.736795+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:25.029825+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11006370,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5806000.tif",
+      "sha256": "8c06a19a265545c6b596d004ecb28b0e6c27fdeb9360fe4114c75d5a0d08b384",
+      "bounds": [
+        550000.0,
+        5806000.0,
+        552000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5806000,
+        552000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:18:59.103095+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:18.726843+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10961025,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5808000.tif",
+      "sha256": "f4414400272c0ec2f1436ed1d9ae9d2d42f89a35a26e0b81272b9f2f691704ff",
+      "bounds": [
+        550000.0,
+        5808000.0,
+        552000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5808000,
+        552000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:21:36.477088+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:04.468555+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11116666,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-550000-5810000.tif",
+      "sha256": "7c2e64c736a7a8d3da6be2a292dd535fb07e04e649e62337094bd621caaa162f",
+      "bounds": [
+        550000.0,
+        5810000.0,
+        552000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        550000,
+        5810000,
+        552000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(550000,552000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28550000%2C552000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:34.485093+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:49.029231+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11054630,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5796000.tif",
+      "sha256": "a9a1834bda4528062b5d7e1cc70c510c24627d11afa80dc86771b85f08028e90",
+      "bounds": [
+        552000.0,
+        5796000.0,
+        554000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5796000,
+        554000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:28.844407+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:48.814327+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10965971,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5798000.tif",
+      "sha256": "b72189731e0514b8ccc65d1d1423c247935b14d2e45aa4bb85517c3b70802973",
+      "bounds": [
+        552000.0,
+        5798000.0,
+        554000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5798000,
+        554000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:04.785839+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:25.329862+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11208512,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5800000.tif",
+      "sha256": "acd63815cac20557e4863760b00c48f4dda28fa408e4a9be91bf77dee4d357fa",
+      "bounds": [
+        552000.0,
+        5800000.0,
+        554000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5800000,
+        554000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:13:45.197447+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:07.068768+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11530296,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5802000.tif",
+      "sha256": "64c8a7a5700604f44b99ca16be2e57d10b9e6ecd9c1e44ae0f8e61cf0660172f",
+      "bounds": [
+        552000.0,
+        5802000.0,
+        554000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5802000,
+        554000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:30.839955+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:49.919704+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11358437,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5804000.tif",
+      "sha256": "4e84f61da7d7e99b35fa067368c78758d221aca4764941211f403c48838fc0a1",
+      "bounds": [
+        552000.0,
+        5804000.0,
+        554000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5804000,
+        554000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:13.325893+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:34.584143+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11468988,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5806000.tif",
+      "sha256": "2a6151f79876cefa480fd32857082e128f00769c410676dba8165c00666455f2",
+      "bounds": [
+        552000.0,
+        5806000.0,
+        554000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5806000,
+        554000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:00.144059+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:21.508747+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10926375,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5808000.tif",
+      "sha256": "3456b71dd51afe01262555b7c2790cd8dcab1ad55069b2c18a3577044f9519a9",
+      "bounds": [
+        552000.0,
+        5808000.0,
+        554000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5808000,
+        554000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:21:44.027381+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:02.300311+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11324542,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-552000-5810000.tif",
+      "sha256": "162da4f36cbee900c07edb84335a265993f95ece3469331fc8d8e521533a152d",
+      "bounds": [
+        552000.0,
+        5810000.0,
+        554000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        552000,
+        5810000,
+        554000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(552000,554000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28552000%2C554000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:44.338191+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:04.053093+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11049085,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5796000.tif",
+      "sha256": "a45b3a51b3cdf12429ae408760183297803debe88700580f263215b16d0afb8c",
+      "bounds": [
+        554000.0,
+        5796000.0,
+        556000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5796000,
+        556000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:32.874493+00:00",
+      "retrieved_at_utc": "2026-10-06T11:10:53.892819+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 9817106,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5798000.tif",
+      "sha256": "3ea1fb68cc9b31e6c9ad9a6cad15bf763a10a65c7b373874b893a7cd5d408662",
+      "bounds": [
+        554000.0,
+        5798000.0,
+        556000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5798000,
+        556000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:16.926851+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:39.921730+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10905576,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5800000.tif",
+      "sha256": "19a676d9ecf0f77527c9bab91a2e2186d5c853ff34fa0d2436fff52c9977dc7c",
+      "bounds": [
+        554000.0,
+        5800000.0,
+        556000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5800000,
+        556000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:02.567255+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:21.104814+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11285371,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5802000.tif",
+      "sha256": "f4e32f3492a6c880527ab4277bedc14ef0140e543988090e74ff3bc6ef1b5343",
+      "bounds": [
+        554000.0,
+        5802000.0,
+        556000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5802000,
+        556000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:37.528640+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:59.798838+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11197042,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5804000.tif",
+      "sha256": "577d4a173b6cd3f21f9fc6e5e67912f746cd03f60e5a40bd9bf48eb2081f9999",
+      "bounds": [
+        554000.0,
+        5804000.0,
+        556000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5804000,
+        556000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:25.054094+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:43.003179+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11059729,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5806000.tif",
+      "sha256": "482357c0b35d4832c8ae6fc519fc8b128822af7d7322bc9b5a6be1f0e4628b6e",
+      "bounds": [
+        554000.0,
+        5806000.0,
+        556000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5806000,
+        556000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:03.263722+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:24.852952+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11031508,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5808000.tif",
+      "sha256": "fe0dd93e5be55527f806d830c09d89efb0d77563952a7019f6f9f66b438a67e0",
+      "bounds": [
+        554000.0,
+        5808000.0,
+        556000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5808000,
+        556000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:02.330790+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:15.219573+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11276224,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-554000-5810000.tif",
+      "sha256": "81d0b6cce5e1905c25cefc51bd4ffd2ed9cadf28ed29d2892d60cc960ba420b5",
+      "bounds": [
+        554000.0,
+        5810000.0,
+        556000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        554000,
+        5810000,
+        556000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(554000,556000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28554000%2C556000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:23:49.051696+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:02.030419+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11009285,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5796000.tif",
+      "sha256": "01b0ef0b75382c4ae79bc5e174482f6f8751f7c0c12b62724e6e4ba4ccd1087c",
+      "bounds": [
+        556000.0,
+        5796000.0,
+        558000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5796000,
+        558000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:39.031578+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:00.796915+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10630826,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5798000.tif",
+      "sha256": "2a98aa410ac2f1220f55f8153949fd57d0c7dcda67118a6519ead4f80441412f",
+      "bounds": [
+        556000.0,
+        5798000.0,
+        558000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5798000,
+        558000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:18.666762+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:40.917553+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10803914,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5800000.tif",
+      "sha256": "5ae1588855c0b82a8e1cbdbb71e9159e27a33941845acb940ab87e299a969611",
+      "bounds": [
+        556000.0,
+        5800000.0,
+        558000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5800000,
+        558000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:04.484904+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:25.798013+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10887050,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5802000.tif",
+      "sha256": "90547047a8a267c7ec4d9703504daba2706f6ad4b2816c54abc3afecfef2bfc3",
+      "bounds": [
+        556000.0,
+        5802000.0,
+        558000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5802000,
+        558000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:47.530912+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:08.835007+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11138670,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5804000.tif",
+      "sha256": "b7c24f9da665b602ce417c61d21fedf32bea39cc33fabb9b44e105152cc8efb4",
+      "bounds": [
+        556000.0,
+        5804000.0,
+        558000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5804000,
+        558000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:27.470335+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:49.349133+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11195201,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5806000.tif",
+      "sha256": "16a6bb4e222214abf6d602cb86fc13a1bb6a66e7cacd69d9955bc904e3fefee9",
+      "bounds": [
+        556000.0,
+        5806000.0,
+        558000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5806000,
+        558000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:18.754149+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:39.250345+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11465792,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5808000.tif",
+      "sha256": "75c02b6a012834a4ae9469da59289e6d448fd07f50ce2c99582aab3f6a6e2bf0",
+      "bounds": [
+        556000.0,
+        5808000.0,
+        558000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5808000,
+        558000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:04.491176+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:19.936781+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11002878,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-556000-5810000.tif",
+      "sha256": "b181686fe7fb87991e6a6db7fb42909cd5fe37b91466db689da4979b97d31e46",
+      "bounds": [
+        556000.0,
+        5810000.0,
+        558000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        556000,
+        5810000,
+        558000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(556000,558000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28556000%2C558000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:02.053060+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:18.268638+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10905448,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5796000.tif",
+      "sha256": "a433d68f14a4e74ca517157701dd9983e4ce3644c54c1d1356daae693ea4c664",
+      "bounds": [
+        558000.0,
+        5796000.0,
+        560000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5796000,
+        560000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:48.842304+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:07.665565+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10686870,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5798000.tif",
+      "sha256": "3c46a1bc72df337fde67ab7f2c575db8e63e956eb27eb38e5e45227e86323a59",
+      "bounds": [
+        558000.0,
+        5798000.0,
+        560000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5798000,
+        560000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:25.351694+00:00",
+      "retrieved_at_utc": "2026-10-06T11:12:44.426842+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10701248,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5800000.tif",
+      "sha256": "60fa643bc2d20237f36b5b016121090f4ff77e2c5b43aa54c00945b40ef7a48d",
+      "bounds": [
+        558000.0,
+        5800000.0,
+        560000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5800000,
+        560000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:07.100141+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:31.447065+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10630595,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5802000.tif",
+      "sha256": "1f0a5a090dc01e609fc932cc30fa1a3faf958d4a9002ea1a0f96bc362ea6a73a",
+      "bounds": [
+        558000.0,
+        5802000.0,
+        560000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5802000,
+        560000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:49.942392+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:09.607495+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11250866,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5804000.tif",
+      "sha256": "0dc60618226093edb404a10adf2112c0a0f8e970ce37463a3bbed8c2c27e47e9",
+      "bounds": [
+        558000.0,
+        5804000.0,
+        560000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5804000,
+        560000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:34.611136+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:57.018044+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11370490,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5806000.tif",
+      "sha256": "af8e913cfac5561c8a1b274134ea590fbe7f9bc03929e3bb94a77a19cb630e9f",
+      "bounds": [
+        558000.0,
+        5806000.0,
+        560000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5806000,
+        560000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:21.531531+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:43.709180+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11504051,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5808000.tif",
+      "sha256": "80c89bf21335a18d04c18b0f3f554cc1d9e664d1561fc9448d7725844761d27b",
+      "bounds": [
+        558000.0,
+        5808000.0,
+        560000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5808000,
+        560000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:15.242848+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:29.336498+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11039043,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-558000-5810000.tif",
+      "sha256": "6fc7d913beae10060ce34f64e2bdf7254e4b557b772114b1eb42a6cfeb68adcb",
+      "bounds": [
+        558000.0,
+        5810000.0,
+        560000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        558000,
+        5810000,
+        560000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(558000,560000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28558000%2C560000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:04.075853+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:13.611422+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10962652,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5796000.tif",
+      "sha256": "b47d6228eae293bed0d3e446684cbb46914caadc216a2b9d2b21e0acbd763725",
+      "bounds": [
+        560000.0,
+        5796000.0,
+        562000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5796000,
+        562000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:10:53.915062+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:14.168745+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10429335,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5798000.tif",
+      "sha256": "206c44ca58f04b2ae1921db8ab0d21d016d338bd6e3b534726e0d67c79c87d9d",
+      "bounds": [
+        560000.0,
+        5798000.0,
+        562000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5798000,
+        562000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:39.946741+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:00.564501+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10971693,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5800000.tif",
+      "sha256": "ff3ee294c659efcd66f9e3948a3c3ef62ac56309df6bb59b95fe6deb96cc2e42",
+      "bounds": [
+        560000.0,
+        5800000.0,
+        562000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5800000,
+        562000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:21.127914+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:40.944329+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10998210,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5802000.tif",
+      "sha256": "0e4a2ef11bbea5f8d5bd644f2a94d14b89707565695d8160cf01deda1b9f9292",
+      "bounds": [
+        560000.0,
+        5802000.0,
+        562000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5802000,
+        562000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:15:59.821471+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:22.117865+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11268897,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5804000.tif",
+      "sha256": "18f5e5c28501592f190c65b30ab080c3ab2f300addf8facef476752394ab09c4",
+      "bounds": [
+        560000.0,
+        5804000.0,
+        562000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5804000,
+        562000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:43.025946+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:58.556989+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11226682,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5806000.tif",
+      "sha256": "d03874379502a12658f517e3c6e95191b07a0ca1c69910961da05ac3a0246a3c",
+      "bounds": [
+        560000.0,
+        5806000.0,
+        562000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5806000,
+        562000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:24.877000+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:36.176713+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11715357,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5808000.tif",
+      "sha256": "69a303faf8a3f882911d904dda31d71fe274c6248b75cec97870c4a5801745b1",
+      "bounds": [
+        560000.0,
+        5808000.0,
+        562000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5808000,
+        562000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:19.965127+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:34.790930+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11542147,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-560000-5810000.tif",
+      "sha256": "87b21b10e22a64b1353731ca0cbf6034547ce9dc8e32b1ef8b26e1dc42a421f0",
+      "bounds": [
+        560000.0,
+        5810000.0,
+        562000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        560000,
+        5810000,
+        562000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(560000,562000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28560000%2C562000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:13.636266+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:29.178896+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11004545,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5796000.tif",
+      "sha256": "4025235d3af1ded161ec709a6c53ba6f40a1f38e2b777f047c1a7562073385e8",
+      "bounds": [
+        562000.0,
+        5796000.0,
+        564000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5796000,
+        564000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:00.819038+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:20.313541+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10176043,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5798000.tif",
+      "sha256": "7a2cfb9c768bb0ae1c93d8f251081da97220e83b627800a6282bf00d38fbcce2",
+      "bounds": [
+        562000.0,
+        5798000.0,
+        564000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5798000,
+        564000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:40.944292+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:01.454489+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10073930,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5800000.tif",
+      "sha256": "64784b60673f110473a06b71908c1dd7eb19934cb86ef9bbe6fa96837f4c0395",
+      "bounds": [
+        562000.0,
+        5800000.0,
+        564000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5800000,
+        564000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:25.820142+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:45.472066+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10385700,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5802000.tif",
+      "sha256": "cdc9e92034e175f408cd20f73c5f68bbf71b4201bb003d0ca6e7208cbd065693",
+      "bounds": [
+        562000.0,
+        5802000.0,
+        564000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5802000,
+        564000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:08.858105+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:27.291536+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10677840,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5804000.tif",
+      "sha256": "c50ecf4a9537393af96cbe6d343d08bf2bc303369e417eb512098576c91b9000",
+      "bounds": [
+        562000.0,
+        5804000.0,
+        564000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5804000,
+        564000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:49.371866+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:10.132188+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11262300,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5806000.tif",
+      "sha256": "1f05478b08d8161a9d9288d5edb5c0c1a74ea40eebccb7430d0105ae7ec84a73",
+      "bounds": [
+        562000.0,
+        5806000.0,
+        564000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5806000,
+        564000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:36.209211+00:00",
+      "retrieved_at_utc": "2026-10-06T11:19:56.843751+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11472707,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5808000.tif",
+      "sha256": "1efe3c1cddf297c85ca24603981449db65055b616d6a07583ef0c477be11dee4",
+      "bounds": [
+        562000.0,
+        5808000.0,
+        564000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5808000,
+        564000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:29.361570+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:44.766145+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11665433,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-562000-5810000.tif",
+      "sha256": "0136ac7e79f18e356601806a51f8656185a26ea30cb29348cf42e98b871db05d",
+      "bounds": [
+        562000.0,
+        5810000.0,
+        564000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        562000,
+        5810000,
+        564000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(562000,564000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28562000%2C564000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:18.299134+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:28.526996+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11079132,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5796000.tif",
+      "sha256": "00f0fdd442c2399d7a10fe682494c5f794728b3a67b57fee197277b7a7d67051",
+      "bounds": [
+        564000.0,
+        5796000.0,
+        566000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5796000,
+        566000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:07.693406+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:26.460542+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10280000,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5798000.tif",
+      "sha256": "597a9e129a03204ff874f466f3667c7f49f73b941c1873dfb1e1a685f2b34f44",
+      "bounds": [
+        564000.0,
+        5798000.0,
+        566000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5798000,
+        566000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:12:44.476851+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:03.869311+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10827933,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5800000.tif",
+      "sha256": "af9a506c778a021e91dc823a7267449a872152591d5cd4b2817928349353f89e",
+      "bounds": [
+        564000.0,
+        5800000.0,
+        566000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5800000,
+        566000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:31.470911+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:52.744295+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11094160,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5802000.tif",
+      "sha256": "a46837bb184f8768adb512bc5327905a99aa667dc4a48a9223b3a1afcea69a36",
+      "bounds": [
+        564000.0,
+        5802000.0,
+        566000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5802000,
+        566000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:09.630465+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:30.930841+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11080395,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5804000.tif",
+      "sha256": "d797e354ca5d291375d0a03d4b03474763387f1d5dc477f230b8e12c0c0f2c12",
+      "bounds": [
+        564000.0,
+        5804000.0,
+        566000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5804000,
+        566000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:57.041472+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:18.444302+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11007214,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5806000.tif",
+      "sha256": "7ce3d0cff3cd01dad6b323f7be80dc5c530e5869aae4d43c030ea443cb125778",
+      "bounds": [
+        564000.0,
+        5806000.0,
+        566000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5806000,
+        566000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:19:39.281549+00:00",
+      "retrieved_at_utc": "2026-10-06T11:20:02.993822+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10792382,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5808000.tif",
+      "sha256": "2b23e97278ab39c0d74c35823e4f356be514a35afbceb9d8f0a90a9b11bbea70",
+      "bounds": [
+        564000.0,
+        5808000.0,
+        566000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5808000,
+        566000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:34.819188+00:00",
+      "retrieved_at_utc": "2026-10-06T11:22:48.607453+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10814744,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-564000-5810000.tif",
+      "sha256": "a1e854cae6785dcd15ba5c7412609d83407ffb07bd3917df883a485278bd00cf",
+      "bounds": [
+        564000.0,
+        5810000.0,
+        566000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        564000,
+        5810000,
+        566000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(564000,566000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28564000%2C566000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:28.552505+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:44.031494+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10817522,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5796000.tif",
+      "sha256": "de2ac416d22cfcb2af92368122b30058ff88b57ce3108db0bc06d7fca9883a1b",
+      "bounds": [
+        566000.0,
+        5796000.0,
+        568000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5796000,
+        568000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:14.200057+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:34.979269+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10677153,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5798000.tif",
+      "sha256": "19de9e6586705054fa8f26471bdce6bc4d75190527366d2e89a96503d3116693",
+      "bounds": [
+        566000.0,
+        5798000.0,
+        568000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5798000,
+        568000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:13:00.588985+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:24.101628+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10544131,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5800000.tif",
+      "sha256": "0dc612ceb506b377e1ca8e78f1de24081a93e1d07c50643ee5ac6d63eacaab5d",
+      "bounds": [
+        566000.0,
+        5800000.0,
+        568000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5800000,
+        568000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:40.974871+00:00",
+      "retrieved_at_utc": "2026-10-06T11:14:59.726737+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10778311,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5802000.tif",
+      "sha256": "bd90d21dd9d7ee327ba88cf6e001717c143908c45d6628339c70da11c0407856",
+      "bounds": [
+        566000.0,
+        5802000.0,
+        568000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5802000,
+        568000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:22.143432+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:44.602470+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11058825,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5804000.tif",
+      "sha256": "8e4a5dd4cf5fe76f0c2935c14b6a09baf513585b9121e3aa14d74a353c60f2ad",
+      "bounds": [
+        566000.0,
+        5804000.0,
+        568000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5804000,
+        568000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:17:58.579224+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:19.369446+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11103554,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5806000.tif",
+      "sha256": "4ed75a94146d0a05a6fe5d952cc17f049a4b0d95e4068a134b7492850e1bce4f",
+      "bounds": [
+        566000.0,
+        5806000.0,
+        568000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5806000,
+        568000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:20:29.017767+00:00",
+      "retrieved_at_utc": "2026-10-06T11:20:56.318422+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11112288,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5808000.tif",
+      "sha256": "fed13efc7f3b3e8b89c85ce7ddbc926eb748b4d8b314868b9ab655d05a2ea2e9",
+      "bounds": [
+        566000.0,
+        5808000.0,
+        568000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5808000,
+        568000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:44.789814+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:05.840054+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11042511,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-566000-5810000.tif",
+      "sha256": "b75d440fa4aa30d7574c99e70472ce16343bae7fdf84ed78e33587e2d2929315",
+      "bounds": [
+        566000.0,
+        5810000.0,
+        568000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        566000,
+        5810000,
+        568000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(566000,568000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28566000%2C568000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:29.228513+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:45.780828+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11004971,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5796000.tif",
+      "sha256": "902dc9ff853cf8f12fc980128af4f9d63d02f3b9c8b3f8515389704f37beaaef",
+      "bounds": [
+        568000.0,
+        5796000.0,
+        570000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5796000,
+        570000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:20.334468+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:39.550502+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10204784,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5798000.tif",
+      "sha256": "c45982750f3459b9d05a57ddc9cb3356772ae7b4a6dbfc36d683dba98c9ba246",
+      "bounds": [
+        568000.0,
+        5798000.0,
+        570000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5798000,
+        570000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:13:01.476596+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:22.812105+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10871689,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5800000.tif",
+      "sha256": "ab934960452d7bf18790c4e213b6bddfd94458a704a8a0da34a13a2c140d299b",
+      "bounds": [
+        568000.0,
+        5800000.0,
+        570000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5800000,
+        570000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:45.495851+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:06.759178+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10739602,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5802000.tif",
+      "sha256": "9c171762afee446ea181e7b77776d72483ace8d41f8059d244b1655e04660b83",
+      "bounds": [
+        568000.0,
+        5802000.0,
+        570000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5802000,
+        570000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:27.316256+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:46.586270+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11135662,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5804000.tif",
+      "sha256": "6fbe840f8a810728a9df55359c7031e4f0abb016ed224c50f7f3d0c05d4e0c72",
+      "bounds": [
+        568000.0,
+        5804000.0,
+        570000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5804000,
+        570000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:18:10.154398+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:33.914786+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11040673,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5806000.tif",
+      "sha256": "ddb16c4babee1469c54b7ec2cc7f3cbca7343a08db15b40098eb1d9727816a12",
+      "bounds": [
+        568000.0,
+        5806000.0,
+        570000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5806000,
+        570000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:20:29.018326+00:00",
+      "retrieved_at_utc": "2026-10-06T11:20:55.316400+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10810431,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5808000.tif",
+      "sha256": "8ded71285402cf1026354763e409c1bf9e00d325a80518fe81cf5d330a9af009",
+      "bounds": [
+        568000.0,
+        5808000.0,
+        570000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5808000,
+        570000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:22:48.629556+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:02.645436+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11130689,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-568000-5810000.tif",
+      "sha256": "3c603eac3a26a1a60ddcbc5247d4c447dab4a221e9aa6d8dc9b972807f0d23fa",
+      "bounds": [
+        568000.0,
+        5810000.0,
+        570000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        568000,
+        5810000,
+        570000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(568000,570000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28568000%2C570000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:44.058369+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:57.660819+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11191703,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5796000.tif",
+      "sha256": "f5329719e44249405fbe5dd3a3df358d36595e0de7f2a1d15d1062fe5c02b463",
+      "bounds": [
+        570000.0,
+        5796000.0,
+        572000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5796000,
+        572000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:26.482334+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:45.739343+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 9924387,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5798000.tif",
+      "sha256": "1dfe410e751883f3f29a9f31d86addf749ed4050848aa7cf18a973d175ecf5fe",
+      "bounds": [
+        570000.0,
+        5798000.0,
+        572000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5798000,
+        572000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:13:03.895357+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:24.407459+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10647309,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5800000.tif",
+      "sha256": "fad6db1c4bec08c4c625fc9572ba1279c2cd50d63b649fb1d17aa72c94e82975",
+      "bounds": [
+        570000.0,
+        5800000.0,
+        572000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5800000,
+        572000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:52.770869+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:15.059531+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10745835,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5802000.tif",
+      "sha256": "182343a8c6b17463b3283e62c57dd57ade6661f60ded7ae458e7b47cf963d61a",
+      "bounds": [
+        570000.0,
+        5802000.0,
+        572000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5802000,
+        572000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:30.960984+00:00",
+      "retrieved_at_utc": "2026-10-06T11:16:52.512037+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10897163,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5804000.tif",
+      "sha256": "0af683c7345a18df2f91cca20eb72942f4f90bcf24c5b3640749cf70021fe811",
+      "bounds": [
+        570000.0,
+        5804000.0,
+        572000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5804000,
+        572000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:18:18.468451+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:39.806150+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10601483,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5806000.tif",
+      "sha256": "efd264aa08a267420935f3b9893216eec1c8ec14ee8eb7ed7cab0fc918787454",
+      "bounds": [
+        570000.0,
+        5806000.0,
+        572000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5806000,
+        572000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:20:55.392057+00:00",
+      "retrieved_at_utc": "2026-10-06T11:21:12.525614+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10903306,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5808000.tif",
+      "sha256": "e908b19a77801f0650ce61ec1b0e67dd16bce5556b7f3912e93a6c44a748cd63",
+      "bounds": [
+        570000.0,
+        5808000.0,
+        572000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5808000,
+        572000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:23:02.672528+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:16.225175+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10668055,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-570000-5810000.tif",
+      "sha256": "cbc48cf2405a4d0ec3b699288d50138509404e79df7a63ee1eb04d07d09e63e2",
+      "bounds": [
+        570000.0,
+        5810000.0,
+        572000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        570000,
+        5810000,
+        572000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(570000,572000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28570000%2C572000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:45.803817+00:00",
+      "retrieved_at_utc": "2026-10-06T11:24:55.435815+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10980797,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5796000.tif",
+      "sha256": "ce2db61fa5afe8c18ca5209bbc030885fc8d13519e367667ae676c1c704a9a24",
+      "bounds": [
+        572000.0,
+        5796000.0,
+        574000.0,
+        5798000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5796000,
+        574000,
+        5798000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5796000,5798000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285796000%2C5798000%29",
+      "started_at_utc": "2026-10-06T11:11:35.001694+00:00",
+      "retrieved_at_utc": "2026-10-06T11:11:57.004366+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 9997503,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5798000.tif",
+      "sha256": "d14635249853855c68b2e14539a5971bbbdc54571c5452bcd22b773e68d4a0a8",
+      "bounds": [
+        572000.0,
+        5798000.0,
+        574000.0,
+        5800000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5798000,
+        574000,
+        5800000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5798000,5800000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285798000%2C5800000%29",
+      "started_at_utc": "2026-10-06T11:13:22.838085+00:00",
+      "retrieved_at_utc": "2026-10-06T11:13:43.042717+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10875385,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5800000.tif",
+      "sha256": "eea9cb00d42704ab3328b5d84583c9c257f492a40927ee11731de568bf6badda",
+      "bounds": [
+        572000.0,
+        5800000.0,
+        574000.0,
+        5802000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5800000,
+        574000,
+        5802000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5800000,5802000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285800000%2C5802000%29",
+      "started_at_utc": "2026-10-06T11:14:59.748968+00:00",
+      "retrieved_at_utc": "2026-10-06T11:15:11.643340+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11422318,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5802000.tif",
+      "sha256": "35ea78d6e2627a6d0bb8c733fb873b010145365e07530ed3136af150607773ce",
+      "bounds": [
+        572000.0,
+        5802000.0,
+        574000.0,
+        5804000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5802000,
+        574000,
+        5804000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5802000,5804000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285802000%2C5804000%29",
+      "started_at_utc": "2026-10-06T11:16:44.630579+00:00",
+      "retrieved_at_utc": "2026-10-06T11:17:06.710428+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11231158,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5804000.tif",
+      "sha256": "91896cca382c0c48b006e6268f93f033917e793bc825dfc87ac55f7c952c7c7d",
+      "bounds": [
+        572000.0,
+        5804000.0,
+        574000.0,
+        5806000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5804000,
+        574000,
+        5806000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5804000,5806000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285804000%2C5806000%29",
+      "started_at_utc": "2026-10-06T11:18:19.401223+00:00",
+      "retrieved_at_utc": "2026-10-06T11:18:42.755467+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10984457,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5806000.tif",
+      "sha256": "85e8f848639711bcb549a1a3ede68c4bda4c2503513fabf36e690acbd5a2b4c1",
+      "bounds": [
+        572000.0,
+        5806000.0,
+        574000.0,
+        5808000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5806000,
+        574000,
+        5808000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5806000,5808000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285806000%2C5808000%29",
+      "started_at_utc": "2026-10-06T11:20:56.358460+00:00",
+      "retrieved_at_utc": "2026-10-06T11:21:21.699484+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10875954,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5808000.tif",
+      "sha256": "93e415880b657042f07ec6bb880aa624a8b53300e628c09783986bcc09245171",
+      "bounds": [
+        572000.0,
+        5808000.0,
+        574000.0,
+        5810000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5808000,
+        574000,
+        5810000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5808000,5810000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285808000%2C5810000%29",
+      "started_at_utc": "2026-10-06T11:23:05.868509+00:00",
+      "retrieved_at_utc": "2026-10-06T11:23:20.310488+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11531891,
+      "content_type": "image/tiff"
+    },
+    {
+      "path": "dgm1-572000-5810000.tif",
+      "sha256": "89ee18c07272f997c542c1cf79b52a0e3498815399a2a935aa6c71a5dfce73a7",
+      "bounds": [
+        572000.0,
+        5810000.0,
+        574000.0,
+        5812000.0
+      ],
+      "requested_bounds": [
+        572000,
+        5810000,
+        574000,
+        5812000
+      ],
+      "request": [
+        [
+          "service",
+          "WCS"
+        ],
+        [
+          "version",
+          "2.0.1"
+        ],
+        [
+          "request",
+          "GetCoverage"
+        ],
+        [
+          "coverageId",
+          "ni_dgm1"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ],
+        [
+          "subset",
+          "x(572000,574000)"
+        ],
+        [
+          "subset",
+          "y(5810000,5812000)"
+        ]
+      ],
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=GetCoverage&coverageId=ni_dgm1&format=image%2Ftiff&subset=x%28572000%2C574000%29&subset=y%285810000%2C5812000%29",
+      "started_at_utc": "2026-10-06T11:24:55.459231+00:00",
+      "retrieved_at_utc": "2026-10-06T11:25:06.652920+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 11600565,
+      "content_type": "image/tiff"
+    }
+  ],
+  "source": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs",
+  "vertical_datum": "DHHN2016_NHN",
+  "units": "metres",
+  "product": "LGLN DGM1",
+  "native_resolution_m": 1,
+  "vertical_reference_policy": "NHN is not automatically equivalent to DIPUL MSL",
+  "metadata_evidence": "https://www.lgln.niedersachsen.de/download/207140/Kundeninformation_1_2024.pdf",
+  "metadata": {
+    "capabilities.xml": {
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&request=GetCapabilities",
+      "started_at_utc": "2026-10-06T11:09:51.151244+00:00",
+      "retrieved_at_utc": "2026-10-06T11:09:55.232106+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 9281,
+      "content_type": "text/xml; charset=UTF-8",
+      "sha256": "3b8c44405d958a0c71945fbb5434f50f6d9e0beebbf5da9e258dbe121458e1f9"
+    },
+    "description.xml": {
+      "url": "https://opendata.geoservices.lgln.niedersachsen.de/dgm_wcs?service=WCS&version=2.0.1&request=DescribeCoverage&coverageId=ni_dgm1",
+      "started_at_utc": "2026-10-06T11:09:55.249008+00:00",
+      "retrieved_at_utc": "2026-10-06T11:09:59.546024+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2471,
+      "content_type": "text/xml; charset=UTF-8",
+      "sha256": "cc2ddb5cc9152e22ff04081de28cf5967cc5ff1b1e4da6a2044f2d5ce1696c60"
+    }
+  }
+}

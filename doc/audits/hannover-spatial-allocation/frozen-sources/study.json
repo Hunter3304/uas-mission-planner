@@ -1,0 +1,2496 @@
+{
+  "schema_version": 1,
+  "kind": "regional-source-study",
+  "synthetic": false,
+  "config": {
+    "schema_version": 1,
+    "region_id": "hannover-lehrte-5km",
+    "bounds": {
+      "west": 9.650495867959657,
+      "south": 52.32042221571155,
+      "east": 10.068841103123809,
+      "north": 52.45032927853548
+    },
+    "detour_margin_m": 5000,
+    "chunk_side_m": 4000,
+    "agl_m": 100,
+    "speed_m_s": 30,
+    "ghsl_epoch": 2020,
+    "ghsl_tiles": [
+      "R3_C19"
+    ],
+    "osm_url": "https://overpass-api.de/api/interpreter",
+    "dipul_url": "https://uas-betrieb.de/geoservices/dipul/ows",
+    "dipul_layers": "all_advertised",
+    "objective": "risk",
+    "risk_weight": 0.9,
+    "distance_weight": 0.1,
+    "locations": [
+      {
+        "id": "mhh",
+        "name": "Medizinische Hochschule Hannover",
+        "type": "hospital",
+        "address": "Carl-Neuberg-Stra\u00dfe 1, 30625 Hannover",
+        "address_source": "https://www.mhh.de/die-mhh/anfahrt-lageplan",
+        "longitude": 9.8044306,
+        "latitude": 52.3834796,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Carl-Neuberg-Stra%C3%9Fe+1&city=Hannover&postalcode=30625&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "relation",
+          "osm_id": 10723649,
+          "display_name": "Medizinische Hochschule Hannover, 1, Carl-Neuberg-Stra\u00dfe, Gro\u00df-Buchholz, Buchholz-Kleefeld, Hannover, Region Hannover, Niedersachsen, 30625, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "fde00dca69c46208e27e3b0cdea72d8611f473c0543a2d34db7bf0a6c81366d1"
+        }
+      },
+      {
+        "id": "henriettenstift",
+        "name": "DIAKOVERE Henriettenstift",
+        "type": "hospital",
+        "address": "Marienstra\u00dfe 72-90, 30171 Hannover",
+        "address_source": "https://www.diakovere.de/gesund-werden/fuer-patienten/kontakt-und-anfahrt/",
+        "longitude": 9.7549621,
+        "latitude": 52.3693498,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Marienstra%C3%9Fe+72-90&city=Hannover&postalcode=30171&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "way",
+          "osm_id": 1272064880,
+          "display_name": "Diakovere Henriettenstift Marienstra\u00dfe, 72-90, Marienstra\u00dfe, S\u00fcdstadt, S\u00fcdstadt-Bult, Hannover, Region Hannover, Niedersachsen, 30171, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "558b067cd2946a49fa3aff74cc3ac64e87c3a89729cbaaebef1b803d6d2d196c"
+        }
+      },
+      {
+        "id": "rheuma-lister",
+        "name": "Rheumapraxis Hannover \u2013 Lister Meile",
+        "type": "practice",
+        "address": "Lister Meile 35, 30161 Hannover",
+        "address_source": "https://www.rheumapraxis-hannover.de/kontakt",
+        "longitude": 9.7454914,
+        "latitude": 52.3830161,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Lister+Meile+35&city=Hannover&postalcode=30161&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "node",
+          "osm_id": 8093716682,
+          "display_name": "Rheumatologische Praxis, 35, Lister Meile, Oststadt, Mitte, Hannover, Region Hannover, Niedersachsen, 30161, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "fb47fb741430d8678208c43694537006c8e5d910e64fe51093d85a9e15ed2b59"
+        }
+      },
+      {
+        "id": "rheuma-podbi",
+        "name": "Rheumapraxis Hannover \u2013 Podbielskistra\u00dfe",
+        "type": "practice",
+        "address": "Podbielskistra\u00dfe 336, 30655 Hannover",
+        "address_source": "https://www.rheumapraxis-hannover.de/kontakt",
+        "longitude": 9.7967855,
+        "latitude": 52.4044919,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Podbielskistra%C3%9Fe+336&city=Hannover&postalcode=30655&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "way",
+          "osm_id": 774947489,
+          "display_name": "336, Podbielskistra\u00dfe, Gro\u00df-Buchholz, Buchholz-Kleefeld, Hannover, Region Hannover, Niedersachsen, 30655, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "859af6eb4b3d8d5daea34f6de0e4d9b25aacd67217349bd94eae06df1364a113"
+        }
+      },
+      {
+        "id": "limbach-lehrte",
+        "name": "MVZ Labor Limbach Lehrte",
+        "type": "laboratory",
+        "address": "Auf den Pohl\u00e4ckern 12, 31275 Lehrte",
+        "address_source": "https://www.labor-limbach-lehrte.de/datenschutz/",
+        "longitude": 9.9934419,
+        "latitude": 52.3660066,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Auf+den+Pohl%C3%A4ckern+12&city=Lehrte&postalcode=31275&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "node",
+          "osm_id": 4790577644,
+          "display_name": "12, Auf den Pohl\u00e4ckern, Kernstadt Lehrte, Lehrte, Region Hannover, Niedersachsen, 31275, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "71438875aaa74f223e1f59ca7f381419a75b22129e68c59a1274d1b23538bc90"
+        }
+      },
+      {
+        "id": "amedes-georg",
+        "name": "amedes MVZ wagnerstibbe",
+        "type": "laboratory",
+        "address": "Georgstra\u00dfe 50, 30159 Hannover",
+        "address_source": "https://www.amedes-genetics.de/ueber-uns/standorte-labor.html",
+        "longitude": 9.7404959,
+        "latitude": 52.3718267,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Georgstra%C3%9Fe+50&city=Hannover&postalcode=30159&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "way",
+          "osm_id": 553716688,
+          "display_name": "50, Georgstra\u00dfe, Altstadt, Mitte, Hannover, Region Hannover, Niedersachsen, 30159, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "da075516ce009eb3d8b669cfecb59e8f820d77850f1e39f0555143688b626c99"
+        }
+      },
+      {
+        "id": "amedes-schiffgraben",
+        "name": "amedes MVZ genetics",
+        "type": "laboratory",
+        "address": "Schiffgraben 30, 30175 Hannover",
+        "address_source": "https://www.amedes-genetics.de/ueber-uns/standorte-labor.html",
+        "longitude": 9.7513771,
+        "latitude": 52.3753923,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Schiffgraben+30&city=Hannover&postalcode=30175&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "node",
+          "osm_id": 1973481827,
+          "display_name": "30, Schiffgraben, Oststadt, Mitte, Hannover, Region Hannover, Niedersachsen, 30175, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "20f89a0f5fc51489c9dd65d3b1d395ab69977edb892cfe16605575be880d0d3d"
+        }
+      },
+      {
+        "id": "friederikenstift",
+        "name": "DIAKOVERE Friederikenstift",
+        "type": "hospital",
+        "address": "Humboldtstra\u00dfe 5, 30169 Hannover",
+        "address_source": "https://www.diakovere.de/gesund-werden/fuer-patienten/kontakt-und-anfahrt/",
+        "longitude": 9.7246387,
+        "latitude": 52.3711038,
+        "coordinate_status": "address_geocoded_not_landing_site",
+        "address_status": "matched_to_operator_contact_page",
+        "verified_on": "2026-10-05",
+        "coordinate_source": {
+          "provider": "OSM Nominatim",
+          "request_url": "https://nominatim.openstreetmap.org/search?street=Humboldtstra%C3%9Fe+5&city=Hannover&postalcode=30169&country=Germany&format=jsonv2&addressdetails=1&limit=5",
+          "osm_type": "way",
+          "osm_id": 62061812,
+          "display_name": "DIAKOVERE Friederikenstift Humboldtstra\u00dfe, 5, Humboldtstra\u00dfe, Calenberger Neustadt, Mitte, Hannover, Region Hannover, Niedersachsen, 30169, Deutschland",
+          "selection": "first matching named facility or exact address; representative point, not landing site",
+          "response_sha256": "d5561cc1aec91e26d145a0ca4eb8f141f2495ca1d881468f4f653c8a6b740b04"
+        }
+      }
+    ],
+    "osm_format": "geofabrik-pbf",
+    "osm_pbf_url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf"
+  },
+  "saved_at_utc": "2026-10-05T18:37:07.909789+00:00",
+  "analysis_crs": "EPSG:25832",
+  "files": [
+    {
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.zip",
+      "started_at_utc": "2026-09-29T20:15:30.576155+00:00",
+      "retrieved_at_utc": "2026-09-29T20:15:34.966405+00:00",
+      "last_modified": "Mon, 27 Jan 2025 19:35:30 GMT",
+      "etag": "\"271e9ae-62cb52ddc83e3\"",
+      "bytes": 41019822,
+      "content_type": "application/zip",
+      "path": "raw/ghsl.zip",
+      "sha256": "736d07c99453834235d62c2c9eab9f37450809d6621b9ea8d6255e4ae7f44dd1",
+      "request": {
+        "method": "GET",
+        "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.zip",
+        "params": null,
+        "data": null
+      },
+      "cache_seed": "verified existing Braunschweig original GHSL publisher ZIP",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.374583+00:00"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetCapabilities",
+      "started_at_utc": "2026-10-05T17:54:52.849282+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:53.280645+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 105349,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetCapabilities"
+        },
+        "data": null
+      },
+      "sha256": "6ddfe24f0d6937f67db8ebf78c8754f467089ba1bfbcd33b23391901a9fa868c",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.403305+00:00",
+      "path": "raw/dipul-capabilities.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Abahnanlagen",
+      "started_at_utc": "2026-10-05T17:54:53.304061+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:53.613203+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1762,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:bahnanlagen"
+        },
+        "data": null
+      },
+      "sha256": "92b22af7dfc1cf25f17c88c987d71a728bec51085553c5fbb0ee71025b533b0a",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.431290+00:00",
+      "path": "raw/dipul-bahnanlagen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Abahnanlagen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:53.623466+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:54.047559+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 265348,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:bahnanlagen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "d74a312460abebe398769655a0277260661b1aaa223078e1a5db1c709ec2bdde",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.484903+00:00",
+      "path": "raw/dipul-bahnanlagen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Abehoerden",
+      "started_at_utc": "2026-10-05T17:54:54.119623+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:54.436799+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1756,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:behoerden"
+        },
+        "data": null
+      },
+      "sha256": "17e03bf13e8b2eee27fbe4f3ddefcb6ed31dff8e66a8e7bc9c3fa4509e8d1559",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.560578+00:00",
+      "path": "raw/dipul-behoerden-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Abehoerden&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:54.447509+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:54.833155+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 70896,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:behoerden",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "9586361211386850142306ee103585bfe547869aff9d48909c46c0b800ec3e16",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.578832+00:00",
+      "path": "raw/dipul-behoerden-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Abinnenwasserstrassen",
+      "started_at_utc": "2026-10-05T17:54:54.856732+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:55.213079+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1789,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:binnenwasserstrassen"
+        },
+        "data": null
+      },
+      "sha256": "a3f7210ad6715de5414ae9fe363b4f1c2f6e99a048655db24a56bc7f69c154c2",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.607774+00:00",
+      "path": "raw/dipul-binnenwasserstrassen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Abinnenwasserstrassen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:55.226103+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:55.665524+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 290664,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:binnenwasserstrassen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "0f17df6be4117821644f5c79052a0c37c504a0c2ce458246ca9d18b145727ab4",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.625144+00:00",
+      "path": "raw/dipul-binnenwasserstrassen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Abundesautobahnen",
+      "started_at_utc": "2026-10-05T17:54:55.709045+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:56.047500+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1777,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:bundesautobahnen"
+        },
+        "data": null
+      },
+      "sha256": "5c87c9cbd1c3a98676ab0b1878d523ff06b0512179fc59cc4d0abc62110cf0db",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.684967+00:00",
+      "path": "raw/dipul-bundesautobahnen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Abundesautobahnen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:56.062347+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:56.668823+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2564902,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:bundesautobahnen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "e28756c858fb150bb56df13adbd396cf668a6accdab9c99f3173d12610ac3ca4",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.704847+00:00",
+      "path": "raw/dipul-bundesautobahnen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Abundesstrassen",
+      "started_at_utc": "2026-10-05T17:54:56.918483+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:57.309747+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1771,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:bundesstrassen"
+        },
+        "data": null
+      },
+      "sha256": "46ebb38717225bb6b9eafbb5d5a8fc13c5479479781189994794f1815cb8d59e",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.938599+00:00",
+      "path": "raw/dipul-bundesstrassen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Abundesstrassen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:57.322935+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:58.084513+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1373893,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:bundesstrassen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "0485ec879d6ecda9d4b2e9aa5d9ede08851ad4e647055d4e5b9cadb841d50d17",
+      "cache_reused_at_utc": "2026-10-05T18:17:19.960132+00:00",
+      "path": "raw/dipul-bundesstrassen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Adiplomatische_vertretungen",
+      "started_at_utc": "2026-10-05T17:54:58.190293+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:58.551398+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1807,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:diplomatische_vertretungen"
+        },
+        "data": null
+      },
+      "sha256": "aec24da7f04877ae94882c62985d71544697230ce56ceadbd5ae5648f1a218a0",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.092419+00:00",
+      "path": "raw/dipul-diplomatische_vertretungen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Adiplomatische_vertretungen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:58.566104+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:58.947622+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 3739,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:diplomatische_vertretungen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "d446ca487dc6dc37d202d065488cb6b00b0931ffae38ca56a3541a4ca71bbe39",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.112020+00:00",
+      "path": "raw/dipul-diplomatische_vertretungen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Affh-gebiete",
+      "started_at_utc": "2026-10-05T17:54:58.961642+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:59.320775+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1763,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:ffh-gebiete"
+        },
+        "data": null
+      },
+      "sha256": "79c4e904be17ab3593a3f71554c09071c6e28b3d93e056b4c3b02a1dfc763317",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.134501+00:00",
+      "path": "raw/dipul-ffh-gebiete-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Affh-gebiete&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:54:59.334416+00:00",
+      "retrieved_at_utc": "2026-10-05T17:54:59.792350+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 183499,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:ffh-gebiete",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "15463e9a1ffba5c2c6d49112c613795ff66e01a0849ed03951a1bc39cc37f17e",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.155390+00:00",
+      "path": "raw/dipul-ffh-gebiete-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aflugbeschraenkungsgebiete",
+      "started_at_utc": "2026-10-05T17:54:59.830786+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:00.163047+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2255,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:flugbeschraenkungsgebiete"
+        },
+        "data": null
+      },
+      "sha256": "e44adf31628c67326f940ebcf94b6de64850b138aa50849394cd5116c930e16b",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.195724+00:00",
+      "path": "raw/dipul-flugbeschraenkungsgebiete-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aflugbeschraenkungsgebiete&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:00.176320+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:00.520816+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:flugbeschraenkungsgebiete",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "5ea1a5deb40fd2d7b4c99fe752fd046f1bc50af0e6717a6e4672c362127d36a4",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.207531+00:00",
+      "path": "raw/dipul-flugbeschraenkungsgebiete-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aflughaefen",
+      "started_at_utc": "2026-10-05T17:55:00.531184+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:00.893667+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1870,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:flughaefen"
+        },
+        "data": null
+      },
+      "sha256": "a0aebd8cb314b4cb73d9dd2cad8b787a695382f15342cbf59718ac9d3fdde2bb",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.227541+00:00",
+      "path": "raw/dipul-flughaefen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aflughaefen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:00.905370+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:01.243200+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2764,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:flughaefen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "96a2bb92fff525cb4bb134bdd498ca100e9833ebbbed7e4a8284d057e9c9e3fb",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.243018+00:00",
+      "path": "raw/dipul-flughaefen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aflugplaetze",
+      "started_at_utc": "2026-10-05T17:55:01.252848+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:01.604882+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1873,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:flugplaetze"
+        },
+        "data": null
+      },
+      "sha256": "6b6046e87a6b7b2c9def02a046612bce7a161f258652042f6685928819bb38fe",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.262186+00:00",
+      "path": "raw/dipul-flugplaetze-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aflugplaetze&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:01.617005+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:01.958898+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 8513,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:flugplaetze",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "cd86568becd8ca5a660d03325990cb7f955838e1ce957d63863125e57d73cc87",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.279350+00:00",
+      "path": "raw/dipul-flugplaetze-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Afreibaeder",
+      "started_at_utc": "2026-10-05T17:55:01.972519+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:02.312847+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1760,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:freibaeder"
+        },
+        "data": null
+      },
+      "sha256": "0b5e8871f64c14dcc2cbe1d9155a44e0d196ff8439fee81a1051b41195fc88dd",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.298921+00:00",
+      "path": "raw/dipul-freibaeder-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Afreibaeder&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:02.325179+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:02.727868+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 24144,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:freibaeder",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "5afac41d4617ead00c70f7a751bb95dcaaa9ee9e7191bb49138ad73942cb8c1b",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.318490+00:00",
+      "path": "raw/dipul-freibaeder-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aindustrieanlagen",
+      "started_at_utc": "2026-10-05T17:55:02.744833+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:03.082163+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1778,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:industrieanlagen"
+        },
+        "data": null
+      },
+      "sha256": "94181a8942b372ee7b7b541a15593e8d421c258da5f13a50ebfce502b9c5db91",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.351195+00:00",
+      "path": "raw/dipul-industrieanlagen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aindustrieanlagen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:03.096417+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:03.511604+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 191405,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:industrieanlagen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "d82224e70ee80f30c3f2ecf6346d39ac9d5767e951bd6b94a9e81adb86778ec9",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.367478+00:00",
+      "path": "raw/dipul-industrieanlagen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Ainternationale_organisationen",
+      "started_at_utc": "2026-10-05T17:55:03.552597+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:03.890240+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1816,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:internationale_organisationen"
+        },
+        "data": null
+      },
+      "sha256": "2b8bfab16f46ec526b4eb6a372040c0211561b198142eaf3fafd87882370092f",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.412534+00:00",
+      "path": "raw/dipul-internationale_organisationen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Ainternationale_organisationen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:03.904217+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:04.242683+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1923,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:internationale_organisationen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "a00d76a76b3aaf91c234bb8eb87a2c9dc363ccfca1bff344e9a05d1acbe8b2fc",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.429675+00:00",
+      "path": "raw/dipul-internationale_organisationen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Ajustizvollzugsanstalten",
+      "started_at_utc": "2026-10-05T17:55:04.255900+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:04.595401+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1798,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:justizvollzugsanstalten"
+        },
+        "data": null
+      },
+      "sha256": "ee59d44c463a2be9521573862b74a4267cd05ece1e6033d8865e8973db0fb2f1",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.449043+00:00",
+      "path": "raw/dipul-justizvollzugsanstalten-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Ajustizvollzugsanstalten&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:04.630562+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:04.993330+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 7846,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:justizvollzugsanstalten",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "6979c2e44f81a9aa906abb2326aee4a84cdd85660b3d2a247c5dc9956d2c6679",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.464582+00:00",
+      "path": "raw/dipul-justizvollzugsanstalten-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Akontrollzonen",
+      "started_at_utc": "2026-10-05T17:55:05.004941+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:05.356964+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2220,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:kontrollzonen"
+        },
+        "data": null
+      },
+      "sha256": "f9c1481c9d3f791cbd3cd49e953305a799923644e295ecec10b1e091f204f196",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.484113+00:00",
+      "path": "raw/dipul-kontrollzonen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Akontrollzonen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:05.371335+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:05.765904+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 10593,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:kontrollzonen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "ba44d10bc14dbda1e1fca03c44f3fd4b4ead42a1cd46b7525ca08bcfb74a0d09",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.500485+00:00",
+      "path": "raw/dipul-kontrollzonen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Akraftwerke",
+      "started_at_utc": "2026-10-05T17:55:05.779279+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:06.123161+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1759,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:kraftwerke"
+        },
+        "data": null
+      },
+      "sha256": "35a91ed5acea40741c99ad266db04353ea17db9259304b77087e8558a11acabc",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.525277+00:00",
+      "path": "raw/dipul-kraftwerke-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Akraftwerke&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:06.137044+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:06.494311+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:kraftwerke",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "15ffe03d26622f6a4b309b46fbeb6a0e7ac2525d1ab62e144e03873c294744e6",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.539882+00:00",
+      "path": "raw/dipul-kraftwerke-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Akrankenhaeuser",
+      "started_at_utc": "2026-10-05T17:55:06.504904+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:06.866690+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1771,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:krankenhaeuser"
+        },
+        "data": null
+      },
+      "sha256": "ab4d224e098dbb9377a55afc35fe24459513eeaa9fc583480a9b26c64628b2f4",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.560230+00:00",
+      "path": "raw/dipul-krankenhaeuser-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Akrankenhaeuser&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:06.879671+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:07.247683+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 52650,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:krankenhaeuser",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "759d2ac33685c8b4ca35d255f6e5dedde20ae9c326ef0ffaaff80a79e2110bb0",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.577199+00:00",
+      "path": "raw/dipul-krankenhaeuser-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Alabore",
+      "started_at_utc": "2026-10-05T17:55:07.267907+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:07.616572+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1747,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:labore"
+        },
+        "data": null
+      },
+      "sha256": "a08d683eae830d6566024e650cf0d4db68bf8520aafdb6c1e0722cc6a7f14933",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.610918+00:00",
+      "path": "raw/dipul-labore-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Alabore&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:07.628776+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:08.031679+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:labore",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "dfba9bd8f24e8cd8ae77a98e9f6fdb4eed38d8eda7c726e6b6cb4ecdffc8cf46",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.626419+00:00",
+      "path": "raw/dipul-labore-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Amilitaerische_anlagen",
+      "started_at_utc": "2026-10-05T17:55:08.042994+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:08.404483+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1793,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:militaerische_anlagen"
+        },
+        "data": null
+      },
+      "sha256": "555a02b786789082848314a01bfcce28072ac81f0319c83aa5fe09ebce221f42",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.646206+00:00",
+      "path": "raw/dipul-militaerische_anlagen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Amilitaerische_anlagen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:08.440333+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:08.815664+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 17081,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:militaerische_anlagen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "079203295239d3edc0ba5abde11972ac829be9a9974741d5f47de4cc9197e7c3",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.662781+00:00",
+      "path": "raw/dipul-militaerische_anlagen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Anationalparks",
+      "started_at_utc": "2026-10-05T17:55:08.828639+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:09.186422+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1769,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:nationalparks"
+        },
+        "data": null
+      },
+      "sha256": "33088c8f1a00fae44cc6922447af330208b1db829b4edae17009c13fe3ef4a62",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.689424+00:00",
+      "path": "raw/dipul-nationalparks-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Anationalparks&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:09.199173+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:09.553330+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:nationalparks",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "ed5d76766376d6404997acce9f342bab3b330d012a0fe6b517c9ee022d6b2fe5",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.705045+00:00",
+      "path": "raw/dipul-nationalparks-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Anaturschutzgebiete",
+      "started_at_utc": "2026-10-05T17:55:09.563449+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:09.922355+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1784,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:naturschutzgebiete"
+        },
+        "data": null
+      },
+      "sha256": "b03deca3380c36eebac949e535d4f52baad35ad36856f5f46cd975f597bfa95c",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.725305+00:00",
+      "path": "raw/dipul-naturschutzgebiete-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Anaturschutzgebiete&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:09.933988+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:10.370127+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 222447,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:naturschutzgebiete",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "2f210f005eee6f66e7adaf2521b62cc623d9c2e421f6f784dcf7b3d7c8e7ce0c",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.742543+00:00",
+      "path": "raw/dipul-naturschutzgebiete-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Apolizei",
+      "started_at_utc": "2026-10-05T17:55:10.402756+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:10.749844+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1750,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:polizei"
+        },
+        "data": null
+      },
+      "sha256": "ac6bd534ab55a1e5483889085debd5f9587b666bf5286055e05d3059454374cb",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.777108+00:00",
+      "path": "raw/dipul-polizei-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Apolizei&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:10.762216+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:11.147359+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 54631,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:polizei",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "79957223bad7ea5be84668b2680bf6022d77cb4dc91230b33982faa8822dcd79",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.794647+00:00",
+      "path": "raw/dipul-polizei-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aschifffahrtsanlagen",
+      "started_at_utc": "2026-10-05T17:55:11.170698+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:11.592285+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1786,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:schifffahrtsanlagen"
+        },
+        "data": null
+      },
+      "sha256": "ae82286829d09d0163af461a4f66fff81e2ef8a183e6a87a476b2d6ebf6eaa49",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.829283+00:00",
+      "path": "raw/dipul-schifffahrtsanlagen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aschifffahrtsanlagen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:11.606139+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:12.012299+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 7700,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:schifffahrtsanlagen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "667544389792d73a14321913e007135cfa26e65249634b885272d9383a40cfba",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.845959+00:00",
+      "path": "raw/dipul-schifffahrtsanlagen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aseewasserstrassen",
+      "started_at_utc": "2026-10-05T17:55:12.030207+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:12.382877+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1780,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:seewasserstrassen"
+        },
+        "data": null
+      },
+      "sha256": "06fd6cd057816037bfa01906bafdd11570b48a7535c6f1a9335cca87b16fdef8",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.865521+00:00",
+      "path": "raw/dipul-seewasserstrassen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aseewasserstrassen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:12.397738+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:12.820167+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:seewasserstrassen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "077c69cd8b6e0d2390c8c44103c8ff1b2e927523722c3e6e984c7da9d7b3a390",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.880725+00:00",
+      "path": "raw/dipul-seewasserstrassen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Asicherheitsbehoerden",
+      "started_at_utc": "2026-10-05T17:55:12.832781+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:13.231063+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1789,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:sicherheitsbehoerden"
+        },
+        "data": null
+      },
+      "sha256": "db7327c0e4bb59d57d637315adf9f471af99ccb333418a130617ab78894f969a",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.900015+00:00",
+      "path": "raw/dipul-sicherheitsbehoerden-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Asicherheitsbehoerden&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:13.243855+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:13.646598+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 35199,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:sicherheitsbehoerden",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "309ae62090e95213af76f6b332a698da74cc57558d1f1818f06c1c5c8e7a701d",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.915929+00:00",
+      "path": "raw/dipul-sicherheitsbehoerden-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Astromleitungen",
+      "started_at_utc": "2026-10-05T17:55:13.664932+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:14.022932+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1772,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:stromleitungen"
+        },
+        "data": null
+      },
+      "sha256": "1caf799381d924d250fdf1c0b6f6b7715e5e0d2d69db181c49844c672487cff5",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.938259+00:00",
+      "path": "raw/dipul-stromleitungen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Astromleitungen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:14.035757+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:14.403533+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 80188,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:stromleitungen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "98114f0d1125ab5a5555a1379013b70001710ee16b453a80aa68509f16eb7eb1",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.955220+00:00",
+      "path": "raw/dipul-stromleitungen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Atemporaere_betriebseinschraenkungen",
+      "started_at_utc": "2026-10-05T17:55:14.421636+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:14.769800+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 2388,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:temporaere_betriebseinschraenkungen"
+        },
+        "data": null
+      },
+      "sha256": "d9800215d8a60dc007d7e8337545b0587052d5f1bc1d4d4217ffc2b9a965347b",
+      "cache_reused_at_utc": "2026-10-05T18:17:20.989460+00:00",
+      "path": "raw/dipul-temporaere_betriebseinschraenkungen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Atemporaere_betriebseinschraenkungen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:14.781211+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:15.130908+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:temporaere_betriebseinschraenkungen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "5a010722b0b158202c11b7f87b1c59e245020dc94fb34bddf4a99240878e2933",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.005236+00:00",
+      "path": "raw/dipul-temporaere_betriebseinschraenkungen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Aumspannwerke",
+      "started_at_utc": "2026-10-05T17:55:15.144858+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:15.526794+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1765,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:umspannwerke"
+        },
+        "data": null
+      },
+      "sha256": "eaea33f53bf1327c2e83751cc10cb8dcabbb33ded745e62ccc6b214f19748c62",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.027766+00:00",
+      "path": "raw/dipul-umspannwerke-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Aumspannwerke&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:15.539756+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:15.899755+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 3964,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:umspannwerke",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "8b23b229785e7f0f4794f5f283762c48354ee05f7becee1f424d09b526a5cca6",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.041725+00:00",
+      "path": "raw/dipul-umspannwerke-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Avogelschutzgebiete",
+      "started_at_utc": "2026-10-05T17:55:15.910074+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:16.244064+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1784,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:vogelschutzgebiete"
+        },
+        "data": null
+      },
+      "sha256": "8292cf075e241f2b93426c87847c2f8c4c9cf73718eb3f2a686e1d3f4925c87a",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.062813+00:00",
+      "path": "raw/dipul-vogelschutzgebiete-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Avogelschutzgebiete&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:16.256785+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:16.607234+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:vogelschutzgebiete",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "2c23dedc2f14dfb109da260ce7124c2215f1158ff8c18ccf4254d6145d117d01",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.080172+00:00",
+      "path": "raw/dipul-vogelschutzgebiete-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Awindkraftanlagen",
+      "started_at_utc": "2026-10-05T17:55:16.617671+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:17.014068+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1777,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:windkraftanlagen"
+        },
+        "data": null
+      },
+      "sha256": "aa0c36f20bf70cd3e3895ad7d9fadb34f3c49bd12236bd1528ea236fc4e3e208",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.098891+00:00",
+      "path": "raw/dipul-windkraftanlagen-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Awindkraftanlagen&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:17.027157+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:17.378697+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 147,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:windkraftanlagen",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "64824887b9978366cc8956a039ca53fc36e452e04b6ec71ca17bf58087f9e03c",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.114813+00:00",
+      "path": "raw/dipul-windkraftanlagen-000.geojson"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=dipul%3Awohngrundstuecke",
+      "started_at_utc": "2026-10-05T17:55:17.390541+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:17.737611+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 1778,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "DescribeFeatureType",
+          "typeNames": "dipul:wohngrundstuecke"
+        },
+        "data": null
+      },
+      "sha256": "684580150532e2cf82dec0bd246519217fe0c5472d62bf2d3a72d797e30c4f24",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.134897+00:00",
+      "path": "raw/dipul-wohngrundstuecke-schema.xml"
+    },
+    {
+      "response_url": "https://uas-betrieb.de/geoservices/dipul/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dipul%3Awohngrundstuecke&outputFormat=application%2Fjson&count=2000&startIndex=0&srsName=CRS%3A84&bbox=9.650495867959657%2C52.32042221571155%2C10.068841103123809%2C52.45032927853548%2Curn%3Aogc%3Adef%3Acrs%3AOGC%3A1.3%3ACRS84",
+      "started_at_utc": "2026-10-05T17:55:17.751334+00:00",
+      "retrieved_at_utc": "2026-10-05T17:55:18.282742+00:00",
+      "last_modified": null,
+      "etag": null,
+      "bytes": 925012,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://uas-betrieb.de/geoservices/dipul/ows",
+        "params": {
+          "service": "WFS",
+          "version": "2.0.0",
+          "request": "GetFeature",
+          "typeNames": "dipul:wohngrundstuecke",
+          "outputFormat": "application/json",
+          "count": 2000,
+          "startIndex": 0,
+          "srsName": "CRS:84",
+          "bbox": "9.650495867959657,52.32042221571155,10.068841103123809,52.45032927853548,urn:ogc:def:crs:OGC:1.3:CRS84"
+        },
+        "data": null
+      },
+      "sha256": "6bb2b6d002dacb56a489a3e8c8dc4c0ef091c59ce8864f9590103e5e69cb179e",
+      "cache_reused_at_utc": "2026-10-05T18:17:21.154753+00:00",
+      "path": "raw/dipul-wohngrundstuecke-000.geojson"
+    },
+    {
+      "response_url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf.md5",
+      "transfer_endpoint": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf.md5",
+      "started_at_utc": "2026-10-05T18:17:49.713004+00:00",
+      "retrieved_at_utc": "2026-10-05T18:17:50.161778+00:00",
+      "last_modified": "Sun, 04 Oct 2026 04:30:51 GMT",
+      "etag": "\"3f-65cfc3affd185\"",
+      "bytes": 63,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf.md5",
+        "params": null,
+        "data": null
+      },
+      "sha256": "4cf3a506b4ad9dd348a1430589fdaf9eda90b7f4097e1e8271a2db3b8bc7e7bb",
+      "path": "raw/osm-source.md5"
+    },
+    {
+      "response_url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf",
+      "transfer_endpoint": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf",
+      "started_at_utc": "2026-10-05T18:17:50.165602+00:00",
+      "retrieved_at_utc": "2026-10-05T18:19:35.682761+00:00",
+      "last_modified": "Sun, 04 Oct 2026 04:30:51 GMT",
+      "etag": "\"1e357525-65cfc3af69e07\"",
+      "bytes": 506819877,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf",
+        "params": null,
+        "data": null
+      },
+      "sha256": "2ab20a995e07d54afcf919b77fd379aa2043923e5c9fa8a84378b930b5b1dd6d",
+      "path": "raw/osm-source.osm.pbf"
+    },
+    {
+      "response_url": "https://download.geofabrik.de/europe/germany/niedersachsen.poly",
+      "transfer_endpoint": "https://download.geofabrik.de/europe/germany/niedersachsen.poly",
+      "started_at_utc": "2026-10-05T18:26:04.006719+00:00",
+      "retrieved_at_utc": "2026-10-05T18:26:04.593576+00:00",
+      "last_modified": "Sun, 04 Oct 2026 04:32:19 GMT",
+      "etag": "\"4781-65cfc4040b1e8\"",
+      "bytes": 18305,
+      "attempts": 1,
+      "request": {
+        "method": "GET",
+        "url": "https://download.geofabrik.de/europe/germany/niedersachsen.poly",
+        "params": null,
+        "data": null
+      },
+      "sha256": "ab6ba13b983e63b7110914446d5ee82d578df4659fa393f1fe2368058c300b80",
+      "path": "raw/osm-source.poly"
+    },
+    {
+      "path": "population.tif",
+      "sha256": "9843e547638a9d362112aa769f858526e2efef3e4543d76b272236054cc91864"
+    },
+    {
+      "path": "osm/features.gpkg",
+      "sha256": "6678ed0b55cb58dbfc23b570dda5474d42da78f984563cae910cde673e65e8a6"
+    },
+    {
+      "path": "osm/metadata.json",
+      "sha256": "ca8d54729c7febbccb96edc221ebe97400e147161d5ea9e10d88ab1762df5d4c"
+    }
+  ],
+  "osm_raw_paths": [
+    "raw/osm-source.osm.pbf"
+  ],
+  "osm_subdivisions": [],
+  "versions": {
+    "osmnx": "2.1.1",
+    "rasterio": "1.5.1",
+    "pyproj": "3.8.0"
+  },
+  "sources": {
+    "osm": {
+      "feature_count": 326334,
+      "query_tags": {
+        "building": true,
+        "highway": true,
+        "landuse": true,
+        "natural": true
+      },
+      "source_base_timestamps": [],
+      "conflicting_tagged_versions": 0,
+      "duplicate_layer_representations": 0,
+      "parser": "GDAL OSM driver; common tag columns plus original other_tags",
+      "gdal_version": "3.12.4",
+      "geometry_policy": "whole intersecting source features; not clipped",
+      "attribution": "\u00a9 OpenStreetMap contributors",
+      "license": "ODbL",
+      "rebuild_adapter": "GDAL OSM/PBF driver",
+      "source_format": "geofabrik-pbf",
+      "publisher_url": "https://download.geofabrik.de/europe/germany/niedersachsen-261003.osm.pbf"
+    },
+    "ghsl": {
+      "source_id": "GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19",
+      "path": "population.tif",
+      "member": "GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0_R3_C19.tif",
+      "product": "GHS-POP R2023A V1.0",
+      "units": "people per native 100 m cell",
+      "epoch_kind": "estimate",
+      "attribution": "European Commission, Joint Research Centre",
+      "license": "EC reuse policy; acknowledge source",
+      "operation": "aligned native window; no resampling",
+      "raster": {
+        "crs": "ESRI:54009",
+        "crs_wkt": "PROJCS[\"World_Mollweide\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Mollweide\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+        "resolution": [
+          100.0,
+          100.0
+        ],
+        "nodata": -200.0,
+        "effective_nodata": -200.0,
+        "nodata_basis": "GeoTIFF",
+        "bounds": [
+          709700.0,
+          6114200.0,
+          742000.0,
+          6127700.0
+        ],
+        "width": 323,
+        "height": 135,
+        "dtype": "float64",
+        "transform": [
+          100.0,
+          0.0,
+          709700.0,
+          0.0,
+          -100.0,
+          6127700.0
+        ]
+      }
+    },
+    "dipul": {
+      "source_id": "DIPUL:WFS:2.0.0",
+      "advertised_layers": [
+        "dipul:bahnanlagen",
+        "dipul:behoerden",
+        "dipul:binnenwasserstrassen",
+        "dipul:bundesautobahnen",
+        "dipul:bundesstrassen",
+        "dipul:diplomatische_vertretungen",
+        "dipul:ffh-gebiete",
+        "dipul:flugbeschraenkungsgebiete",
+        "dipul:flughaefen",
+        "dipul:flugplaetze",
+        "dipul:freibaeder",
+        "dipul:industrieanlagen",
+        "dipul:internationale_organisationen",
+        "dipul:justizvollzugsanstalten",
+        "dipul:kontrollzonen",
+        "dipul:kraftwerke",
+        "dipul:krankenhaeuser",
+        "dipul:labore",
+        "dipul:militaerische_anlagen",
+        "dipul:nationalparks",
+        "dipul:naturschutzgebiete",
+        "dipul:polizei",
+        "dipul:schifffahrtsanlagen",
+        "dipul:seewasserstrassen",
+        "dipul:sicherheitsbehoerden",
+        "dipul:stromleitungen",
+        "dipul:temporaere_betriebseinschraenkungen",
+        "dipul:umspannwerke",
+        "dipul:vogelschutzgebiete",
+        "dipul:windkraftanlagen",
+        "dipul:wohngrundstuecke"
+      ],
+      "responses": [
+        {
+          "type_name": "dipul:bahnanlagen",
+          "pages": [
+            "raw/dipul-bahnanlagen-000.geojson"
+          ],
+          "feature_count": 17,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:behoerden",
+          "pages": [
+            "raw/dipul-behoerden-000.geojson"
+          ],
+          "feature_count": 33,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:binnenwasserstrassen",
+          "pages": [
+            "raw/dipul-binnenwasserstrassen-000.geojson"
+          ],
+          "feature_count": 11,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:bundesautobahnen",
+          "pages": [
+            "raw/dipul-bundesautobahnen-000.geojson"
+          ],
+          "feature_count": 10,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:bundesstrassen",
+          "pages": [
+            "raw/dipul-bundesstrassen-000.geojson"
+          ],
+          "feature_count": 11,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:diplomatische_vertretungen",
+          "pages": [
+            "raw/dipul-diplomatische_vertretungen-000.geojson"
+          ],
+          "feature_count": 2,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:ffh-gebiete",
+          "pages": [
+            "raw/dipul-ffh-gebiete-000.geojson"
+          ],
+          "feature_count": 7,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:flugbeschraenkungsgebiete",
+          "pages": [
+            "raw/dipul-flugbeschraenkungsgebiete-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:flughaefen",
+          "pages": [
+            "raw/dipul-flughaefen-000.geojson"
+          ],
+          "feature_count": 1,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code",
+            "type_code_detail"
+          ]
+        },
+        {
+          "type_name": "dipul:flugplaetze",
+          "pages": [
+            "raw/dipul-flugplaetze-000.geojson"
+          ],
+          "feature_count": 4,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code",
+            "type_code_detail"
+          ]
+        },
+        {
+          "type_name": "dipul:freibaeder",
+          "pages": [
+            "raw/dipul-freibaeder-000.geojson"
+          ],
+          "feature_count": 22,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:industrieanlagen",
+          "pages": [
+            "raw/dipul-industrieanlagen-000.geojson"
+          ],
+          "feature_count": 82,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:internationale_organisationen",
+          "pages": [
+            "raw/dipul-internationale_organisationen-000.geojson"
+          ],
+          "feature_count": 1,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:justizvollzugsanstalten",
+          "pages": [
+            "raw/dipul-justizvollzugsanstalten-000.geojson"
+          ],
+          "feature_count": 4,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:kontrollzonen",
+          "pages": [
+            "raw/dipul-kontrollzonen-000.geojson"
+          ],
+          "feature_count": 4,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code",
+            "type_code_detail",
+            "upper_limit_alt_ref",
+            "upper_limit_altitude",
+            "upper_limit_unit"
+          ]
+        },
+        {
+          "type_name": "dipul:kraftwerke",
+          "pages": [
+            "raw/dipul-kraftwerke-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:krankenhaeuser",
+          "pages": [
+            "raw/dipul-krankenhaeuser-000.geojson"
+          ],
+          "feature_count": 27,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:labore",
+          "pages": [
+            "raw/dipul-labore-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:militaerische_anlagen",
+          "pages": [
+            "raw/dipul-militaerische_anlagen-000.geojson"
+          ],
+          "feature_count": 6,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:nationalparks",
+          "pages": [
+            "raw/dipul-nationalparks-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:naturschutzgebiete",
+          "pages": [
+            "raw/dipul-naturschutzgebiete-000.geojson"
+          ],
+          "feature_count": 8,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:polizei",
+          "pages": [
+            "raw/dipul-polizei-000.geojson"
+          ],
+          "feature_count": 30,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:schifffahrtsanlagen",
+          "pages": [
+            "raw/dipul-schifffahrtsanlagen-000.geojson"
+          ],
+          "feature_count": 4,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:seewasserstrassen",
+          "pages": [
+            "raw/dipul-seewasserstrassen-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:sicherheitsbehoerden",
+          "pages": [
+            "raw/dipul-sicherheitsbehoerden-000.geojson"
+          ],
+          "feature_count": 18,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:stromleitungen",
+          "pages": [
+            "raw/dipul-stromleitungen-000.geojson"
+          ],
+          "feature_count": 10,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:temporaere_betriebseinschraenkungen",
+          "pages": [
+            "raw/dipul-temporaere_betriebseinschraenkungen-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:umspannwerke",
+          "pages": [
+            "raw/dipul-umspannwerke-000.geojson"
+          ],
+          "feature_count": 2,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        },
+        {
+          "type_name": "dipul:vogelschutzgebiete",
+          "pages": [
+            "raw/dipul-vogelschutzgebiete-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:windkraftanlagen",
+          "pages": [
+            "raw/dipul-windkraftanlagen-000.geojson"
+          ],
+          "feature_count": 0,
+          "property_names": []
+        },
+        {
+          "type_name": "dipul:wohngrundstuecke",
+          "pages": [
+            "raw/dipul-wohngrundstuecke-000.geojson"
+          ],
+          "feature_count": 10,
+          "property_names": [
+            "external_reference",
+            "generated_name_DE",
+            "generated_name_EN",
+            "legal_ref",
+            "lower_limit_alt_ref",
+            "lower_limit_altitude",
+            "lower_limit_unit",
+            "name",
+            "type_code"
+          ]
+        }
+      ],
+      "license": "CC BY-ND 4.0",
+      "attribution": "dipul",
+      "coverage": "selected advertised layers, bounded query, verified response counts",
+      "temporary_restrictions": "acquired, applicability unresolved",
+      "validity": "unresolved; acquisition is not mission applicability verification",
+      "sharing": "original bytes retained locally; derived DIPUL exports not enabled"
+    },
+    "terrain": {
+      "status": "not acquired by the regional source-study workflow",
+      "reason": "Full-region native DGM1 acquisition/planner preparation requires a separate bounded design in Part 2; no 3D clearance is claimed."
+    }
+  },
+  "readiness": "source snapshot only; no routing/flight applicability claim"
+}
