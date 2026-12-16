@@ -1,20 +1,111 @@
 import json
+from types import SimpleNamespace
 
 import networkx as nx
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 from shapely.geometry import Point, box
 
-from uas_planner.acquisition.pedestrian_assignment import assign_destinations
-from uas_planner.acquisition.pedestrian_demand import HarmonizedDemand
+from uas_planner.acquisition import pedestrian_a1_export
+from uas_planner.acquisition.pedestrian_assignment import PATH_FILE, assign_destinations
+from uas_planner.acquisition.pedestrian_demand import CRS, HarmonizedDemand
 from uas_planner.acquisition.pedestrian_exposure import (
     EXPOSURE_FILE,
     LEDGER_FILE,
+    PATH_SCORE_STORAGE,
+    ExposureResult,
     estimate_exposure,
     load_exposure,
     save_exposure,
 )
 from uas_planner.cli import main
 from uas_planner.core.exposure_provider import JointDensityTimeProfile
+from uas_planner.core.geodata import signature
+
+
+@pytest.mark.parametrize(
+    ("scores", "declared", "expected"),
+    [
+        ([0.75, 12.875], None, "float64"),
+        ([1, 12], None, "int64"),
+        ([], "float64", "float64"),
+    ],
+)
+def test_profiled_path_scores_survive_e_and_a1(tmp_path, monkeypatch, scores, declared, expected):
+    assignment = SimpleNamespace(
+        provenance={} if declared is None else {PATH_SCORE_STORAGE: declared},
+        segments=[],
+        origins=[],
+    )
+    paths = [
+        {
+            "path_id": str(index),
+            "destination_attractiveness": score,
+            "daily_trips": 3.25,
+            "profile_id": "fixture",
+        }
+        for index, score in enumerate(scores)
+    ]
+    result = ExposureResult(
+        provenance={
+            "study_sha256": "fixture",
+            "crs": CRS,
+            "density_unit": "people/km2",
+            "timezone": "Europe/Berlin",
+            "upstream": {"D": {"provenance": {"upstream": {"H": {"artifact_version": "h"}}}}},
+        },
+        cells=[],
+        windows={},
+        sensitivity={},
+        walking_minutes=None,
+        daily_demand=3.25 * len(paths),
+        assigned=3.25 * len(paths),
+        unassigned=0.0,
+        profiled_paths=paths,
+        assignment=assignment,
+    )
+    directory = save_exposure(result, tmp_path / "logbook")
+    saved = load_exposure(directory)
+    assert saved.path_score_storage == expected
+
+    monkeypatch.setattr(
+        pedestrian_a1_export,
+        "load_demand",
+        lambda *_args, **_kwargs: SimpleNamespace(artifact_version="h", shares={}),
+    )
+    exported = pedestrian_a1_export.export_a1_tables(directory, tmp_path, tmp_path / "export")
+    e_paths = saved.parquet(PATH_FILE).read()
+    a1_paths = pq.read_table(exported / PATH_FILE)
+    assert e_paths.select(a1_paths.column_names).equals(a1_paths)
+    assert a1_paths["destination_attractiveness"].type == (
+        pa.float64() if expected == "float64" else pa.int64()
+    )
+    assert a1_paths["destination_attractiveness"].to_pylist() == scores
+    assert a1_paths["daily_trips"].to_pylist() == [3.25] * len(scores)
+    assert pq.read_table(exported / "walking_path_profiles.parquet").equals(
+        e_paths.select(["path_id", "profile_id"])
+    )
+
+    if expected == "int64":
+        manifest = saved.manifest.copy()
+        manifest.pop("version")
+        manifest.pop(PATH_SCORE_STORAGE)
+        manifest_file = directory / "manifest.json"
+        manifest_file.write_text(json.dumps({**manifest, "version": signature(manifest)}))
+        assert load_exposure(directory).path_score_storage == "int64"
+        manifest[PATH_SCORE_STORAGE] = "float64"
+        manifest_file.write_text(json.dumps({**manifest, "version": signature(manifest)}))
+        with pytest.raises(ValueError, match="schema or provenance mismatch: walking_paths"):
+            load_exposure(directory)
+        manifest[PATH_SCORE_STORAGE] = "float32"
+        manifest_file.write_text(json.dumps({**manifest, "version": signature(manifest)}))
+        with pytest.raises(ValueError, match="Unsupported E path score storage"):
+            load_exposure(directory)
+    if scores and expected == "float64":
+        assignment.provenance[PATH_SCORE_STORAGE] = "int64"
+        with pytest.raises(ValueError, match="Fractional destination scores"):
+            save_exposure(result, tmp_path / "logbook")
 
 
 def test_joint_profile_accounts_for_walking_across_midnight_and_rejects_bad_densities():
