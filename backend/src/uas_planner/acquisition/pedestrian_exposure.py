@@ -21,12 +21,14 @@ from uas_planner.acquisition.pedestrian_assignment import (
     COVERAGE,
     COVERAGE_FILE,
     DESTINATION_SCORES_FILE,
+    FLOAT_SCORE_PATHS,
     ORIGIN_FILE,
     PATH_FILE,
     SEGMENT_FILE,
     UNASSIGNED_FILE,
     DestinationAssignment,
     SavedDestinationAssignment,
+    assignment_schemas,
     load_assignment,
 )
 from uas_planner.acquisition.pedestrian_demand import CRS
@@ -60,8 +62,13 @@ CELL_FILE = "exposure_cells.parquet"
 EXPOSURE_FILE = "exposure.parquet"
 LEDGER_FILE = "walking_demand_ledger.parquet"
 _SCHEMAS = {CELL_FILE: COVERAGE, EXPOSURE_FILE: EXPOSURE, LEDGER_FILE: LEDGER}
+PATH_SCORE_STORAGE = "destination_attractiveness_storage"
+_SCORE_COLUMN = "destination_attractiveness"
+_PROFILE_FIELD = pa.field("profile_id", pa.string())
+_INTEGER_STORAGE = str(PATHS.field(_SCORE_COLUMN).type)
+_PATH_SCHEMAS = {_INTEGER_STORAGE: PATHS, "float64": FLOAT_SCORE_PATHS}
 _PACKAGE_SCHEMAS = {
-    PATH_FILE: PATHS.append(pa.field("profile_id", pa.string())),
+    PATH_FILE: PATHS.append(_PROFILE_FIELD),
     SEGMENT_FILE: SEGMENTS,
     ORIGIN_FILE: ORIGIN_ALLOCATIONS,
 }
@@ -94,6 +101,14 @@ class ExposureResult:
 class SavedPedestrianExposure:
     directory: Path
     manifest: dict
+
+    @property
+    def path_score_storage(self):
+        return self.manifest.get(PATH_SCORE_STORAGE, _INTEGER_STORAGE)
+
+    @property
+    def unprofiled_path_schema(self):
+        return _PATH_SCHEMAS[self.path_score_storage]
 
     def parquet(self, name):
         if name not in (_SCHEMAS | _PACKAGE_SCHEMAS) or name not in self.manifest["files"]:
@@ -432,6 +447,25 @@ def estimate_exposure(
     return _baseline(assignment, provider, provenance)
 
 
+def _profiled_path_storage(result):
+    assignment = result.assignment
+    if isinstance(assignment, SavedDestinationAssignment):
+        schema = assignment_schemas(assignment.manifest)[PATH_FILE]
+        return "float64" if schema.field(_SCORE_COLUMN).type == pa.float64() else _INTEGER_STORAGE
+
+    storage = assignment.provenance.get(PATH_SCORE_STORAGE)
+    if storage == "float64":
+        return storage
+    if storage not in (None, _INTEGER_STORAGE):
+        raise ValueError(f"Unsupported D path score storage: {storage!r}.")
+    scores = (path[_SCORE_COLUMN] for path in result.profiled_paths)
+    if storage is None:
+        return "float64" if any(isinstance(score, float) for score in scores) else _INTEGER_STORAGE
+    if any(isinstance(score, float) and not score.is_integer() for score in scores):
+        raise ValueError("Fractional destination scores cannot use integer path score storage.")
+    return storage
+
+
 def save_exposure(result, logbook_directory, *, run=None, gaps=()):
     """Publish a versioned exposure result without activating it."""
     grid = [
@@ -454,6 +488,7 @@ def save_exposure(result, logbook_directory, *, run=None, gaps=()):
         ),
     }
     schemas = _SCHEMAS
+    path_score_storage = None
     if result.profiled_paths is not None:
         rows_by_file.update(
             {
@@ -462,7 +497,12 @@ def save_exposure(result, logbook_directory, *, run=None, gaps=()):
                 ORIGIN_FILE: _assignment_rows(result.assignment, ORIGIN_FILE),
             }
         )
-        schemas = _SCHEMAS | _PACKAGE_SCHEMAS
+        path_score_storage = _profiled_path_storage(result)
+        schemas = (
+            _SCHEMAS
+            | _PACKAGE_SCHEMAS
+            | {PATH_FILE: _PATH_SCHEMAS[path_score_storage].append(_PROFILE_FIELD)}
+        )
     with staging_directory(logbook_directory, COLLECTION) as stage:
         for name, rows in rows_by_file.items():
             write_rows(stage / name, with_model_provenance(schemas[name], result.provenance), rows)
@@ -482,6 +522,8 @@ def save_exposure(result, logbook_directory, *, run=None, gaps=()):
             },
             "sensitivity": result.sensitivity,
         }
+        if path_score_storage is not None:
+            descriptor[PATH_SCORE_STORAGE] = path_score_storage
         version = (
             publish_bundle(stage, descriptor)
             if run is None
@@ -513,6 +555,12 @@ def load_exposure(directory, *, study_sha256=None, run=None):
         if _PACKAGE_SCHEMAS.keys() & manifest["files"].keys()
         else _SCHEMAS
     )
+    saved = SavedPedestrianExposure(directory, manifest)
+    storage = saved.path_score_storage
+    if not isinstance(storage, str) or storage not in _PATH_SCHEMAS:
+        raise ValueError(f"Unsupported E path score storage: {storage!r}.")
+    if PATH_FILE in schemas:
+        schemas[PATH_FILE] = saved.unprofiled_path_schema.append(_PROFILE_FIELD)
     for name, schema in schemas.items():
         path = safe_file(directory, name)
         if checksum(path) != manifest["files"][name]["sha256"]:
@@ -531,7 +579,7 @@ def load_exposure(directory, *, study_sha256=None, run=None):
         evidence = bundle_evidence("E", directory, manifest, manifest_sha)
         if run is not None:
             run.add(evidence)
-    return SavedPedestrianExposure(directory, manifest)
+    return saved
 
 
 def prepare_exposure(
