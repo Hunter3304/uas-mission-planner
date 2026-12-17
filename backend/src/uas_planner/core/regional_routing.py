@@ -482,13 +482,12 @@ class RegionalPlanner:
                                     native_model,
                                     endpoints,
                                     time_budget_s=time_budget_s,
-                                    cancel=(lambda: perf_counter() >= self._request_deadline)
-                                    if hasattr(self, "_request_deadline")
-                                    else None,
+                                    request_deadline=getattr(self, "_request_deadline", None),
                                 )
                             )
                             result["randomness"] = {
                                 "seed_supported": False,
+                                **result.get("randomness", {}),
                                 "budget_s": time_budget_s,
                                 "variability": "Independent finite-budget stochastic runs; global optimality not established.",
                             }
@@ -547,8 +546,13 @@ class RegionalPlanner:
                                 )
                         result.update(
                             preparation_ms=preparation_ms,
-                            planner_ms=max(
-                                0, (perf_counter() - search_started) * 1000 - extra_preparation_ms
+                            planner_ms=(
+                                result["runtime_ms"]
+                                if algorithm == "abitstar"
+                                else max(
+                                    0,
+                                    (perf_counter() - search_started) * 1000 - extra_preparation_ms,
+                                )
                             ),
                         )
         validation_started = perf_counter()
@@ -785,14 +789,7 @@ def plan_regional_route(
     speed, power = nominal_flight_parameters(scenario)
     algorithm = controls.get("algorithm", "astar")
     controls.update(terrain_directory=terrain_directory, duration_mode=duration_mode)
-    if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
-        result = abitstar_seed.seeded_call(
-            _plan_regional_route,
-            (directory, scenario, start_id, end_id),
-            controls,
-            random_seed,
-        )
-    else:
+    with abitstar_seed.request_seed(algorithm, random_seed):
         result = _plan_regional_route(directory, scenario, start_id, end_id, **controls)
     if power is not None:
         length = result.get("length_m")

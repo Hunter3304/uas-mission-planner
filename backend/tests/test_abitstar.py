@@ -15,6 +15,7 @@ from shapely.ops import transform
 
 from uas_planner.core import abitstar
 from uas_planner.core.abitstar import AbitPlanner, plan_abitstar
+from uas_planner.core.abitstar_seed import seeded_call
 from uas_planner.legacy.grid import build_grid
 from uas_planner.legacy.risk import RiskModel
 from uas_planner.legacy.risk_routing import plan_risk_route
@@ -68,7 +69,7 @@ def test_unavailable_and_preflight(monkeypatch):
     monkeypatch.setattr(
         abitstar, "_load_ompl", lambda: (_ for _ in ()).throw(ImportError("missing native wheel"))
     )
-    assert plan_abitstar(grid, risk, endpoints)["status"] == "planner_unavailable"
+    assert AbitPlanner(grid, risk, endpoints).run()["status"] == "planner_unavailable"
     grid["validation"]["unresolved"] = True
     assert plan_abitstar(grid, risk, endpoints)["status"] == "unresolved_input"
     grid["validation"]["unresolved"] = False
@@ -114,8 +115,7 @@ def test_saved_snapshot_entrypoint_and_unresolved_policy(tmp_path):
     assert unresolved["status"] == "unresolved_input" and unresolved["geometry"] is None
 
 
-@native
-def test_actual_detour_callbacks_and_independent_revalidation():
+def detour_callback_probe():
     grid, risk, endpoints, boundary, obstacles, building = fixture(obstacle=True, clearance=1)
     original = deepcopy(grid)
     planner = AbitPlanner(grid, risk, endpoints, time_budget_s=2)
@@ -155,6 +155,13 @@ def test_actual_detour_callbacks_and_independent_revalidation():
     assert grid == original
     with pytest.raises(RuntimeError, match="new planner"):
         planner.run()
+    return {"status": "success"}
+
+
+@native
+def test_actual_detour_callbacks_and_independent_revalidation():
+    result = seeded_call(detour_callback_probe, (), {}, 42)
+    assert result["status"] == "success", result
 
 
 @native

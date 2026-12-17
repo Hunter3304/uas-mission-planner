@@ -7,6 +7,7 @@ from weakref import proxy
 
 from pyproj import Transformer
 
+from uas_planner.core.abitstar_seed import seeded_call
 from uas_planner.core.routing import constraint_checker
 from uas_planner.core.validation import nonnegative
 
@@ -78,6 +79,7 @@ class AbitPlanner:
         self.simple_setup = None
         self.setup_ms = 0.0
         self.used = False
+        self.report_phase = None
         self.counters = dict.fromkeys(("state", "motion", "cost", "heuristic", "cost_to_go"), 0)
 
     def _terminated(self):
@@ -174,6 +176,8 @@ class AbitPlanner:
             state[0], state[1] = self.forward(*self.endpoints[name])
             self.states.append(state)
         self.simple_setup.setStartAndGoalStates(*self.states, 1e-7)
+        if self.report_phase is not None:
+            self.report_phase("setup")
         self.simple_setup.setup()
         self.ob = ob
         self.setup_ms = (perf_counter() - setup_started) * 1000
@@ -264,29 +268,38 @@ class AbitPlanner:
             },
         }
 
-    def run(self):
+    def _preflight(self):
+        if self._terminated():
+            return self._result("cancelled" if self.stop_reason == "cancelled" else "timeout")
+        endpoint_states = [self.check([self.endpoints[n]]) for n in ("start", "end")]
+        if "blocked" in endpoint_states:
+            return self._result("invalid_endpoint")
+        if "unresolved" in endpoint_states or any(
+            self.model.evaluate([self.endpoints[n]])["assessment"] != "assessed"
+            for n in ("start", "end")
+        ):
+            return self._result("unresolved_input")
+        return None
+
+    def run(self, *, preflight_checked=False):
         if self.used:
             raise RuntimeError("Create a new planner instance for each task.")
         self.used = True
         try:
-            if self._terminated():
-                return self._result("cancelled" if self.stop_reason == "cancelled" else "timeout")
-            endpoint_states = [self.check([self.endpoints[n]]) for n in ("start", "end")]
-            if "blocked" in endpoint_states:
-                return self._result("invalid_endpoint")
-            if "unresolved" in endpoint_states or any(
-                self.model.evaluate([self.endpoints[n]])["assessment"] != "assessed"
-                for n in ("start", "end")
-            ):
-                return self._result("unresolved_input")
+            if not preflight_checked and (outcome := self._preflight()) is not None:
+                return outcome
             try:
                 if self.simple_setup is None:
+                    if self.report_phase is not None:
+                        self.report_phase("initialization")
                     self.initialize()
             except (ImportError, OSError) as error:
                 return self._result("planner_unavailable", message=str(error))
             setup_ms = self.setup_ms
             if self._terminated():
                 raise _Stopped
+            if self.report_phase is not None:
+                self.report_phase("solve")
             native_status = self.simple_setup.solve(
                 self.ob.PlannerTerminationCondition(self._terminated)
             )
@@ -300,6 +313,8 @@ class AbitPlanner:
             exact = problem.hasExactSolution()
             if problem.hasSolution():
                 validation_start = perf_counter()
+                if self.report_phase is not None:
+                    self.report_phase("validation")
                 validated = self._validate_path(self.simple_setup.getSolutionPath(), exact)
                 if self.cancel is not None and self.cancel():
                     self.stop_reason = "cancelled"
@@ -336,6 +351,56 @@ class AbitPlanner:
             return self._result("computational_failure", message=f"{type(error).__name__}: {error}")
 
 
-def plan_abitstar(grid, risk_model, endpoints, **options):
-    """Return a structured result; never persist global path/graph files."""
-    return AbitPlanner(grid, risk_model, endpoints, **options).run()
+def _solve_native(
+    grid, risk_model, endpoints, *, cancel, report_phase, constraint_check=None, **options
+):
+    if constraint_check is not None:
+        grid["_constraint_check"] = constraint_check
+    planner = AbitPlanner(grid, risk_model, endpoints, cancel=cancel, **options)
+    planner.report_phase = report_phase
+    result = planner.run(preflight_checked=True)
+    report_phase("teardown")
+    del planner
+    return result
+
+
+def plan_abitstar(grid, risk_model, endpoints, *, request_deadline=None, **options):
+    """Validate the request and supervise one isolated native solve."""
+    planner = AbitPlanner(grid, risk_model, endpoints, **options)
+    try:
+        if (outcome := planner._preflight()) is not None:
+            return outcome
+    except TimeoutError as error:
+        return planner._result("timeout", message=str(error))
+    except Exception as error:
+        return planner._result("computational_failure", message=f"{type(error).__name__}: {error}")
+    now = perf_counter()
+    remaining = planner.deadline - now
+    if remaining <= 0:
+        return planner._result("timeout", stop_reason="time_budget")
+    if request_deadline is not None and now >= request_deadline:
+        return planner._result(
+            "resource_limit", message="ABIT* request deadline expired before launch."
+        )
+    # Regional constraints use the parent's verified terrain readers and interval cache.
+    # The worker sends coordinate checks over its pipe instead of serializing those resources.
+    constraint_check = planner.grid.pop("_constraint_check", None)
+    native = seeded_call(
+        _solve_native,
+        (planner.grid, planner.model, planner.endpoints),
+        {"time_budget_s": remaining, "samples_per_batch": planner.batch},
+        None,
+        cancel=planner.cancel,
+        supports_cancel=True,
+        report_phases=True,
+        search_budget_s=remaining,
+        request_deadline=request_deadline,
+        constraint_check=constraint_check,
+    )
+    if "native_worker" in native:
+        status = native["status"]
+        if status == "cancelled":
+            planner.stop_reason = status
+        native = {**planner._result(status), **native}
+    native["time_budget_s"] = planner.budget
+    return native

@@ -12,7 +12,8 @@ from fastapi.testclient import TestClient
 
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
-from uas_planner.core import abitstar
+from uas_planner.core import abitstar, abitstar_seed
+from uas_planner.core.abitstar_seed import seeded_call
 from uas_planner.core.geodata import write_json
 from uas_planner.core.routing import plan_route, route_geojson
 from uas_planner.legacy.comparison import compare_routes
@@ -118,10 +119,10 @@ def test_cli_controls_and_no_overwrite(demo, tmp_path, capsys):
 
 
 def test_unavailable_comparison_and_budget_limits(demo, monkeypatch):
+    from test_abitstar_seed import unavailable_worker
+
     directory, manifest = demo
-    monkeypatch.setattr(
-        abitstar, "_load_ompl", lambda: (_ for _ in ()).throw(ImportError("absent"))
-    )
+    monkeypatch.setattr(abitstar_seed, "_worker", unavailable_worker)
     report = compare_routes(directory, manifest, background_cost=0, repetitions=2)
     assert report["status"] == "incomplete"
     assert (
@@ -186,8 +187,7 @@ def test_native_comparison_and_distance_without_risk_assessment(demo):
     assert distance["experiment"]["connector_policy"] == "Exact endpoints in continuous space."
 
 
-@native
-def test_callback_lifetime_does_not_retain_owner():
+def callback_lifetime_probe():
     from test_abitstar import fixture
 
     planner = abitstar.AbitPlanner(*fixture()[:3])
@@ -195,6 +195,13 @@ def test_callback_lifetime_does_not_retain_owner():
     reference = ref(planner)
     del planner
     assert reference() is None
+    return {"status": "success"}
+
+
+@native
+def test_callback_lifetime_does_not_retain_owner():
+    result = seeded_call(callback_lifetime_probe, (), {}, 42)
+    assert result["status"] == "success", result
 
 
 @native
