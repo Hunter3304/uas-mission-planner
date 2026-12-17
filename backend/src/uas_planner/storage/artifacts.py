@@ -2,6 +2,7 @@
 
 import json
 from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -63,6 +64,22 @@ def staging_directory(logbook_directory, collection):
         raise LogbookError(f"Artifact storage failed: {exc}") from exc
 
 
+def _verify_members(directory, files, lineage, version):
+    root = directory.resolve()
+    members = {name: (receipt["sha256"], receipt["bytes"]) for name, receipt in files.items()}
+    for name, digest in lineage.items():
+        if members.setdefault(name, (digest, None))[0] != digest:
+            raise LogbookError(f"Conflicting artifact payload checksums in {version}: {name}.")
+    for name, (digest, size) in members.items():
+        path = (root / name).resolve()
+        if path.parent != root or not path.is_file():
+            raise LogbookError(f"Missing or incomplete route artifact in {version}: {name}.")
+        if size is not None and path.stat().st_size != size:
+            raise LogbookError(f"Route artifact payload size mismatch in {version}: {name}.")
+        if checksum(path) != digest:
+            raise LogbookError(f"Route artifact payload checksum mismatch in {version}: {name}.")
+
+
 def publish_bundle(staging, metadata, *, file_names=None, validate=None, verify_payloads=False):
     paths = (
         staging.glob("*.parquet") if file_names is None else (staging / name for name in file_names)
@@ -76,20 +93,29 @@ def publish_bundle(staging, metadata, *, file_names=None, validate=None, verify_
     manifest = {**descriptor, "version": version}
     if validate is not None:
         validate(manifest)
+    lineage = (manifest.get("lineage") or {}).get("files", {})
+    # Data files were just hashed for the descriptor. Lineage digests come
+    # from the caller and must also match the staged bytes before publication.
+    overlapping_files = {name: files[name] for name in lineage.keys() & files.keys()}
+    _verify_members(staging, overlapping_files, lineage, version)
     payload = (json.dumps(manifest, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     (staging / "manifest.json").write_bytes(payload)
     final = staging.parent / version
-    try:
-        staging.rename(final)
-    except OSError:
-        manifest_path = final / "manifest.json"
-        if not manifest_path.is_file() or manifest_path.read_bytes() != payload:
-            raise
-    if verify_payloads:
-        for name, receipt in files.items():
-            path = final / name
-            if path.stat().st_size != receipt["bytes"] or checksum(path) != receipt["sha256"]:
-                raise LogbookError(f"Published artifact payload checksum mismatch: {name}.")
+    if not final.exists():
+        try:
+            staging.rename(final)
+        except OSError:
+            if not final.exists():
+                raise
+        else:
+            if verify_payloads:
+                _verify_members(final, files, lineage, version)
+            return version
+
+    manifest_path = final / "manifest.json"
+    if not manifest_path.is_file() or manifest_path.read_bytes() != payload:
+        raise LogbookError(f"Existing artifact manifest does not match version {version}.")
+    _verify_members(final, files, lineage, version)
     return version
 
 
@@ -102,24 +128,21 @@ def bundle_reference(logbook_directory, collection, version):
     if not path.is_relative_to(root):
         raise LogbookError("Route artifact reference points outside the logbook directory.")
     try:
-        manifest = json.loads(path.read_bytes())
+        raw = path.read_bytes()
+        manifest = json.loads(raw)
         manifest_version = manifest.pop("version")
         if manifest_version != version or signature(manifest) != version:
             raise LogbookError(f"Route artifact manifest does not match version {version}.")
-        verify_bytes = manifest.get("schema_version") in (2, 3) and manifest.get("type") in {
-            "flight_graph",
-            "flight_route_assessment",
-        }
-        for name, metadata in manifest["files"].items():
-            file = (path.parent / name).resolve()
-            if file.parent != path.parent or file.stat().st_size != metadata["bytes"]:
-                raise LogbookError(f"Missing or incomplete route artifact {name}.")
-            if verify_bytes and checksum(file) != metadata["sha256"]:
-                raise LogbookError(f"Route artifact payload checksum mismatch: {name}.")
+        _verify_members(
+            path.parent,
+            manifest["files"],
+            (manifest.get("lineage") or {}).get("files", {}),
+            version,
+        )
         return {
             "version": version,
             "manifest_path": relative.as_posix(),
-            "manifest_sha256": checksum(path),
+            "manifest_sha256": sha256(raw).hexdigest(),
         }
     except (OSError, KeyError, ValueError) as exc:
         raise LogbookError(f"Route artifact could not be verified: {exc}") from exc

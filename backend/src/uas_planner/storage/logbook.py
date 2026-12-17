@@ -207,7 +207,11 @@ class RouteCapture:
         if self.request.get("objective") != "pedestrian_exposure" and not exposure:
             self.artifact("pedestrian", "inapplicable", detail="No pedestrian exposure model used.")
             return
-        reference = pedestrian_reference(self.directory, exposure.get("product_key"))
+        try:
+            reference = pedestrian_reference(self.directory, exposure.get("product_key"))
+        except LogbookError as error:
+            self.artifact("pedestrian", "unavailable", exposure_window=window, detail=str(error))
+            raise
         if reference is None:
             self.artifact(
                 "pedestrian",

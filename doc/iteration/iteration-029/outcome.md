@@ -60,3 +60,20 @@ The 25 focused H0, comparison and provenance tests passed locally.
 The archived positive comparison matched 10,940 origins. The municipal-rate
 replay and historical D.3 differed at all 10,572 shared origins.
 [Downstream run lineage](../../architecture/downstream-run-lineage.md)
+
+## F06 local implementation and verification
+
+The shared publisher checks declared lineage files in staging and
+verifies all declared payload and lineage bytes before reusing a
+published version. Reference creation uses the same content check.
+A failed pedestrian reference is recorded as unavailable before the
+run reports its storage error. Valid bundles retain their existing
+content version.
+
+Temporary bundle tests covered same-size data and lineage corruption,
+two concurrent writers, interrupted staging, and a final bundle with
+a missing payload. The focused run on the local checkout passed 17
+tests. The implementation and tests overlaid on the published
+`main` source passed 44 checks, including the Schema 2/3 flight graph
+suite. The changes are local. The accepted research artifacts were
+used as version references.
