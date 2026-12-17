@@ -18,19 +18,8 @@ def plan_saved_route(directory, manifest, *, random_seed=None, **controls):
     from uas_planner.core import abitstar_seed
 
     algorithm = controls.get("algorithm", "astar")
-    if abitstar_seed.uses_seeded_worker(algorithm, random_seed):
-        cancel = controls.pop("cancel", None)
-        if cancel is not None and not callable(cancel):
-            raise ValueError("Cancellation must be a callable returning a boolean.")
-        return abitstar_seed.seeded_call(
-            _plan_saved_route,
-            (directory, manifest),
-            controls,
-            random_seed,
-            cancel=cancel,
-            supports_cancel=True,
-        )
-    return _plan_saved_route(directory, manifest, **controls)
+    with abitstar_seed.request_seed(algorithm, random_seed):
+        return _plan_saved_route(directory, manifest, **controls)
 
 
 def _plan_saved_route(
@@ -190,6 +179,6 @@ def _plan_saved_route(
         result["randomness"] = {
             "seed_supported": False,
             "seed": None,
-            "reason": "Bindings do not expose per-task planner/sampler seeding; global RNG is not reset.",
+            **result.get("randomness", {}),
         }
     return result

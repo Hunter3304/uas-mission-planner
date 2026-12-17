@@ -329,6 +329,20 @@ def test_automatic_native_and_graph_compatibility(automatic, algorithm):
     assert result["timing"]["cruise_time_s"] == pytest.approx(result["length_m"] / 30)
 
 
+@pytest.mark.skipif(find_spec("ompl") is None, reason="Optional OMPL absent")
+def test_automatic_repeated_native_requests_record_effective_seed(automatic):
+    _, counts, run = automatic
+    for seed in (42, None, 42):
+        result = run(end_id="a", algorithm="abitstar", time_budget_s=0.5, random_seed=seed)
+        assert result["status"] == "success", result.get("message")
+        assert result["independent_validation"]
+        randomness = result["randomness"]
+        assert randomness["requested_seed"] == seed
+        assert randomness["applied_seed"] == randomness["selected_seed"]
+        assert randomness["status"] == "applied"
+    assert counts == {"prepare": 3, "close": 3}
+
+
 @pytest.mark.parametrize(
     ("algorithm", "objective", "budget"),
     [

@@ -199,6 +199,9 @@ D:/Aostfalia/tmp/iteration-026-verify/arrival-14600-monotone.json names the same
 
 ### F02 · Major · Confirmed implementation failure · Native ABIT*
 
+**Resolution.** F02 is closed for production process containment and the reproduced Windows console logging failure. The implementation and verification are recorded in [Iteration 029](../iteration/iteration-029/outcome.md#f02-abit-process-isolation-and-windows-diagnosis).
+
+
 The aggregate Windows suite terminated with 0xc0000008 at core/abitstar.py:177 (initialize, simple_setup.setup), called by run:284, plan_abitstar:341, core/regional_routing.py:468 and core/flight_interval.py:111. A native failure can end the host before normal error handling or log completion. Expected a result or structured failure. See the exact aggregate command below. HANDOFF.md:16–20 independently describes repeated native failures. Process isolation tests the individual cases. Underlying library versus wrapper ownership remains unresolved. Reproduce in a disposable process with repeated setup and teardown before trusting persistent native workers. A2 here uses discrete search.
 
 ### V1 · A1 readback and demand reconciliation

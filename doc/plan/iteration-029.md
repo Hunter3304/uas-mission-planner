@@ -188,3 +188,53 @@ Use temporary test bundles for fault injection and concurrency checks.
 Close F06 after the shared publication, reference and readiness checks
 pass. The accepted Hannover A1 and A2 archives serve as read-only
 references for their recorded identities.
+
+## F02 — Contain Windows ABIT* failures and verify native lifecycle
+
+The Windows audit observed native exception `0xc0000008` during
+`SimpleSetup.setup()` after repeated ABIT* calls in one process. A
+native exit can terminate the API or CLI before it records the outcome.
+The cause within OMPL, its Python binding or the wrapper remains open.
+[F02 audit](../audits/PLATFORM_CODE_AUDIT.md#f02--major--confirmed-implementation-failure--native-abit)
+
+### Implementation sequence
+
+1. **Isolate all production ABIT* calls.** Trace the API, CLI and
+   regional planning entry points, including explicit seeds, generated
+   seeds and automatic flight duration. Reuse the existing spawn-based
+   ABIT* worker and preserve its seed receipt. Check how many native
+   solves occur within one automatic-duration request. If that path
+   repeatedly initializes OMPL, isolate each native solve in a fresh
+   process. Keep request validation and failure reporting available in
+   the parent process.
+   [Worker](../../backend/src/uas_planner/core/abitstar_seed.py)
+   · [Regional entry point](../../backend/src/uas_planner/core/regional_routing.py)
+2. **Report the worker outcome and reclaim resources.** Distinguish an
+   abnormal native exit, deadline expiry, cancellation and a completed
+   search without a route. Propagate a structured failure to the API,
+   CLI and logbook. Record the native exit code and the available
+   initialization or solve phase and seed evidence. Close worker
+   communication channels and join or terminate the process as needed.
+3. **Investigate the cause in a disposable Windows process.** Pin the
+   audited Python and OMPL wheel and record the Windows version.
+   Exercise repeated setup, solve and teardown. Compare a minimal
+   native control with the wrapper's state and motion callbacks and
+   object lifetime. Use the resulting evidence to decide whether to
+   change wrapper cleanup, the binding or the native build. Preserve
+   the diagnostics and record whether the native exception remains
+   reproducible.
+   [Pinned wheel metadata](../../backend/vendor/build-info.json)
+
+### F02 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Worker crash containment | A controlled abnormal worker exit produces a structured failure. The parent stays alive, the run reaches a terminal logbook state and a subsequent request completes. |
+| Repeated Windows requests | On Windows, run the three audited weight cases and automatic duration repeatedly from a single parent process. Check seeded and unseeded entry paths and complete the backend suite. Record native exits separately from assertion failures. |
+| Timeout and cancellation | Both outcomes are distinguishable from a crash and a completed search with no route. Repeated calls leave no live worker behind. |
+| Successful route regression | Preserve effective seed reporting and the independent final route validation. Check the existing discrete planner regressions. |
+
+Use temporary test cases and report the scope demonstrated by each
+check. Record process containment and the underlying native diagnosis
+as separate results. The accepted Hannover A1 and A2 archives remain
+read-only references.

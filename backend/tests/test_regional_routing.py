@@ -169,7 +169,8 @@ def test_native_shared_checker_and_validation(planner):
     assert result["status"] == "success"
     assert result["independent_validation"]
     assert result["geometry"]["coordinates"][0] == result["start"]
-    assert result["randomness"]["seed_supported"] is False
+    assert result["randomness"]["seed_supported"] is True
+    assert result["randomness"]["applied_seed"] == result["randomness"]["selected_seed"]
 
 
 @pytest.mark.parametrize(
@@ -520,12 +521,11 @@ def test_preparation_deadline_is_explicit(planner, monkeypatch):
 
 
 def test_native_unavailability_and_zero_budget(planner, monkeypatch):
-    from uas_planner.core import abitstar
+    from test_abitstar_seed import unavailable_worker
 
-    def unavailable():
-        raise ImportError("Test unavailable native runtime")
+    from uas_planner.core import abitstar_seed
 
-    monkeypatch.setattr(abitstar, "_load_ompl", unavailable)
+    monkeypatch.setattr(abitstar_seed, "_worker", unavailable_worker)
     result = planner.plan("a", "b", algorithm="abitstar", objective="distance")
     assert result["status"] == "planner_unavailable"
     assert (

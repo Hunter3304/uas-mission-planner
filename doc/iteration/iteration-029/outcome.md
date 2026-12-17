@@ -77,3 +77,80 @@ tests. The implementation and tests overlaid on the published
 `main` source passed 44 checks, including the Schema 2/3 flight graph
 suite. The changes are local. The accepted research artifacts were
 used as version references.
+
+## F02 ABIT* process isolation and Windows diagnosis
+
+The regional and saved-snapshot planners start a fresh spawned worker
+for every native ABIT* solve, including each automatic-duration pass.
+The parent retains the verified regional terrain and interval checks.
+The worker sends coordinates back to that checker and applies the
+request seed before constructing the planner. The parent records a native
+exit, deadline expiry, cancellation and a completed search as distinct
+outcomes. A controlled worker exit during setup preserved the exit
+code, applied seed and terminal logbook result. The next request in the
+same parent completed successfully. [Worker supervision](../../../backend/src/uas_planner/core/abitstar_seed.py)
+
+A synthetic automatic-duration request forced a second search by
+rejecting the first complete-interval check. Both passes applied seed
+42 in different worker processes. The second pass completed the
+request and the parent closed the terrain reader once.
+
+The failing setup call leads into the OMPL native console output
+handler. With Windows 11 build 26300, CPython 3.13.13 and the verified
+`ompl-2.0.1+uas.1` wheel, pytest's file descriptor capture reproduced
+`0xc0000008` with the project wrapper, the bare C++ planner and a call
+to `OutputHandlerSTD.log` that created no planner. The logger-only
+probe failed while writing a warning to stderr. The installed wheel's
+source uses `_isatty(_fileno(stderr))` and `std::cerr` in that branch.
+The eight installed native files matched the pinned wheel by SHA-256.
+The faulting Win32 call remains undetermined. [Wheel receipt](../../../backend/vendor/build-info.json)
+
+| Disposable process check | Observed outcome |
+| --- | --- |
+| Repeated wrapper setup under pytest FD capture | `0xc0000008` in two runs |
+| Bare planner or direct console log under pytest FD capture | `0xc0000008` in each control |
+| Direct console log with pytest Python stream capture | 80 passed |
+| Bare planner under FD capture with the native output handler disabled | 80 passed |
+| Wrapper setup with capture disabled | 80 passed |
+| Three audited pedestrian weights in direct wrapper probes | 24 completed with each of the two seed and collection settings |
+
+Production containment uses a fresh process with stable standard
+streams and retains the pinned OMPL wheel and its warning threshold.
+The two backend tests that exercise native callbacks directly also run
+in disposable workers. The [capture probe](f02-native-probe.py) is
+invoked explicitly in a separate process. The raw capture logs are under
+`D:/Aostfalia/tmp/f02-native-diagnostics`.
+
+The full Windows backend run completed with 500 passed and one
+symlink-permission skip. It covered the three audited weight cases,
+seeded CLI JSON output, automatic duration, uncooperative worker cleanup,
+independent route validation and the discrete planner regressions.
+The run log and JUnit report are under `D:/Aostfalia/tmp/f02-regression-final`.
+
+### F02 Windows native file logging
+
+Each Windows ABIT* worker installs OMPL's file output handler before
+applying the seed or constructing the planner. The parent creates a
+private temporary log for each solve, replays warnings through Python
+logging after the worker exits, and removes the temporary directory.
+The parent limits the replay to 65,536 characters and marks truncation.
+The worker opens the file by its ASCII basename and restores the
+original working directory before starting the solve. The Windows check
+also covers a temporary directory with a Unicode name.
+
+Under pytest file descriptor capture, the original console logger
+reproduced `0xc0000008`. Using the production file handler, all 80
+direct warning and minimal solve cases completed with the warning
+present in the file. The two worker regression cases check that the
+parent replays the warning and removes the temporary directory after
+both a normal worker exit and a controlled abnormal exit.
+[Capture probe](f02-native-probe.py) · [Worker implementation](../../../backend/src/uas_planner/core/abitstar_seed.py)
+
+The focused Windows run passed 73 tests, including the seeded CLI JSON
+contract, independent route validation and automatic duration. The
+console and file capture probe logs are under
+`D:/Aostfalia/tmp/f02-file-log-diagnostics`.
+
+The full Windows backend run completed with 502 passed and one
+symlink-permission skip. The run log and JUnit report are under
+`D:/Aostfalia/tmp/f02-file-log-regression`.

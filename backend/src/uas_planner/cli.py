@@ -15,15 +15,6 @@ from uas_planner.storage.dataset import load_dataset, save_dataset
 from uas_planner.storage.logbook import RouteLogbook, export_batch
 
 
-def _quiet_native_logs():
-    """Keep CLI stdout machine-readable; native warnings/errors use stderr."""
-    try:
-        from ompl.util import LogLevel, setLogLevel
-    except (ImportError, OSError):
-        return
-    setLogLevel(LogLevel.LOG_WARN)
-
-
 def parser():
     result = argparse.ArgumentParser(description="Small-area OSM dataset acquisition")
     result.add_argument("--version", action="version", version=f"uas-planner {__version__}")
@@ -580,7 +571,6 @@ def main(argv=None):
             )
             from uas_planner.core.geodata import read_json
 
-            _quiet_native_logs()
             request = {
                 name: value
                 for name in (
@@ -656,7 +646,6 @@ def main(argv=None):
             from uas_planner.core.regional_routing import plan_regional_route
             from uas_planner.core.routing import route_geojson
 
-            _quiet_native_logs()
             controls = {
                 name: getattr(args, name)
                 for name in (
@@ -820,7 +809,6 @@ def main(argv=None):
             from uas_planner.legacy.comparison import compare_routes
             from uas_planner.legacy.experiment import load_experiment
 
-            _quiet_native_logs()
             manifest = load_experiment(args.directory)
             result = compare_routes(
                 args.directory,
@@ -850,8 +838,6 @@ def main(argv=None):
             from uas_planner.legacy.experiment import load_experiment
             from uas_planner.legacy.planning import plan_saved_route
 
-            if args.algorithm == "abitstar":
-                _quiet_native_logs()
             controls = {
                 name: getattr(args, name)
                 for name in (
