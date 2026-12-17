@@ -39,7 +39,7 @@ def test_invalid_municipal_rate_csv(tmp_path, contents, message):
         pedestrian_inputs.csv_municipal_rates(rates, {WEST})
 
 
-def test_h0_cli_requires_exactly_one_rate_source(tmp_path):
+def test_h0_cli_accepts_at_most_one_rate_override(tmp_path):
     args = [
         "study-pedestrian-demand",
         str(tmp_path),
@@ -48,10 +48,14 @@ def test_h0_cli_requires_exactly_one_rate_source(tmp_path):
         "--boundary-release",
         "fixture",
     ]
-    for rate_args in ([], ["--mid-workbook", "workbook.xlsx", "--walking-rates", "rates.csv"]):
-        with pytest.raises(SystemExit) as exc:
-            main([*args, *rate_args])
-        assert exc.value.code == 2
+    with pytest.raises(SystemExit) as exc:
+        main([*args, "--mid-workbook", "workbook.xlsx", "--walking-rates", "rates.csv"])
+    assert exc.value.code == 2
+
+
+def test_bundled_hannover_rates_match_the_accepted_a1_input():
+    path = pedestrian_demand.DEFAULT_H0_RATES
+    assert checksum(path) == "c7c3353dae5d0d24662791b9e000683dc66075d3e3bbfc1504c0ed622b896deb"
 
 
 def test_csv_h0_reconciles_boundary_cells_and_records_the_rate_source(
@@ -65,8 +69,16 @@ def test_csv_h0_reconciles_boundary_cells_and_records_the_rate_source(
     raster.write_bytes(b"fixture raster")
     boundaries_path = tmp_path / "bounds.gml"
     boundaries_path.write_text("fixture", encoding="utf-8")
-    rates = tmp_path / "rates.csv"
+    package = tmp_path / "B2_H0_cross_regional_v1"
+    package.mkdir(parents=True)
+    rates = package / "walking_demand.csv"
     rates.write_text(HEADER + f"{WEST},0.5\n{EAST},0\n09876543,1.3\n", encoding="utf-8-sig")
+    monkeypatch.setattr(pedestrian_demand, "DEFAULT_H0_RATES", rates)
+    monkeypatch.setattr(pedestrian_demand, "DEFAULT_H0_RATES_SHA256", checksum(rates))
+    manifest = package / "manifest.json"
+    manifest.write_text(
+        json.dumps({"files": {rates.name: {"sha256": checksum(rates)}}}), encoding="utf-8"
+    )
     x, y = 550000, 5800000
     bounds = box(x, y, x + 30, y + 10)
     boundaries = {
@@ -119,8 +131,6 @@ def test_csv_h0_reconciles_boundary_cells_and_records_the_rate_source(
                 str(boundaries_path),
                 "--boundary-release",
                 "fixture",
-                "--walking-rates",
-                str(rates),
                 "--walking-demand-factor",
                 "1.2",
             ]
@@ -146,10 +156,26 @@ def test_csv_h0_reconciles_boundary_cells_and_records_the_rate_source(
     parameters = result.provenance["model_history"][0]["parameters"]
     assert parameters["rate_source"] == "direct-csv"
     assert parameters["demand_adjustment"]["factor"] == 1.2
+    assert result.provenance["h0_source_package"] == {
+        "package_id": "B2_H0_cross_regional_v1",
+        "manifest_sha256": checksum(manifest),
+        "csv_sha256": checksum(rates),
+        "csv_checksum_declared": True,
+        "rate_basis": "walking_trips_per_person_day",
+    }
 
     collection = tmp_path / ".logbuch" / "artifacts" / pedestrian_demand.COLLECTION
     published = set(collection.iterdir())
     rates.write_text(HEADER + f"{WEST},0.5\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Default H0 rate CSV checksum mismatch"):
+        pedestrian_demand.prepare_demand(
+            study, boundaries=boundaries_path, boundary_release="fixture"
+        )
+    with pytest.raises(ValueError, match="H0 package CSV checksum mismatch"):
+        pedestrian_demand.prepare_demand(
+            study, walking_rates=rates, boundaries=boundaries_path, boundary_release="fixture"
+        )
+    manifest.unlink()
     with pytest.raises(ValueError, match=f"missing AGS {EAST}"):
         pedestrian_demand.prepare_demand(
             study, walking_rates=rates, boundaries=boundaries_path, boundary_release="fixture"

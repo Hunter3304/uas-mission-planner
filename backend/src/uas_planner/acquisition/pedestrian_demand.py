@@ -1,6 +1,6 @@
 """Compute, persist and reload the standalone H stage."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import fsum, isclose, isfinite
 from os import environ
 from pathlib import Path
@@ -38,6 +38,8 @@ remember_source(__file__)
 
 
 COLLECTION = "pedestrian-demand"
+DEFAULT_H0_RATES = Path(__file__).with_name("config") / "hannover-b2-walking-rates.csv"
+DEFAULT_H0_RATES_SHA256 = "c7c3353dae5d0d24662791b9e000683dc66075d3e3bbfc1504c0ed622b896deb"
 CRS = "EPSG:25832"
 DEMAND = pa.schema(
     [
@@ -295,6 +297,9 @@ def prepare_demand(
     """Prepare and publish only H from the saved study inputs."""
     directory = Path(directory).resolve()
     _demand_model(model)
+    default_rates = sae_data is None and walking_rates is None
+    if default_rates:
+        walking_rates = DEFAULT_H0_RATES
     validate_rate_source(sae_data, walking_rates)
     if boundaries is None:
         raise ValueError("Municipal boundaries are required to prepare walking demand.")
@@ -312,8 +317,38 @@ def prepare_demand(
         rates = file_evidence(
             "walking_rates" if walking_rates else "sae", walking_rates or sae_data
         )
+        if default_rates and rates.record["sha256"] != DEFAULT_H0_RATES_SHA256:
+            raise ValueError(f"Default H0 rate CSV checksum mismatch: {walking_rates}.")
         municipal = file_evidence("municipal_boundaries", boundaries)
         run.add(study, rates, municipal)
+        package_receipt = None
+        if walking_rates is not None:
+            csv_path = Path(walking_rates)
+            if (
+                csv_path.name == "walking_demand.csv"
+                and (csv_path.parent / "manifest.json").is_file()
+            ):
+                package, manifest_sha = read_manifest(csv_path.parent)
+                listed = package.get("files", {}).get(csv_path.name)
+                expected = listed.get("sha256") if isinstance(listed, dict) else listed
+                if expected is None:
+                    expected = package.get("csv_sha256")
+                if expected is not None and expected != rates.record["sha256"]:
+                    raise ValueError(f"H0 package CSV checksum mismatch: {csv_path}.")
+                run.add(
+                    file_evidence(
+                        "h0_source_manifest",
+                        safe_file(csv_path.parent, "manifest.json"),
+                        expected=manifest_sha,
+                    )
+                )
+                package_receipt = {
+                    "package_id": csv_path.parent.name,
+                    "manifest_sha256": manifest_sha,
+                    "csv_sha256": rates.record["sha256"],
+                    "csv_checksum_declared": expected is not None,
+                    "rate_basis": package.get("basis", "walking_trips_per_person_day"),
+                }
         population = prepare_population_surface(directory, cell_m=150)
         source = population.metadata["source"]
         raster = safe_file(directory, source["path"])
@@ -329,6 +364,10 @@ def prepare_demand(
             walking_rates=walking_rates,
             study_sha256=study.record["sha256"],
         )
+        if package_receipt is not None:
+            result = replace(
+                result, provenance={**result.provenance, "h0_source_package": package_receipt}
+            )
         if any(
             result.coverage[key]["sha256"] != evidence.record["sha256"]
             for key, evidence in (

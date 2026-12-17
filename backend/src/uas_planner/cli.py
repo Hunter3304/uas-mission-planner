@@ -66,12 +66,22 @@ def parser():
             help="Multiply baseline daily walking trips by a positive factor (default: %(default)s)",
         )
     exposure.add_argument("--mid-workbook", type=Path, required=True)
-    rate_source = demand.add_mutually_exclusive_group(required=True)
+    rate_source = demand.add_mutually_exclusive_group()
     rate_source.add_argument("--mid-workbook", type=Path, help="SAE municipal workbook")
     rate_source.add_argument(
-        "--walking-rates", type=Path, help="CSV of direct municipal walking rates"
+        "--walking-rates",
+        type=Path,
+        help="Direct walking rates CSV (default: bundled hannover-b2-walking-rates.csv)",
     )
     demand.add_argument("--model", default="H0", help="Demand model ID (default: %(default)s)")
+    compare_h0 = commands.add_parser(
+        "study-pedestrian-compare-h0", help="Check the H0 basis of two saved pedestrian results"
+    )
+    for side in ("left", "right"):
+        compare_h0.add_argument(side, type=Path, help="D, E or historical D.3 bundle")
+        compare_h0.add_argument(
+            f"--{side}-assignment", type=Path, help="Recorded D bundle for an E input"
+        )
     assignment = commands.add_parser(
         "study-pedestrian-assign", help="Assign walking destinations from a saved H bundle"
     )
@@ -437,6 +447,17 @@ def main(argv=None):
             )
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
+        if args.command == "study-pedestrian-compare-h0":
+            from uas_planner.acquisition.pedestrian_h0_comparison import compare_h0
+
+            result = compare_h0(
+                args.left,
+                args.right,
+                left_assignment=args.left_assignment,
+                right_assignment=args.right_assignment,
+            )
+            print(json.dumps(result, indent=2, allow_nan=False))
+            return 0 if result["status"] == "common_h0" else 1
         if args.command == "study-pedestrian-assign":
             from uas_planner.acquisition.pedestrian_assignment import prepare_assignment
 

@@ -69,3 +69,80 @@ score and can affect downstream reweighting. See the [F04 audit](../audits/PLATF
 | Schema validation | The E reader rejects a declared float column stored as an integer, an unsupported declaration, and a checksum mismatch. Cover an empty floating path table and in-memory fractional rows without a storage declaration. |
 | Exposure regression | Compare exposure windows and the demand ledger with the same D flows and profile inputs. Verify that E bundles without copied paths still save and load. |
 | Historical impact | Record the source D and derivative versions checked, path and mismatch counts, and any replacement versions. Verify replacement scores against D by path ID. |
+
+## F13 — H0 provenance and benchmark comparability
+
+The K20 municipal-rate replay and the D.3 regional-rate benchmark use
+different H0 demand inputs. The audit matched all 206,601 OD pairs and
+reproduced the same M4 choice probabilities to floating-point precision.
+Daily demand was about 533,175 trips in the municipal replay and 445,017
+trips in the regional benchmark. Attribute differences in absolute OD
+flows and exposure only after checking the H0 basis. [F13 audit](../audits/PLATFORM_CODE_AUDIT.md#f13--moderate--configuration-inconsistency--h0-benchmark-comparability)
+
+### Implementation sequence
+
+1. **Verify the configured H0 input.** Bundle the byte-matched
+   `hannover-b2-walking-rates.csv` used by the accepted directed A1's H0.
+   When `study-pedestrian-demand` receives no explicit rate source,
+   select this CSV and check its pinned SHA-256. Keep explicit
+   `--walking-rates` and `--mid-workbook` inputs available.
+2. **Record the H0 input receipt once at H.** Record the actual CSV
+   checksum, effective municipality rates and any demand adjustment.
+   Retain package provenance for explicit rate inputs with a supported
+   adjacent manifest. Follow the existing D-to-H and E-to-D
+   references when resolving that receipt. Retain the evidence available
+   for historical artifacts and report missing source information
+   explicitly. [H writer](../../backend/src/uas_planner/acquisition/pedestrian_demand.py#L278) · [D lineage](../../backend/src/uas_planner/acquisition/pedestrian_candidate_paths.py#L87) · [E lineage](../../backend/src/uas_planner/acquisition/pedestrian_exposure.py#L437)
+3. **Check H0 before comparing absolute outputs.** Resolve both runs to
+   their verified H artifact versions and input receipts. A shared
+   version establishes the H input identity. If versions differ, verify
+   the rate basis and compare the effective daily demand by matched
+   origin ID, using the recorded cell-to-origin allocations. Report
+   missing origins and demand differences with a declared tolerance.
+   Record whether the pair uses a common H0 basis, different scenarios,
+   or insufficient evidence. Use the common-basis result for controlled
+   comparisons of absolute OD flow and exposure. Report choice
+   probabilities separately from assigned trips. Keep the existing D
+   weighting formula and interpret historical results using their
+   recorded inputs.
+
+### F13 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Default project run | The project entry point selects the bundled Hannover CSV, validates its pinned SHA-256 and records the actual rates and digest in H. An explicit alternative remains selectable. |
+| Lineage readback | D and E resolve to the actual H version and input receipt. A missing historical receipt yields an explicit unresolved comparison status. |
+| Matched D.3 replay | A replay with a verified common H0 basis reconciles effective origin demand. Compare OD probabilities and trips by matched origin and destination IDs. |
+| Municipal versus regional replay | The historical K20 pair is flagged as a cross-scenario comparison even though the M4 probabilities agree. |
+| Same CSV with changed demand | Changing the demand factor or population basis produces a detectable difference in effective demand by origin. |
+
+## F13 and F12 — Closure verification
+
+Start with the existing accepted Hannover artifacts and run receipts.
+Use the shared NightFast evidence once for both findings. Record the
+verified scope and any missing input before deciding whether a further
+controlled replay is warranted.
+
+### F13 — Verify the H0 basis of benchmark comparisons
+
+1. **Verify the designated default rates and release entry point.**
+   Check the bundled `hannover-b2-walking-rates.csv` against the H
+   receipt embedded in the accepted directed A1. Verify that the
+   released entry point selects this CSV by default and that H records
+   the CSV digest and effective rates. Check explicit alternatives.
+   Retain the cross-regional B2 package as evidence for the historical
+   D.3 benchmark.
+2. **Verify actual demand at the comparison boundary.** Match study,
+   candidate version and origin identities before comparing effective
+   trips per day. Reconcile shared, missing and unassigned demand on the
+   represented support. For a like-for-like D.3 replay, compare
+   probabilities and assigned trips by origin and destination. Use the
+   archived municipal-rate comparison and a changed demand factor as
+   negative controls. Check that unavailable or incompatible lineage
+   yields an explicit unresolved status.
+3. **Record closure evidence.** Close the released default and comparison
+   behavior after the formal package and the matching and differing
+   demand cases pass. Record the H0 basis of each historical result using
+   its own receipt. [F13 audit](../audits/PLATFORM_CODE_AUDIT.md#f13--moderate--configuration-inconsistency--h0-benchmark-comparability)
+
+[Downstream run lineage](../architecture/downstream-run-lineage.md)
