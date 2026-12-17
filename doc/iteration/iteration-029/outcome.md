@@ -44,3 +44,19 @@ also covered legacy manifest loading, unsupported declarations, and
 type mismatches. Ruff lint and formatting checks passed for the changed
 Python files. A separate regional-routing run hit the Windows native
 ABIT* invalid-handle crash documented in the project handoff.
+
+## F13 verified default for new H0 runs
+
+The accepted SONIA directed A1 `81d2878d…` embeds H0 `35e5ce75…`.
+The H0 receipt records `hannover-b2-walking-rates.csv` as the
+explicitly supplied rate input. The verified source and the bundled
+copy have SHA-256
+`c7c3353dae5d0d24662791b9e000683dc66075d3e3bbfc1504c0ed622b896deb`.
+New standalone H0 runs select the bundled CSV by default and verify its
+digest before calculating demand. Explicit CSV and workbook overrides
+remain available. The ten municipal rates are `0.6673575980556617`.
+The 25 focused H0, comparison and provenance tests passed locally.
+
+The archived positive comparison matched 10,940 origins. The municipal-rate
+replay and historical D.3 differed at all 10,572 shared origins.
+[Downstream run lineage](../../architecture/downstream-run-lineage.md)

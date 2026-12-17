@@ -36,7 +36,7 @@ where = ["src"]
 "uas_planner.core" = ["cost_rules.json"]
 "uas_planner.ofm" = ["ofm_region.json"]
 "uas_planner.api" = ["ofm_preview.html"]
-"uas_planner.acquisition" = ["config/distance_impedance*.json"]
+"uas_planner.acquisition" = ["config/distance_impedance*.json", "config/hannover-b2-walking-rates.csv"]
 
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
