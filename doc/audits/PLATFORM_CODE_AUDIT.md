@@ -151,6 +151,9 @@ The profiled branch groups existing trips before serialization. The compatibilit
 
 ### F14 · Moderate · Negative office values in the work predicate
 
+**Resolution.** F14 is closed for prospective destination classification. The verified Hannover purpose sets matched before and after the correction. [Iteration 029 verification](../iteration/iteration-029/outcome.md#f14--negative-osm-office-tags)
+
+
 The historical `destination_purposes` predicate at 3a8a002 and the inspected implementation in core/pedestrian_exposure.py accept any truthy office value after the access exclusion. With only `office=no`, the synthetic classification returns work. Removing the tag returns no category. An eligible building or land-use tag can independently justify work. The probe tests the office-only case.
 
 [Independent PBF readback](phase2/office.json) scanned the original extract, including supplemental features outside the primary GeoPackage filter. The full regional file contains 13,074 nodes, 2,671 ways and 62 relations with an office key. Zero values matched `no`, `false`, `0`, `none` or `off` after trimming and case folding. The study GeoPackage contained 183 office-tagged records and zero such negatives.

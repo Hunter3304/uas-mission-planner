@@ -238,3 +238,49 @@ Use temporary test cases and report the scope demonstrated by each
 check. Record process containment and the underlying native diagnosis
 as separate results. The accepted Hannover A1 and A2 archives remain
 read-only references.
+
+## F14 — Handle negative OSM office tags in work destination classification
+
+The shared `destination_purposes()` predicate currently treats any
+nonempty `office` value as evidence for `work`. A feature whose only
+purpose tag is `office=no` can therefore enter the work destination
+set. The Phase 2 audit found zero negative office values in the verified
+Hannover source and traced the accepted K20 destination purposes to
+that source. K6 names the same OSM inputs.
+[F14 audit](../audits/PLATFORM_CODE_AUDIT.md#f14--moderate--negative-office-values-in-the-work-predicate)
+· [Source and feature receipt](../audits/phase2/office.json)
+
+### Implementation sequence
+
+1. **Correct the shared office predicate.** Trim surrounding whitespace
+   and case-fold the `office` text for this decision. Treat missing and
+   blank values, plus `no`, `false`, `0`, `none` and `off`, as supplying
+   no office evidence for `work`. Keep existing positive values such as
+   `office=company` eligible. Preserve the independent work rules for
+   qualifying `building` and `landuse` tags, the access policy selected
+   by the caller, and the evidence for other purposes.
+   [Shared predicate](../../backend/src/uas_planner/core/pedestrian_exposure.py#L71)
+2. **Verify the destination-loading path.** Exercise
+   `study_osm_features()` with saved GeoPackage and supplemental PBF
+   fixtures. Verify the purposes attached to each source feature ID
+   before candidate selection. An office-only negative feature should
+   be absent from the destination set. A feature with independent work
+   evidence should retain `work`, and a feature with evidence for a
+   different purpose should retain that purpose.
+   [Destination loader](../../backend/src/uas_planner/acquisition/pedestrian_network.py)
+3. **Compare the frozen Hannover classifications.** Use the input
+   identities from the Phase 2 receipt. Compare the old and corrected
+   purpose sets by OSM element type and ID on the audited features.
+   Record the input hashes, feature count and any changed purpose sets
+   in the iteration outcome. Use the accepted A1, D.3 and E
+   products as read-only references. The regression check compares
+   classifications directly from the frozen source tags.
+
+### F14 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Negative and empty office values | Missing, blank and all five negative values supply no work purpose on their own. Mixed-case and whitespace variants behave the same way. |
+| Independent evidence and access | Positive office values retain `work`. Negative office values leave qualifying building or land-use evidence and unrelated purposes effective. Existing access decisions remain in force. |
+| Downstream destination loading | Both the GeoPackage and supplemental PBF fixture paths reflect the corrected purpose sets by source feature ID. |
+| Historical regression | Before-and-after purpose sets match on the verified Hannover feature set. Record any discrepancy and its source identity before closing F14. |
