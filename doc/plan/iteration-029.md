@@ -146,3 +146,45 @@ controlled replay is warranted.
    its own receipt. [F13 audit](../audits/PLATFORM_CODE_AUDIT.md#f13--moderate--configuration-inconsistency--h0-benchmark-comparability)
 
 [Downstream run lineage](../architecture/downstream-run-lineage.md)
+
+## F06 — Verify artifact integrity before reuse and readiness
+
+The audit reproduced a same-size payload substitution that passed
+reference creation and survived republication of the correct payload.
+Current Schema 2/3 flight bundles have targeted byte verification.
+Extend the integrity check to the shared publication and reference paths.
+Keep the existing content-version calculation and scientific payloads.
+[F06 audit](../audits/PLATFORM_CODE_AUDIT.md#f06--major--missing-validation--artifact-references-and-retries)
+
+### Implementation sequence
+
+1. **Share the manifest-driven integrity check.** Reuse the existing
+   inventory and hashing logic where applicable. Validate the manifest
+   version and payload paths, then check every declared payload and
+   lineage member against its SHA-256. Check recorded sizes where
+   available. Report the bundle version and affected member on failure.
+2. **Verify the final directory on publication and reuse.** Stage the
+   completed bundle and publish it by atomic rename. If another writer
+   already published the same version, check the existing manifest and
+   hash the files in the final directory before returning the version.
+   Surface invalid final content as a failed publication or reuse.
+   [Shared publisher](https://github.com/Hunter3304/uas-mission-planner/blob/b2afb6ab64ffd9f89a83900e2b065089d7aa1aa3/backend/src/uas_planner/storage/artifacts.py#L66-L94)
+3. **Verify references before readiness.** Apply the shared check in
+   `bundle_reference()` for supported artifact types. Return a
+   reference only after validation succeeds. Verify that callers report
+   failures before recording a `ready` artifact in the logbook.
+   [Reference entry point](https://github.com/Hunter3304/uas-mission-planner/blob/b2afb6ab64ffd9f89a83900e2b065089d7aa1aa3/backend/src/uas_planner/storage/artifacts.py#L96-L126)
+
+### F06 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Same-size substitution | Change one byte in a temporary published bundle. A shared reference request and a retry with pristine staged files both reject the corrupted member. The failed artifact receives no new ready record. |
+| Concurrent publication | Start two writers publishing the same bundle version. The final directory contains one complete bundle. The other writer returns that version only after verifying the published bytes. |
+| Interrupted publication and retry | Abandon an incomplete staging directory and retry. The new complete bundle publishes successfully. If the final path already contains an incomplete bundle, reference creation and reuse report the failure. |
+| Valid existing bundles | A valid legacy bundle and a valid bundle with lineage both verify and retain their existing content versions. The existing Schema 2/3 flight verification also passes. |
+
+Use temporary test bundles for fault injection and concurrency checks.
+Close F06 after the shared publication, reference and readiness checks
+pass. The accepted Hannover A1 and A2 archives serve as read-only
+references for their recorded identities.
