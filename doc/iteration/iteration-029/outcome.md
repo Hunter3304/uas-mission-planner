@@ -154,3 +154,42 @@ console and file capture probe logs are under
 The full Windows backend run completed with 502 passed and one
 symlink-permission skip. The run log and JUnit report are under
 `D:/Aostfalia/tmp/f02-file-log-regression`.
+
+## F14 — Negative OSM office tags
+
+The shared destination classifier trims and case-folds the `office`
+value. Missing and blank values and `no`, `false`, `0`, `none`, and
+`off` supply no office evidence for `work`. Positive values, independent
+building and land-use evidence, other purposes, and the caller's access
+policy retain their existing behavior.
+[Classifier](../../../backend/src/uas_planner/core/pedestrian_exposure.py#L71)
+
+The focused Windows run passed 28 tests in the working checkout. An
+isolated checkout with the released F02 file versions passed 83
+pedestrian tests and all 28 F11 directed walking network tests. The
+loader regression uses a real GeoPackage and a synthetic OSM XML
+extract through the supplemental `.pbf` path and GDAL OSM driver. It
+checks purpose sets by source feature ID.
+
+The read-only Hannover comparison used the previous classifier at
+`89a6348` and the corrected classifier on the same tags. All 19,840
+frozen companion features joined by OSM element type and ID. Their
+complete purpose sets matched before and after the change, and their
+work membership matched all 6,739 recorded work assignments. All
+326,334 saved GeoPackage features also retained their purpose sets.
+The original PBF contained 15,807 office-tagged elements and zero of
+the five tested negative values.
+[Phase 2 office receipt](../../audits/phase2/office.json)
+
+| Read-only input | Verified SHA-256 |
+| --- | --- |
+| `hannover-part1-v4/study.json` | `6b8a4cfadcc11395d186ee03d0d5a1da237697a624ee6f5c806f2a1e66e0898e` |
+| `raw/osm-source.osm.pbf` | `2ab20a995e07d54afcf919b77fd379aa2043923e5c9fa8a84378b930b5b1dd6d` |
+| `osm/features.gpkg` | `6678ed0b55cb58dbfc23b570dda5474d42da78f984563cae910cde673e65e8a6` |
+| K20 geometry companion `manifest.json` | `82e1288a56af9f84bb93973395b081853a524f4f95027628517f56285384cb29` |
+| K20 geometry companion `destination_facility_snapping.parquet` | `42f44902191316851334b92785d9fa62ef730128a8713ee1d5f4a95e99275dbf` |
+
+The exact comparison is recorded at
+`D:/Aostfalia/tmp/f14-verification/frozen-comparison.json`. Verification
+used source tags and the saved feature identity table, with the
+accepted research products as read-only references.

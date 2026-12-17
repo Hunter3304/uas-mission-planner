@@ -73,9 +73,12 @@ def destination_purposes(tags, *, apply_legacy_access=True):
     if apply_legacy_access and tags.get("access") in NO_ACCESS:
         return ()
     amenity, building, landuse = (tags.get(key) for key in ("amenity", "building", "landuse"))
+    office = tags.get("office")
+    if isinstance(office, str):
+        office = office.strip().casefold()
     uses = set()
     if (
-        tags.get("office")
+        (office and office not in ("no", "false", "0", "none", "off"))
         or building in {"office", "industrial", "warehouse", "commercial"}
         or landuse in {"commercial", "industrial"}
     ):

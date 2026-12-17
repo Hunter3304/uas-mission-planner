@@ -8,10 +8,12 @@ import networkx as nx
 import pyarrow.parquet as pq
 import pytest
 from fastapi.testclient import TestClient
+from geopandas import GeoDataFrame
 from shapely.geometry import Point, box, mapping
 
 from uas_planner.acquisition import pedestrian, pedestrian_demand, pedestrian_inputs
 from uas_planner.acquisition.pedestrian import product_path, write_product
+from uas_planner.acquisition.pedestrian_network import GPKG, study_osm
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
 from uas_planner.core.geodata import checksum
@@ -27,9 +29,84 @@ from uas_planner.core.pedestrian_exposure import (
     DISTANCE_DECAY_M,
     MODEL_VERSION,
     allocate,
+    destination_purposes,
     nearby_destinations,
 )
 from uas_planner.storage.artifacts import pedestrian_reference
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({}, ()),
+        ({"office": ""}, ()),
+        ({"office": "  "}, ()),
+        ({"office": "no"}, ()),
+        ({"office": " FALSE "}, ()),
+        ({"office": "0"}, ()),
+        ({"office": "None"}, ()),
+        ({"office": " Off "}, ()),
+        ({"office": "company"}, ("work",)),
+        ({"office": "no", "building": "office"}, ("work",)),
+        ({"office": "false", "landuse": "industrial"}, ("work",)),
+        ({"office": "no", "amenity": "cafe"}, ("leisure",)),
+        ({"office": "company", "access": "private"}, ()),
+    ],
+)
+def test_office_tag_work_purpose(tags, expected):
+    assert destination_purposes(tags) == expected
+
+
+def test_saved_osm_destination_purposes_respect_negative_office_tags(tmp_path):
+    gpkg = tmp_path / GPKG
+    gpkg.parent.mkdir()
+    GeoDataFrame(
+        {
+            "element_type": ["node", "node"],
+            "osm_id": [1, 2],
+            "tags_json": [
+                json.dumps({"office": "no"}),
+                json.dumps({"office": "no", "building": "office"}),
+            ],
+        },
+        geometry=[Point(10.52, 52.27), Point(10.521, 52.27)],
+        crs=4326,
+    ).to_file(gpkg, driver="GPKG")
+    raw = tmp_path / "source.osm.pbf"
+    # As in the study ingestion test, GDAL reads XML through the OSM driver.
+    raw.write_text(
+        """<?xml version="1.0"?>
+<osm version="0.6" generator="synthetic-test">
+  <node id="3" lat="52.27" lon="10.522"><tag k="office" v="off"/></node>
+  <node id="4" lat="52.27" lon="10.523"><tag k="office" v="company"/></node>
+  <node id="5" lat="52.27" lon="10.524">
+    <tag k="office" v="false"/><tag k="amenity" v="cafe"/>
+  </node>
+</osm>""",
+        encoding="utf-8",
+    )
+    manifest = {
+        "config": {"bounds": {"west": 10.51, "south": 52.26, "east": 10.53, "north": 52.28}},
+        "files": [
+            {"path": path.relative_to(tmp_path).as_posix(), "sha256": checksum(path)}
+            for path in (gpkg, raw)
+        ],
+        "osm_raw_paths": [raw.name],
+        "sources": {"osm": {}},
+    }
+
+    evidence = {}
+    _, destinations, provenance = study_osm(tmp_path, manifest, evidence=evidence)
+
+    assert {key: uses for key, (_, _, uses) in evidence.items()} == {
+        ("node", "2"): ("work",),
+        ("node", "4"): ("work",),
+        ("node", "5"): ("leisure",),
+    }
+    assert {geometry: purposes for geometry, purposes in destinations} == {
+        geometry: purposes for geometry, _, purposes in evidence.values()
+    }
+    assert provenance["supplemental_destinations"] == 2
 
 
 def test_public_timing_partitions_a_day_and_credits_window_overlap():
