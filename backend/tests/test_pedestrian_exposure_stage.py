@@ -8,7 +8,11 @@ import pytest
 from shapely.geometry import Point, box
 
 from uas_planner.acquisition import pedestrian_a1_export
-from uas_planner.acquisition.pedestrian_assignment import PATH_FILE, assign_destinations
+from uas_planner.acquisition.pedestrian_assignment import (
+    PATH_FILE,
+    SEGMENT_FILE,
+    assign_destinations,
+)
 from uas_planner.acquisition.pedestrian_demand import CRS, HarmonizedDemand
 from uas_planner.acquisition.pedestrian_exposure import (
     EXPOSURE_FILE,
@@ -21,7 +25,7 @@ from uas_planner.acquisition.pedestrian_exposure import (
 )
 from uas_planner.cli import main
 from uas_planner.core.exposure_provider import JointDensityTimeProfile
-from uas_planner.core.geodata import signature
+from uas_planner.core.geodata import checksum, signature
 
 
 @pytest.mark.parametrize(
@@ -35,7 +39,18 @@ from uas_planner.core.geodata import signature
 def test_profiled_path_scores_survive_e_and_a1(tmp_path, monkeypatch, scores, declared, expected):
     assignment = SimpleNamespace(
         provenance={} if declared is None else {PATH_SCORE_STORAGE: declared},
-        segments=[],
+        segments=[
+            {
+                "path_id": str(index),
+                "segment_order": 0,
+                "entry_distance_m": 0.0,
+                "exit_distance_m": 10.0,
+                "segment_length_m": 10.0,
+                "shelter_status": "outdoor",
+                "segment_status": "outside",
+            }
+            for index in range(len(scores))
+        ],
         origins=[],
     )
     paths = [
@@ -43,6 +58,7 @@ def test_profiled_path_scores_survive_e_and_a1(tmp_path, monkeypatch, scores, de
             "path_id": str(index),
             "destination_attractiveness": score,
             "daily_trips": 3.25,
+            "path_length_m": 10.0,
             "profile_id": "fixture",
         }
         for index, score in enumerate(scores)
@@ -103,6 +119,20 @@ def test_profiled_path_scores_survive_e_and_a1(tmp_path, monkeypatch, scores, de
         with pytest.raises(ValueError, match="Unsupported E path score storage"):
             load_exposure(directory)
     if scores and expected == "float64":
+        segment_file = directory / SEGMENT_FILE
+        table = pq.read_table(segment_file)
+        rows = table.to_pylist()
+        rows[0]["segment_length_m"] = 15.0
+        pq.write_table(pa.Table.from_pylist(rows, schema=table.schema), segment_file)
+        manifest = {key: value for key, value in saved.manifest.items() if key != "version"}
+        manifest["files"][SEGMENT_FILE]["sha256"] = checksum(segment_file)
+        (directory / "manifest.json").write_text(
+            json.dumps({**manifest, "version": signature(manifest)})
+        )
+        load_exposure(directory)
+        with pytest.raises(ValueError, match=r"path 0 segment 0 length"):
+            pedestrian_a1_export.export_a1_tables(directory, tmp_path, tmp_path / "invalid_export")
+
         assignment.provenance[PATH_SCORE_STORAGE] = "int64"
         with pytest.raises(ValueError, match="Fractional destination scores"):
             save_exposure(result, tmp_path / "logbook")

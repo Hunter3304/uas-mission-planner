@@ -1,10 +1,12 @@
 """A1 Parquet schemas and the walking allocation export."""
 
+from itertools import groupby
 from math import fsum, isclose, isfinite
 
 import pyarrow as pa
 
 from uas_planner.core.geodata import signature
+from uas_planner.core.validation import nonnegative
 from uas_planner.storage.artifacts import ParquetRows, write_rows
 
 S, F, INTEGER = pa.string(), pa.float64(), pa.int64()
@@ -116,15 +118,106 @@ ORIGIN_ALLOCATIONS = pa.schema(
 )
 
 
-def checked_segments(path, pieces):
+SEGMENT_DISTANCE_TOLERANCE_M = 1e-7
+PATH_LENGTH_COLUMNS = ("path_id", "path_length_m")
+SEGMENT_DISTANCE_COLUMNS = (
+    "path_id",
+    "segment_order",
+    "entry_distance_m",
+    "exit_distance_m",
+    "segment_length_m",
+)
+
+
+def _same_distance(first, second):
+    return isclose(first, second, rel_tol=0.0, abs_tol=SEGMENT_DISTANCE_TOLERANCE_M)
+
+
+def _checked_path_segments(path, pieces):
+    path_id = path["path_id"]
+    path_length = nonnegative(
+        path.get("path_length_m"), f"Walking path {path_id} segment 0 path length"
+    )
+    if path_length == 0:
+        raise ValueError(f"Walking path {path_id} segment 0 path length must be positive.")
+
     previous = 0.0
+    rows = []
     for order, piece in enumerate(pieces):
-        if not isclose(previous, piece["entry_distance_m"], abs_tol=1e-7):
-            raise ValueError("Walking segment distances have a gap or overlap.")
-        yield {**piece, "path_id": path["path_id"], "segment_order": order}
-        previous = piece["exit_distance_m"]
-    if not isclose(previous, path["path_length_m"], abs_tol=1e-7):
-        raise ValueError("Walking segment lengths do not reconcile with the path.")
+        label = f"Walking path {path_id} segment {order}"
+        actual_order = piece.get("segment_order")
+        if type(actual_order) is not int or actual_order != order:
+            raise ValueError(f"{label} expected order {order}, found {actual_order}.")
+        entry = nonnegative(piece.get("entry_distance_m"), f"{label} entry distance")
+        exit_distance = nonnegative(piece.get("exit_distance_m"), f"{label} exit distance")
+        length = nonnegative(piece.get("segment_length_m"), f"{label} length")
+        if length == 0 or exit_distance <= entry:
+            raise ValueError(f"{label} length and exit minus entry must be positive.")
+        if not _same_distance(previous, entry):
+            raise ValueError(f"{label} has a gap or overlap at entry distance {entry}.")
+        if not _same_distance(length, exit_distance - entry):
+            raise ValueError(f"{label} length {length} differs from exit minus entry.")
+        rows.append(piece)
+        previous = exit_distance
+
+    if not rows:
+        raise ValueError(f"Walking path {path_id} segment 0 is missing.")
+    if not _same_distance(previous, path_length):
+        raise ValueError(f"{label} final exit {previous} differs from path length {path_length}.")
+    try:
+        total = fsum(row["segment_length_m"] for row in rows)
+    except OverflowError as error:
+        raise ValueError(f"{label} summed segment length exceeds finite range.") from error
+    if not _same_distance(total, path_length):
+        raise ValueError(
+            f"{label} summed segment length {total} differs from path length {path_length}."
+        )
+    return rows
+
+
+def checked_segments(path, pieces):
+    rows = (
+        {**piece, "path_id": path["path_id"], "segment_order": order}
+        for order, piece in enumerate(pieces)
+    )
+    yield from _checked_path_segments(path, rows)
+
+
+def checked_segment_rows(paths, segments):
+    """Validate path groups while holding at most one group's segment rows."""
+    pending = {}
+    for path in paths:
+        path_id = path.get("path_id")
+        if not isinstance(path_id, str) or not path_id or path_id in pending:
+            raise ValueError(
+                f"Walking path {path_id!r} segment 0 has a missing or duplicate path ID."
+            )
+        pending[path_id] = path
+
+    for path_id, pieces in groupby(segments, key=lambda row: row.get("path_id")):
+        if path_id not in pending:
+            order = next(pieces).get("segment_order")
+            raise ValueError(
+                f"Walking path {path_id!r} segment {order} has an unknown or repeated path group."
+            )
+        yield from _checked_path_segments(pending.pop(path_id), pieces)
+    if pending:
+        raise ValueError(f"Walking path {next(iter(pending))} segment 0 is missing.")
+
+
+def validate_segment_tables(paths, segments):
+    path_rows = (
+        row
+        for batch in paths.iter_batches(columns=list(PATH_LENGTH_COLUMNS))
+        for row in batch.to_pylist()
+    )
+    segment_rows = (
+        row
+        for batch in segments.iter_batches(columns=list(SEGMENT_DISTANCE_COLUMNS))
+        for row in batch.to_pylist()
+    )
+    for _ in checked_segment_rows(path_rows, segment_rows):
+        pass
 
 
 def writers(stage):

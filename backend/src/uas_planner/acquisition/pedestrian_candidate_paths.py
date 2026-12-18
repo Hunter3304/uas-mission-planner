@@ -19,6 +19,7 @@ from uas_planner.acquisition.pedestrian_artifacts import (
     SEGMENTS,
     WALKING_ARCS,
     checked_segments,
+    validate_segment_tables,
     walking_arc_row,
     walking_origin_rows,
 )
@@ -662,6 +663,7 @@ def _weight_candidates(a1_bundle, attractiveness_bundle, model_id, decay_paramet
             schema(COVERAGE),
             ({**row, "baseline_coverage_reason": row["coverage_reason"]} for row in cells),
         )
+        validate_segment_tables(tables[PATH_FILE], tables[SEGMENT_FILE])
         copy_parquet(tables[SEGMENT_FILE], stage / SEGMENT_FILE, schema(SEGMENTS))
         copy_parquet(tables[ORIGIN_FILE], stage / ORIGIN_FILE, schema(ORIGIN_ALLOCATIONS))
         descriptor = {

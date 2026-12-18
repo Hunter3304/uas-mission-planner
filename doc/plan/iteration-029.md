@@ -409,3 +409,47 @@ and Dijkstra found the lower cost 1.9999997.
 | Tolerated physical length | A distance-only counterexample with an accepted edge slightly shorter than endpoint displacement also finds the Dijkstra optimum. Preserve the stored lengths. |
 | Valid lower bound | On a normal graph, A* retains its scaled heuristic and returns the same minimum objective as Dijkstra. |
 | Validation and completion | Reject violations outside the existing tolerance. Check that the fallback respects the expansion cap and deadline and reports `resource_limit` on an incomplete search. Exact-distance Dijkstra retains its existing behavior. |
+
+## F09 — Validate walking segment lengths and continuity per path
+
+The spatial E replay trusts the recorded segment lengths and checks
+the aggregate allocation budget. In the audited case, two 10 m paths
+with ten trips each have one outdoor segment per path in different
+cells. Incorrect segment lengths of 15 m and 5 m shift the allocation
+between cells while the aggregate still reconciles to 20.
+[F09 audit](../audits/PLATFORM_CODE_AUDIT.md#f09--moderate--missing-validation--compensating-segment-errors)
+
+### Implementation sequence
+
+1. **Validate each segment and its position on the path.** Require
+   finite, positive lengths and agreement between `segment_length_m`
+   and `exit_distance_m - entry_distance_m` within an explicit
+   tolerance in metres. Check that each path has a unique, contiguous
+   segment order starting at zero. Require a zero initial entry,
+   adjacent endpoints with no gaps or overlaps, and agreement of both
+   the last exit and summed segment lengths with `path_length_m`.
+   Report the affected path ID and segment order on failure.
+2. **Apply the same checks at publication and consumption.** Extend
+   the shared walking segment validation used by writers. Validate
+   saved paths and segments before E allocation, whether replay is
+   baseline or profiled. Preserve existing checksum and schema checks
+   on artifact loading. In the A1 compatibility export path, verify
+   saved path and segment data before copying the tables. Reject
+   invalid input before publishing exposure or a compatibility export.
+   [Shared writer](../../backend/src/uas_planner/acquisition/pedestrian_artifacts.py)
+   · [Spatial replay](../../backend/src/uas_planner/acquisition/pedestrian_exposure.py)
+3. **Verify historical scope read-only.** Use the frozen Hannover K6
+   and K20 receipts to compare the stricter checks against recorded
+   paths and segments. Record the input identities, numerical
+   residuals and any affected path IDs. Consider replacing a downstream
+   artifact only after identifying an affected version actually used
+   by that consumer.
+
+### F09 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Compensating errors | Reject the audited 15 m and 5 m segments even though the aggregate reconciles. Correct 10 m segments retain the original per-cell allocation. |
+| Invalid path structure | Reject missing, duplicate or out-of-order segments, orphan segment path IDs, gaps, overlaps, and inconsistent per-path totals. |
+| Numerical tolerance | Accept valid segment partitions with normal floating-point residuals. Reject non-finite, zero or negative lengths and differences beyond the documented tolerance. |
+| Consumer regression | Baseline and profiled E replay and the compatibility exporter reject invalid saved segments. Valid fixtures retain their per-cell values and coverage states. |
