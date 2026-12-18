@@ -288,6 +288,9 @@ acquisition/pedestrian_artifacts.py:83–91 checked_segments checks entries and 
 
 ### F10 · Moderate · Numerical defect · Heuristic tolerance
 
+**Resolution.** F10 is closed for the discrete A* tolerance defect. A* falls back to a zero heuristic when an accepted edge undercuts its geometric bound. See the [regression and frozen Hannover graph comparison](../iteration/iteration-029/outcome.md#f10--a-fallback-for-accepted-edges-below-the-heuristic-bound).
+
+
 core/flight_solve.py:51–108 search_graph accepts a cost up to 1e-6 below its distance bound, then uses the unadjusted bound and terminates on first goal pop. For collinear s,m,t at x = 0,1,2 with scale 1, direct cost 2 and unit leg costs 1.0000002 and 0.9999995, enumeration yields 1.9999997. Dijkstra agreed. A* returned 2. For ordinary costs 5 direct and 1 + 2 via m both returned 3. Exact lower bounds make the Euclidean heuristic admissible by triangle inequality. Fall back to zero or a proven scale on tolerated violations. This counterexample uses synthetic input accepted by the graph function. The V2 reference excludes a material optimum discrepancy on that historical run.
 
 ### F11 · Moderate · Scientific modeling assumption · Pedestrian connectivity

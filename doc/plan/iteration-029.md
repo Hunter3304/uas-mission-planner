@@ -370,3 +370,42 @@ missingness semantics.
 | Parquet round trip | All three writers preserve the distinction between positive population, measured zero and null in the nested share field. |
 | Partial coverage | The known population subtotal remains 100 in the synthetic case. The unsupported share remains null and the overall cell remains coverage-incomplete. Origin assignment and E exposure follow the existing missing-coverage rules. |
 | Historical readback | Record the verified Hannover scope, any affected share and its actual downstream reference when available. |
+
+## F10 — Keep the A* heuristic admissible for tolerated edge costs
+
+`search_graph()` accepts small differences below its geometric length
+and objective bounds. It uses the original scaled Euclidean heuristic
+and returns on the first valid goal pop. In the audited three-node
+case, A* returned a direct route costing 2.0 while exhaustive comparison
+and Dijkstra found the lower cost 1.9999997.
+[F10 audit](../audits/PLATFORM_CODE_AUDIT.md#f10--moderate--numerical-defect--heuristic-tolerance)
+
+### Implementation sequence
+
+1. **Check the bound against the actual search weights.** During
+   adjacency construction, compare every accepted edge weight with
+   the configured heuristic scale times its endpoint displacement.
+   Apply the existing input tolerance for edge validation. Use the
+   strict comparison to decide whether the scaled Euclidean estimate
+   can be used. Keep the edge costs and physical lengths as supplied.
+   [Discrete search](../../backend/src/uas_planner/core/flight_solve.py)
+2. **Fall back for the entire search when the bound fails.** If an
+   accepted edge falls below the heuristic bound, use a zero heuristic
+   from the initial queue entry onward. Retain the requested A* API
+   option and Dijkstra ordering in that case. Use the existing scaled
+   heuristic when all edges satisfy the bound. Preserve exact-distance
+   Dijkstra, route reconstruction and resource-limit reporting.
+3. **Record verification and historical scope.** Compare against
+   Dijkstra and enumerated paths on small fixtures. Record objective
+   values and the termination status. The previously checked Hannover
+   A2 serves as a read-only reference. Any claim about an additional
+   historical run requires its own solver, input and result evidence.
+
+### F10 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Audited cost counterexample | With a direct edge costing 2.0 and two legs costing 1.0000002 and 0.9999995, A* and Dijkstra both return the two-leg route at 1.9999997. |
+| Tolerated physical length | A distance-only counterexample with an accepted edge slightly shorter than endpoint displacement also finds the Dijkstra optimum. Preserve the stored lengths. |
+| Valid lower bound | On a normal graph, A* retains its scaled heuristic and returns the same minimum objective as Dijkstra. |
+| Validation and completion | Reject violations outside the existing tolerance. Check that the fallback respects the expansion cap and deadline and reports `resource_limit` on an incomplete search. Exact-distance Dijkstra retains its existing behavior. |
