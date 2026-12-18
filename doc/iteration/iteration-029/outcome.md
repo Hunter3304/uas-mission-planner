@@ -193,3 +193,38 @@ The exact comparison is recorded at
 `D:/Aostfalia/tmp/f14-verification/frozen-comparison.json`. Verification
 used source tags and the saved feature identity table, with the
 accepted research products as read-only references.
+
+## F08 — Content identity for active pedestrian exposure snapshots
+
+The shared reader hashes the bounded bytes read from the open snapshot
+and parses those same bytes on a cache miss. The cache holds up to two
+parsed snapshots keyed by SHA-256. The display and active route cost
+model derive their layer identity from that digest and the time
+window. The existing `product_key` still indexes the published
+artifact, and explicit E bundles still use their manifest version.
+[Snapshot reader](../../../backend/src/uas_planner/acquisition/pedestrian.py)
+· [Route cost model](../../../backend/src/uas_planner/core/pedestrian_routing.py)
+
+The original Windows reproduction replaced a 401-byte snapshot and
+restored its exact modification timestamp. The regression failed
+against the old reader because the map still returned 1 after the
+replacement. With the fix, the map returned 2 and a fresh route cost
+model used 200 people/km². The old model used 100 people/km². Both
+consumers reported the same new layer identity.
+
+| Temporary snapshot | SHA-256 |
+| --- | --- |
+| Before replacement | `06fad9c0ae6611e077eec1b0b63ffb03ae2ae026d053467c02fa8886b3383929` |
+| After replacement | `a9cfdbb9bba9460b605dba7e8889ff7b6d5bcf707c1cedbe84639281166ccec2` |
+
+The focused tests cover the map API and route model, a replacement
+between reading and parsing, reuse for identical bytes, and the error
+paths for invalid JSON, wrong study or model, and oversized inputs.
+An automatic-duration request retained the original layer across two
+passes while the next request saw the new layer. The focused run
+passed eight tests. The isolated `main` baseline with the fix passed
+163 pedestrian, regional routing, flight interval and provenance tests.
+The exact replacement probe is recorded in
+`D:/Aostfalia/tmp/f08-same-metadata-result.json`. This verification
+used temporary snapshots. Historical scope follows the existing
+[Phase 2 audit](../../audits/PLATFORM_CODE_AUDIT.md#f06-f08-f12-and-f13--integrity-and-consumer-attribution).

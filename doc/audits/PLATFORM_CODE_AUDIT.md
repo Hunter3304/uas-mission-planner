@@ -274,6 +274,9 @@ Iteration 013 plan lines 392–411 explicitly preserves fixed historical scenari
 
 ### F08 · Moderate · Confirmed implementation defect · Pedestrian snapshot cache
 
+**Resolution.** F08 is closed for active snapshot cache freshness and shared layer identity. See the [replacement regression and historical scope](../iteration/iteration-029/outcome.md#f08--content-identity-for-active-pedestrian-exposure-snapshots).
+
+
 acquisition/pedestrian.py:281–311 read_pedestrian_product keys _load_product on path, modification nanoseconds and size. In a temporary root write a matching study and product with display_max_people 1, read once, atomically replace with 2, restore original mtime with os.utime and read again. Disk held 2, the process returned 1 with unchanged identity. Model and study checks pass on the cached object. A same-size restore preserving timestamps can serve stale map and routing data (core/pedestrian_routing.py:70–88). Use a content-bound generation key or validate replacement identity. No stale historical request demonstrated.
 
 ### F09 · Moderate · Missing validation · Compensating segment errors

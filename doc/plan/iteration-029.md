@@ -284,3 +284,49 @@ that source. K6 names the same OSM inputs.
 | Independent evidence and access | Positive office values retain `work`. Negative office values leave qualifying building or land-use evidence and unrelated purposes effective. Existing access decisions remain in force. |
 | Downstream destination loading | Both the GeoPackage and supplemental PBF fixture paths reflect the corrected purpose sets by source feature ID. |
 | Historical regression | Before-and-after purpose sets match on the verified Hannover feature set. Record any discrepancy and its source identity before closing F14. |
+
+## F08 — Bind active pedestrian exposure snapshots to file content
+
+The shared snapshot reader caches parsed JSON by path, file size and
+modification time. A same-size replacement with the original timestamp
+can leave both the map and the route cost model on an older snapshot
+with the same layer identity. The reproduced case changes the saved
+cell count from 1 to 2 while both consumers continue to use 1.
+[F08 audit](../audits/PLATFORM_CODE_AUDIT.md#f08--moderate--confirmed-implementation-defect--pedestrian-snapshot-cache)
+
+### Implementation sequence
+
+1. **Hash and parse the same bytes.** In `read_pedestrian_product()`,
+   open the active JSON once per read and enforce the existing byte
+   limit on that read. Compute SHA-256 from the bytes returned by the
+   open file. Key the bounded parsed-object cache by that digest and
+   parse those same bytes on a cache miss. Cache successful parses and
+   keep the existing model, study and product metadata checks. Report
+   missing, oversized or invalid replacements through the established
+   API error handling.
+   [Snapshot reader and publisher](../../backend/src/uas_planner/acquisition/pedestrian.py)
+2. **Share the layer identity across consumers.** Compose the active
+   map and route layer identities from the snapshot digest and time
+   window. Keep the selected snapshot fixed throughout one regional
+   planning request, including automatic-duration passes. A new
+   request reads the current file. Preserve the existing
+   `product_key` calculation for artifact lookup and the saved E
+   bundle version for explicit bundle reads.
+   [Route cost model](../../backend/src/uas_planner/core/pedestrian_routing.py)
+   · [Map identity check](../../frontend/src/PedestrianExposureOverlay.tsx)
+3. **Record the scope of closure.** Verify the fix with temporary
+   snapshots. Record the tested API and routing paths, results and
+   historical evidence in the iteration outcome. The accepted A1,
+   D.3, E and A2 products serve as read-only references. The prior
+   A2 comparison covers the included density pieces checked against
+   K6. Attribution of any further historical cached run requires
+   its own input evidence.
+
+### F08 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Same-metadata replacement | Warm the cache, atomically replace the file with different bytes of the same size, and restore its timestamp. The map count changes from 1 to 2, the route density from 100 to 200 people/km², and both consumers return the same new layer identity for the same window. |
+| Concurrent publication and request consistency | Readers see a complete old or new snapshot paired with its own digest during atomic replacement. An in-progress route request keeps its selected snapshot. A new request sees the replacement. |
+| Failed replacement | Invalid JSON, incompatible study or model metadata, and oversized files follow their expected error paths. A warm cache cannot return an earlier snapshot for the failed replacement. |
+| Cache reuse and artifact lookup | Identical file bytes retain the same digest and reuse the parsed cache entry. Different windows keep distinct layer IDs. Artifact lookup by `product_key` and direct saved E bundle loading still resolve their recorded versions. |
