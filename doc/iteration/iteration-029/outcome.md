@@ -270,3 +270,40 @@ products.
 The before-and-after Parquet digests and historical readback are
 recorded in `D:/Aostfalia/tmp/f05-verification/parquet-round-trip.json`
 and `D:/Aostfalia/tmp/f05-verification/frozen-population.json`.
+
+## F10 — A* fallback for accepted edges below the heuristic bound
+
+The discrete solver checks each accepted search weight against the
+scaled straight-line displacement. If an edge falls below that
+bound, A* uses a zero heuristic from the initial queue entry. The
+input tolerance, stored costs and lengths, and the search limits keep
+their existing behavior. Graphs that meet the bound continue to use
+the scaled Euclidean heuristic.
+[Discrete search](../../../backend/src/uas_planner/core/flight_solve.py)
+
+The original weighted counterexample and the distance-only variant
+both returned the direct edge at 2.0 before the fix. After the fix,
+A* and Dijkstra both returned the two-leg route at 1.9999997 in
+each case. The tests also check heuristic guidance on a valid graph,
+out-of-tolerance inputs, the expansion cap and the search deadline.
+On the current release baseline, a separate exact-distance
+Dijkstra check retained its rational result of 3/10.
+[Regression tests](../../../backend/tests/test_flight_solve.py)
+
+The working checkout passed 63 focused tests. The isolated `main`
+baseline with the correction passed 166 routing, exposure and
+flight graph tests.
+
+The read-only Hannover check verified the audited A2 manifest and the
+SHA-256 of both graph tables before solving on the 242 stored nodes
+and 638 edges. At the recorded distance weight of 0.1, 15 edge weights
+fell below the strict geometric bound. The original and corrected
+A* selected the same path with an objective of 4743.76752216855,
+which matched Dijkstra and an independent Bellman–Ford calculation
+using the stored decimal edge costs. The original A* expanded 224
+nodes and the corrected search expanded 228, matching Dijkstra.
+[Audited A2 receipts](../../audits/phase2/RECEIPT.md)
+
+The before-and-after search and verified input digests are recorded in
+`D:/Aostfalia/tmp/f10-verification/frozen-a2-search.json`. This check
+covers the verified graph and stored objective.

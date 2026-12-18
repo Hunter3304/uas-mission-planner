@@ -62,7 +62,7 @@ def search_graph(
     deadline=None,
     exact_distance=False,
 ):
-    """A* or its zero-heuristic Dijkstra oracle; finish on current goal pop."""
+    """Search to the first valid goal pop using a verified heuristic or Dijkstra."""
     if algorithm not in ("astar", "dijkstra"):
         raise ValueError("Unknown routing algorithm.")
     if objective not in ("distance", "risk"):
@@ -71,6 +71,7 @@ def search_graph(
         raise ValueError("Exact physical distance requires distance-only Dijkstra.")
     zero = stored_rational(0) if exact_distance else 0.0
     scale = 1.0 if objective == "distance" else nonnegative(distance_weight, "Distance weight")
+    use_heuristic = algorithm == "astar"
     adjacency = {node: [] for node in positions}
     for edge in edges:
         if len(edge) != (3 if objective == "distance" else 4) and not (
@@ -82,12 +83,14 @@ def search_graph(
         u, v, length = edge[:3]
         length = nonnegative(length, "Edge length")
         weight = length if objective == "distance" else nonnegative(edge[3], "Edge objective")
-        if length + 1e-6 < hypot(
-            positions[u][0] - positions[v][0], positions[u][1] - positions[v][1]
-        ):
+        displacement = hypot(positions[u][0] - positions[v][0], positions[u][1] - positions[v][1])
+        if length + 1e-6 < displacement:
             raise ValueError("Edge length is shorter than its metric displacement.")
         if weight + 1e-6 < scale * length:
             raise ValueError("Edge objective is below its distance lower bound.")
+        if use_heuristic and weight < scale * displacement:
+            # An accepted edge can still undercut the heuristic's geometric bound.
+            use_heuristic = False
         if exact_distance:
             weight = length = stored_rational(edge[2])
         adjacency[u].append((v, weight, length))
@@ -99,7 +102,7 @@ def search_graph(
             * hypot(
                 positions[node][0] - positions[goal][0], positions[node][1] - positions[goal][1]
             )
-            if algorithm == "astar"
+            if use_heuristic
             else zero
         )
 
