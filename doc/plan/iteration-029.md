@@ -330,3 +330,43 @@ cell count from 1 to 2 while both consumers continue to use 1.
 | Concurrent publication and request consistency | Readers see a complete old or new snapshot paired with its own digest during atomic replacement. An in-progress route request keeps its selected snapshot. A new request sees the replacement. |
 | Failed replacement | Invalid JSON, incompatible study or model metadata, and oversized files follow their expected error paths. A warm cache cannot return an earlier snapshot for the failed replacement. |
 | Cache reuse and artifact lookup | Identical file bytes retain the same digest and reuse the parsed cache entry. Different windows keep distinct layer IDs. Artifact lookup by `product_key` and direct saved E bundle loading still resolve their recorded versions. |
+
+## F05 — Preserve missing municipal population shares in exports
+
+H records unsupported municipal population shares as null. Three
+writers substitute `0.0` for null inside
+`municipality_allocations[].population`. A cell split between a
+municipality with 100 observed residents and one with missing coverage
+therefore exports shares of 100 and zero. The cell coverage flag and
+the corresponding missing origin allocation retain their existing
+missingness semantics.
+[F05 audit](../audits/PLATFORM_CODE_AUDIT.md#f05--moderate--confirmed-missing-value-substitution--partial-population)
+
+### Implementation sequence
+
+1. **Write the upstream values as recorded.** Remove the null-to-zero
+   conversion from `spatial_cells()`, `finish_bundle()` and
+   `export_a1_tables()`. Use the existing nullable nested Parquet
+   population field. Preserve actual zeros, municipality IDs, share
+   areas and cell coverage flags.
+2. **Verify the downstream contract.** Use a synthetic cell with a
+   positive share, an observed zero share and an unsupported share.
+   Read the written Parquet from each affected path and compare the
+   nested values with the H shares and walking origin allocations.
+   Verify that H estimates departures from supported shares, A1
+   records known departures from a coverage-incomplete cell as
+   unassigned, and E retains a null exposure value for that cell.
+3. **Check the historical scope.** Read the verified Hannover grids
+   and compare coverage and share values against available upstream
+   evidence. Record the input identities and any discrepancies in the
+   iteration outcome. Treat accepted products as read-only references.
+   Assess downstream replacement only when a specific consumed
+   artifact is shown to contain an affected share.
+
+### F05 acceptance criteria
+
+| Check | Expected evidence |
+| --- | --- |
+| Parquet round trip | All three writers preserve the distinction between positive population, measured zero and null in the nested share field. |
+| Partial coverage | The known population subtotal remains 100 in the synthetic case. The unsupported share remains null and the overall cell remains coverage-incomplete. Origin assignment and E exposure follow the existing missing-coverage rules. |
+| Historical readback | Record the verified Hannover scope, any affected share and its actual downstream reference when available. |
