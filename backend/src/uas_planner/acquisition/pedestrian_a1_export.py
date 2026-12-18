@@ -6,7 +6,7 @@ from shutil import copyfile
 
 import pyarrow as pa
 
-from uas_planner.acquisition.pedestrian_artifacts import CELLS
+from uas_planner.acquisition.pedestrian_artifacts import CELLS, validate_segment_tables
 from uas_planner.acquisition.pedestrian_demand import load_demand
 from uas_planner.acquisition.pedestrian_exposure import PATH_SCORE_STORAGE, load_exposure
 from uas_planner.storage.artifacts import (
@@ -37,6 +37,9 @@ def export_a1_tables(exposure_bundle, demand_bundle, output):
                 "coverage_reason": reason,
             }
 
+    paths = exposure.parquet("walking_paths.parquet")
+    validate_segment_tables(paths, exposure.parquet("walking_segments.parquet"))
+
     with staging_directory(output, "pedestrian-a1-export") as stage:
         write_rows(
             stage / "exposure_cells.parquet", with_model_provenance(CELLS, provenance), cells()
@@ -48,7 +51,6 @@ def export_a1_tables(exposure_bundle, demand_bundle, output):
             ("walking_demand_ledger.parquet", "walking_demand_ledger.parquet"),
         ):
             copyfile(exposure.directory / source, stage / target)
-        paths = exposure.parquet("walking_paths.parquet")
         for name, schema in (
             ("walking_paths.parquet", exposure.unprofiled_path_schema),
             (

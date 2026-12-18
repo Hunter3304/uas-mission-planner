@@ -13,7 +13,9 @@ from uas_planner.acquisition.pedestrian_artifacts import (
     LEDGER,
     ORIGIN_ALLOCATIONS,
     PATHS,
+    SEGMENT_DISTANCE_COLUMNS,
     SEGMENTS,
+    checked_segment_rows,
     exposure_rows,
     ledger_rows,
 )
@@ -80,7 +82,7 @@ _PATH_COLUMNS = (
     "destination_attractiveness",
     "daily_trips",
 )
-_SEGMENT_COLUMNS = ("path_id", "cell_id", "segment_length_m", "shelter_status")
+_SEGMENT_COLUMNS = (*SEGMENT_DISTANCE_COLUMNS, "cell_id", "shelter_status")
 
 
 @dataclass(frozen=True)
@@ -157,7 +159,7 @@ def _replay_spatial(cells, paths, segments, quantities, budgets, unassigned):
         ([0.0] * len(cells), dict.fromkeys(("covered", "outside_region", "unallocated"), 0.0))
         for _ in quantities
     ]
-    for segment in segments:
+    for segment in checked_segment_rows(paths, segments):
         cell = segment["cell_id"]
         shelter = segment["shelter_status"]
         if shelter == "covered":
@@ -493,7 +495,9 @@ def save_exposure(result, logbook_directory, *, run=None, gaps=()):
         rows_by_file.update(
             {
                 PATH_FILE: result.profiled_paths,
-                SEGMENT_FILE: _assignment_rows(result.assignment, SEGMENT_FILE),
+                SEGMENT_FILE: checked_segment_rows(
+                    result.profiled_paths, _assignment_rows(result.assignment, SEGMENT_FILE)
+                ),
                 ORIGIN_FILE: _assignment_rows(result.assignment, ORIGIN_FILE),
             }
         )

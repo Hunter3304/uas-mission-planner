@@ -2,6 +2,14 @@
 
 ## Current status
 
+### Iteration 029 F09 local implementation
+
+- Walking segment writers, weighted D publication, baseline and profiled
+  E replay, and the A1 compatibility export validate segment lengths
+  and continuity per path. The audited compensating errors are rejected.
+  Frozen Hannover K6, K20 and accepted directed A1 passed read-only checks.
+  [F09 verification](doc/iteration/iteration-029/outcome.md#f09--validate-walking-segment-lengths-and-continuity-per-path)
+
 ### WP1 · Researcher closure (2026-12-15)
 
 F01/F07 and R1–R3 are closed within the [verified modeled contract](doc/audits/wp1-remediation-tracker.md).

@@ -307,3 +307,44 @@ nodes and the corrected search expanded 228, matching Dijkstra.
 The before-and-after search and verified input digests are recorded in
 `D:/Aostfalia/tmp/f10-verification/frozen-a2-search.json`. This check
 covers the verified graph and stored objective.
+
+## F09 — Validate walking segment lengths and continuity per path
+
+The old E replay allocated 15 and 5 trips to two cells from two 10 m
+paths with ten trips each. The combined budget still reconciled to 20.
+The shared segment validator now rejects this input at the first
+inconsistent path and segment. With valid 10 m segments the replay
+allocates 10 trips to each cell.
+
+Each path must have a unique ID and one contiguous group of segments
+ordered from zero. The validator checks finite positive lengths, each
+exit minus entry, the first entry and adjacent endpoints, the final
+exit, and the accurately summed segment lengths. Distance comparisons
+use an absolute tolerance of 1e-7 m. The checks run during path and
+segment generation, before propagating saved A1 segments into weighted
+D, during baseline and profiled E replay, and before publication of
+profiled E tables and the A1 compatibility export. Existing checksum
+and schema validation still applies.
+
+The working checkout passed 25 focused tests. The isolated release
+baseline at 083e5d9 with the F09 changes passed 146 pedestrian tests.
+The regression coverage includes real saved D segment tables read by
+both E replay paths and a compatibility export with valid Parquet
+schemas and recomputed checksums around invalid segment values.
+[Regression tests](../../../backend/tests/test_pedestrian_segment_validation.py)
+
+The read-only Hannover check verified each manifest and both input
+table SHA-256 digests against the recorded identities. The K20 and
+directed A1 ZIP digests also matched their records. All three snapshots
+passed the stricter checks. Residuals below are absolute maxima in metres.
+
+| Frozen input | Paths | Segments | Length vs. exit minus entry | Entry vs. previous exit | Final exit vs. path length | Sum vs. path length |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Audited K6 | 61,260 | 1,066,562 | 4.423e-13 | 4.547e-13 | 2.274e-13 | 1.364e-12 |
+| Audited K20 | 206,601 | 25,269,432 | 9.095e-13 | 9.095e-13 | 9.095e-13 | 9.095e-12 |
+| Accepted A1 Hannover K20 S50 directed v1 | 200,024 | 23,639,180 | 9.095e-13 | 9.095e-13 | 9.095e-13 | 8.185e-12 |
+
+No affected path IDs were found in these three snapshots. No scientific
+run or artifact regeneration was needed for this verification.
+[Audit digests](../../audits/phase2/receipts.json) ·
+[Accepted directed A1 digests](../../architecture/downstream-run-lineage.md)
