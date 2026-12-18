@@ -228,3 +228,45 @@ The exact replacement probe is recorded in
 `D:/Aostfalia/tmp/f08-same-metadata-result.json`. This verification
 used temporary snapshots. Historical scope follows the existing
 [Phase 2 audit](../../audits/PLATFORM_CODE_AUDIT.md#f06-f08-f12-and-f13--integrity-and-consumer-attribution).
+
+## F05 — Preserve unknown municipal population in Parquet exports
+
+The spatial A1 writer, shared pedestrian publisher and standalone
+A1 compatibility exporter now pass the H municipal shares through to
+the existing nullable population field. The recorded zero value,
+share area, municipality ID and cell coverage flag retain their
+existing meanings.
+
+The Windows round trip used a cell with 100 observed residents in
+municipality A and missing GHSL coverage in municipality B. The saved
+H input records 60 daily departures for A and null for B. All three
+writers reproduced the older export of B as 0.0 before the fix. With
+the correction, their Parquet readbacks all returned A = 100.0 and
+B = null. The additional cell with observed zero population retained
+0.0 throughout. The cross-municipal cell retained its `ghsl_coverage`
+flag. Its 60 known departures stayed unassigned, its origin rows
+retained the original shares and null origin IDs, and E exposure
+remained null in every window.
+[Regression test](../../../backend/tests/test_pedestrian_population_exports.py)
+
+The working checkout passed 43 focused tests. The isolated `main`
+baseline with the correction passed 132 tests, including the directed
+A1 candidate writer for both nearest and stratified selection.
+
+The read-only Hannover comparison verified the archive receipts and
+the inspected Parquet SHA-256 values. Each of the K6, historical K20
+and accepted directed A1 grids contains 18,574 cells and 19,511
+municipal shares, with complete GHSL population coverage in the
+inspected grid records. Historical K20 matched all 19,511 shares
+against its exact H input in both population and area. Its origin
+allocation table and the accepted directed A1 origin allocation table
+each agreed with their own exported shares. The exact standalone H0
+payload for the accepted directed A1 was unavailable for a separate
+comparison. These checks found no F05 mismatch in the inspected
+products.
+[Phase 2 receipts](../../audits/phase2/RECEIPT.md)
+· [Accepted directed A1 receipt](../../architecture/downstream-run-lineage.md)
+
+The before-and-after Parquet digests and historical readback are
+recorded in `D:/Aostfalia/tmp/f05-verification/parquet-round-trip.json`
+and `D:/Aostfalia/tmp/f05-verification/frozen-population.json`.

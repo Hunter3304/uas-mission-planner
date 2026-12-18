@@ -205,13 +205,7 @@ def finish_bundle(stage, cells, shares, model, base_minutes, assigned, *, origin
                 "area_m2": polygon.area,
                 "population": population,
                 "municipality_id": max(allocation, key=lambda a: a["area_m2"])["municipality_id"],
-                "municipality_allocations": [
-                    {
-                        **item,
-                        "population": 0.0 if item["population"] is None else item["population"],
-                    }
-                    for item in allocation
-                ],
+                "municipality_allocations": allocation,
                 "coverage_status": "unresolved" if reason else "known",
                 "coverage_reason": reason,
             }

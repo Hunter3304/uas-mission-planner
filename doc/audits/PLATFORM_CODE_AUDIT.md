@@ -250,6 +250,9 @@ In the local iteration-026-verify facility-D0 assignment 9cc6741…, 79,059 of 2
 
 ### F05 · Moderate · Confirmed missing-value substitution · Partial population
 
+**Resolution.** F05 is closed for municipal population export. All three writers preserve unknown shares as null and measured zero shares as zero. The Hannover readback found no affected records in the inspected products. [Iteration 029 verification](../iteration/iteration-029/outcome.md#f05--preserve-unknown-municipal-population-in-parquet-exports)
+
+
 acquisition/pedestrian_inputs.py:250–267 estimate_departures emits null for unsupported shares. acquisition/pedestrian_candidate_paths.py:109–125 spatial_cells, acquisition/pedestrian_artifacts.py:161–180 finish_bundle and local pedestrian_a1_export.py:28–41 export_a1_tables change this to 0.0 in municipality_allocations. A single missing 10 m² share with ghsl_coverage produced nested zero but null allocated_population via walking_origin_rows:101–113. Cell-level unresolved flags remain. Consumers aggregating the nested field can mistake unknown for measured absence. Preserve nullable shares or add explicit share status in a compatibility table. Both examined grids have complete population, so no affected missing cell was observed.
 
 ### F06 · Major · Missing validation · Artifact references and retries

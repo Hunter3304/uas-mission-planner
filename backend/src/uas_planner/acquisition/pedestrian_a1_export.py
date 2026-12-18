@@ -32,10 +32,7 @@ def export_a1_tables(exposure_bundle, demand_bundle, output):
             yield {
                 **cell,
                 "municipality_id": max(alloc, key=lambda a: a["area_m2"])["municipality_id"],
-                "municipality_allocations": [
-                    {**a, "population": 0.0 if a["population"] is None else a["population"]}
-                    for a in alloc
-                ],
+                "municipality_allocations": alloc,
                 "coverage_status": "unresolved" if reason is not None else "known",
                 "coverage_reason": reason,
             }

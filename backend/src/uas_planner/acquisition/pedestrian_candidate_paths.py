@@ -146,13 +146,7 @@ def spatial_cells(demand, coverage_rows):
         yield {
             **row,
             "municipality_id": max(allocations, key=lambda a: a["area_m2"])["municipality_id"],
-            "municipality_allocations": [
-                {
-                    **share,
-                    "population": 0.0 if share["population"] is None else share["population"],
-                }
-                for share in allocations
-            ],
+            "municipality_allocations": allocations,
             "coverage_status": "unresolved" if reason else "known",
             "coverage_reason": reason,
         }
