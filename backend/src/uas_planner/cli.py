@@ -41,7 +41,7 @@ def parser():
             command.add_argument("--output", type=Path, required=True)
     exposure = commands.add_parser(
         "study-pedestrian-prepare",
-        help="Prepare pedestrian estimates from saved sources and public MiD",
+        help="Replay historical undirected pedestrian preparation from saved sources",
     )
     demand = commands.add_parser(
         "study-pedestrian-demand", help="Prepare and save only the pedestrian demand stage"
@@ -57,6 +57,12 @@ def parser():
             help="Multiply baseline daily walking trips by a positive factor (default: %(default)s)",
         )
     exposure.add_argument("--mid-workbook", type=Path, required=True)
+    exposure.add_argument(
+        "--legacy-walking-network",
+        action="store_true",
+        required=True,
+        help="Explicitly select historical undirected walking-network replay",
+    )
     rate_source = demand.add_mutually_exclusive_group()
     rate_source.add_argument("--mid-workbook", type=Path, help="SAE municipal workbook")
     rate_source.add_argument(
@@ -74,10 +80,17 @@ def parser():
             f"--{side}-assignment", type=Path, help="Recorded D bundle for an E input"
         )
     assignment = commands.add_parser(
-        "study-pedestrian-assign", help="Assign walking destinations from a saved H bundle"
+        "study-pedestrian-assign",
+        help="Replay historical undirected assignment from a saved H bundle",
     )
     assignment.add_argument("directory", type=Path)
     assignment.add_argument("--demand-bundle", type=Path, required=True)
+    assignment.add_argument(
+        "--legacy-walking-network",
+        action="store_true",
+        required=True,
+        help="Explicitly select historical undirected walking-network replay",
+    )
     assignment.add_argument(
         "--model", default="D0", help="Destination model ID (default: %(default)s)"
     )
@@ -123,7 +136,8 @@ def parser():
     rescore.add_argument("--attractiveness-bundle", type=Path, required=True)
     rescore.add_argument("--output-root", type=Path)
     attractiveness = commands.add_parser(
-        "study-pedestrian-attractiveness", help="Score fixed spatial A1 destinations"
+        "study-pedestrian-attractiveness",
+        help="Score destinations of the fixed historical undirected A1",
     )
     attractiveness.add_argument("--a1-bundle", type=Path, required=True)
     attractiveness.add_argument("--study", type=Path, required=True)
@@ -455,6 +469,7 @@ def main(argv=None):
             result = prepare_assignment(
                 args.directory,
                 args.demand_bundle,
+                legacy_walking_network=args.legacy_walking_network,
                 model=args.model,
                 max_destinations=args.max_destinations,
                 progress=lambda message: print(message, file=sys.stderr, flush=True),
@@ -608,6 +623,7 @@ def main(argv=None):
                 args.mid_workbook,
                 args.boundaries,
                 boundary_release=args.boundary_release,
+                legacy_walking_network=args.legacy_walking_network,
                 max_destinations=args.max_destinations,
                 artifacts_only=args.artifacts_only,
                 progress=lambda message: print(message, file=sys.stderr, flush=True),

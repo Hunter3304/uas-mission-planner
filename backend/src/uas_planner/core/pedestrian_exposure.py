@@ -1,9 +1,11 @@
 """Allocate resident walking budgets on the saved metric study grid."""
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from functools import lru_cache
 from heapq import heappop, heappush
-from math import fsum, hypot, isclose
+from math import fsum, hypot, isclose, isfinite
+from numbers import Real
 
 import networkx as nx
 from shapely import LineString, STRtree, linestrings, points
@@ -151,6 +153,20 @@ def split_edge(start, end, cells, tree):
 
 
 def surface_node_snapper(graph):
+    """Snap only on the historical undirected coordinate-and-layer graph."""
+    if not isinstance(graph, nx.Graph) or graph.is_directed() or graph.is_multigraph():
+        raise ValueError("Legacy surface snapping requires an undirected simple graph.")
+    for node in graph:
+        if (
+            not isinstance(node, tuple)
+            or len(node) != 3
+            or not isinstance(node[2], str)
+            or any(
+                isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value)
+                for value in node[:2]
+            )
+        ):
+            raise ValueError("Legacy surface snapping requires (x, y, layer) nodes.")
     nodes = sorted(node for node in graph if node[2] == "0")
     tree = STRtree(points([node[:2] for node in nodes])) if nodes else None
 
@@ -241,6 +257,18 @@ def assign_walking_paths(
     capture_arc=None,
 ):
     """Assign origins and destinations, with optional path streaming for consumers."""
+    if directed_attachments is None:
+        if not isinstance(graph, nx.Graph) or graph.is_directed() or graph.is_multigraph():
+            raise ValueError("Undirected simple graph required without directed attachments.")
+    elif not isinstance(graph, nx.MultiDiGraph):
+        raise ValueError("Directed attachments require a directed multigraph.")
+    elif (
+        not isinstance(directed_attachments, (tuple, list))
+        or len(directed_attachments) != 2
+        or not isinstance(directed_attachments[0], Mapping)
+        or not callable(directed_attachments[1])
+    ):
+        raise ValueError("Directed attachments require a node-ID mapping and a snap callable.")
     validate_destination_limit(max_destinations)
     origin_departures = defaultdict(list)
     unavailable = {i: "ghsl_coverage" for i, cell in enumerate(cells) if cell[2] is None}

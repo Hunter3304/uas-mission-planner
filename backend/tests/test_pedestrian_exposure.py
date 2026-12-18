@@ -329,13 +329,16 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
         return [12, 0, 9, 3, 0], {"sae": {}, "boundaries": {}, "municipalities": []}
 
     monkeypatch.setattr(pedestrian_demand, "estimate_departures", estimate)
-    default = pedestrian.prepare_product(study, "workbook", "bounds", boundary_release="fixture")
+    default = pedestrian.prepare_product(
+        study, "workbook", "bounds", boundary_release="fixture", legacy_walking_network=True
+    )
     snapshot = product_path(study).read_bytes()
     identity = pedestrian.prepare_product(
         study,
         "workbook",
         "bounds",
         boundary_release="fixture",
+        legacy_walking_network=True,
         artifacts_only=True,
         demand_adjustment=ScaledDemand(1.0),
     )
@@ -345,6 +348,7 @@ def test_preparation_links_default_and_exports_alternative_bundle(tmp_path, monk
         "workbook",
         "bounds",
         boundary_release="fixture",
+        legacy_walking_network=True,
         max_destinations=1,
         artifacts_only=True,
     )
@@ -440,6 +444,7 @@ def test_cell_adjustment_applies_before_merging_walk_origins(tmp_path, monkeypat
         raster,
         raster,
         boundary_release="fixture",
+        legacy_walking_network=True,
         artifacts_only=True,
         demand_adjustment=adjustment,
     )

@@ -85,7 +85,14 @@ def test_standalone_d0_replays_saved_demand_and_preserves_coverage(tmp_path, mon
     assert len(in_memory.paths) == 1
     assert {row["shelter_status"] for row in in_memory.segments} == {"outdoor"}
     assert in_memory.paths[0]["destination_attractiveness"] == 2
-    assign_cmd = ["study-pedestrian-assign", str(study), "--model", "D0", "--demand-bundle"]
+    assign_cmd = [
+        "study-pedestrian-assign",
+        str(study),
+        "--legacy-walking-network",
+        "--model",
+        "D0",
+        "--demand-bundle",
+    ]
     assert main([*assign_cmd, str(h0)]) == 0
     baseline = json.loads(capsys.readouterr().out)
     assert main([*assign_cmd, str(adjusted_h)]) == 0

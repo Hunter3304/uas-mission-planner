@@ -240,11 +240,14 @@ def prepare_assignment(
     directory,
     demand_bundle,
     *,
+    legacy_walking_network=False,
     model="D0",
     max_destinations=DESTINATION_LIMIT,
     progress=print,
 ):
-    """Read H and saved OSM, then publish only destination assignment tables."""
+    """Explicit historical undirected assignment from H and saved OSM."""
+    if legacy_walking_network is not True:
+        raise ValueError("Historical assignment requires legacy_walking_network=True.")
     _destination_model(model)
     validate_destination_limit(max_destinations)
     directory = Path(directory).resolve()

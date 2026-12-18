@@ -79,12 +79,15 @@ def prepare_product(
     boundaries,
     *,
     boundary_release,
+    legacy_walking_network=False,
     max_destinations=DESTINATION_LIMIT,
     artifacts_only=False,
     progress=print,
     demand_adjustment: DemandAdjustment | None = None,
 ):
-    """Prepare A1 artifacts with an optional, versioned walking-demand adjustment."""
+    """Explicit historical undirected preparation with optional demand adjustment."""
+    if legacy_walking_network is not True:
+        raise ValueError("Historical preparation requires legacy_walking_network=True.")
     from uas_planner.storage.artifacts import staging_directory
     from uas_planner.storage.logbook import data_root
     from uas_planner.storage.provenance import artifact_run

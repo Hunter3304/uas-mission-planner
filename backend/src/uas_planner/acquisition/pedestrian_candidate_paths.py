@@ -213,6 +213,8 @@ def prepare_candidates(
     progress=print,
 ):
     """Prepare A1 using the selected strategy, without weighting any path."""
+    if type(legacy_walking_network) is not bool:
+        raise ValueError("legacy_walking_network must be a Boolean.")
     if (walking_network is not None) == legacy_walking_network:
         raise ValueError("Select exactly one WP1 walking network or explicit legacy replay.")
     # The replay CLI parses the walk limit as a float, including integral defaults.

@@ -371,6 +371,7 @@ def summarize(rows, *, full=False):
 def score_destinations(
     expected, graph, features, rules, coefficients, mode, crs, *, full_rules=None
 ):
+    """Score historical A1 ordinal destinations using its undirected coordinate graph."""
     nodes, snap = surface_node_snapper(graph)
     indices = {node: str(index) for index, node in enumerate(nodes)}
     matches = {
@@ -503,6 +504,7 @@ def score_destinations(
 def prepare_attractiveness(
     a1_bundle, study, mapping, rates, output_root, *, mode="legacy", full_rate_table=None
 ):
+    """Replay scoring for the fixed historical A1; directed anchor IDs are unsupported."""
     out = Path(output_root).resolve()
     with artifact_run(out, "study-pedestrian-attractiveness") as run:
         return _prepare_attractiveness(
