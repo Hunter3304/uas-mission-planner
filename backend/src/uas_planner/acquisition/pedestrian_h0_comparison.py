@@ -138,6 +138,9 @@ def compare_h0(left, right, *, left_assignment=None, right_assignment=None):
     )
     if mismatches or ((left_only or right_only) and not benchmark):
         status = "different_scenarios"
+    elif not shared:
+        status = "insufficient_evidence"
+        report["reason"] = "No shared origins with positive demand were available for comparison."
     elif (same_study and (same_h or same_rates)) or same_benchmark_basis:
         status = "common_h0"
     else:
@@ -150,7 +153,7 @@ def compare_h0(left, right, *, left_assignment=None, right_assignment=None):
         "left_only_origins": left_only,
         "right_only_origins": right_only,
         "mismatched_origins": mismatches,
-        "max_origin_difference_trips_day": max(errors.values(), default=0.0),
+        "max_origin_difference_trips_day": max(errors.values(), default=None),
         "left_origin_trips_day": fsum(lhs.values()),
         "right_origin_trips_day": fsum(rhs.values()),
     }
