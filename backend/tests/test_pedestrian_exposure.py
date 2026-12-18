@@ -48,6 +48,8 @@ from uas_planner.storage.artifacts import pedestrian_reference
         ({"office": " Off "}, ()),
         ({"office": "company"}, ("work",)),
         ({"office": "no", "building": "office"}, ("work",)),
+        ({"office": "no", "landuse": "commercial"}, ("work",)),
+        ({"office": "no", "landuse": "industrial"}, ("work",)),
         ({"office": "false", "landuse": "industrial"}, ("work",)),
         ({"office": "no", "amenity": "cafe"}, ("leisure",)),
         ({"office": "company", "access": "private"}, ()),
@@ -55,6 +57,23 @@ from uas_planner.storage.artifacts import pedestrian_reference
 )
 def test_office_tag_work_purpose(tags, expected):
     assert destination_purposes(tags) == expected
+
+
+@pytest.mark.parametrize(
+    "tags, expected",
+    [
+        ({"office": "company"}, ("work",)),
+        ({"office": "government"}, ("work",)),
+        ({}, ()),
+        ({"office": ""}, ()),
+        ({"office": "no"}, ()),
+        ({"office": "no", "building": "office"}, ("work",)),
+        ({"office": "no", "landuse": "commercial"}, ("work",)),
+        ({"office": "no", "landuse": "industrial"}, ("work",)),
+    ],
+)
+def test_directed_office_tag_work_purpose(tags, expected):
+    assert destination_purposes(tags, apply_legacy_access=False) == expected
 
 
 def test_saved_osm_destination_purposes_respect_negative_office_tags(tmp_path):
