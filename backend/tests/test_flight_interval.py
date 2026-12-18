@@ -8,15 +8,17 @@ from importlib.util import find_spec
 import pytest
 import test_restrictions as restriction_fixtures
 from fastapi.testclient import TestClient
+from shapely.geometry import box, mapping
 from shapely.strtree import STRtree
 from test_restrictions import assessment
 
+from uas_planner.acquisition import pedestrian
 from uas_planner.api.app import create_app
 from uas_planner.cli import main
 from uas_planner.core import flight_interval as flight
 from uas_planner.core import regional
 from uas_planner.core import regional_routing as routing
-from uas_planner.core.geodata import signature
+from uas_planner.core.geodata import checksum, signature
 from uas_planner.core.regional import validate_scenario
 from uas_planner.core.routing import route_geojson
 
@@ -58,7 +60,7 @@ def automatic(model, monkeypatch):
         scenario = deepcopy(model.scenario)
         scenario.pop("mission_end")
         return routing.plan_regional_route(
-            "unused",
+            overrides.pop("directory", "unused"),
             scenario,
             "a",
             overrides.pop("end_id", "b"),
@@ -84,6 +86,63 @@ def automatic(model, monkeypatch):
 )
 def test_elapsed_utc_time_fractional_midnight_and_dst(start, seconds, end):
     assert flight.timestamp_after({"mission_start": start}, seconds) == end
+
+
+def test_automatic_route_keeps_one_pedestrian_snapshot_across_passes(
+    automatic, monkeypatch, tmp_path
+):
+    _, _, run = automatic
+    study = tmp_path / "hannover"
+    study.mkdir()
+    manifest = study / "study.json"
+    manifest.write_text("{}", encoding="utf-8")
+    path = pedestrian.product_path(study)
+    window = "10-13"
+
+    def publish(people):
+        pedestrian.write_product(
+            path,
+            {
+                "version": pedestrian.MODEL_VERSION,
+                "study_sha256": checksum(manifest),
+                "input_kind": "mid-public",
+                "display_max_people": people,
+                "cells": [
+                    {"id": "test-cell", "area_m2": 10_000, "geometry": mapping(box(8, 51, 11, 54))}
+                ],
+                "windows": {window: {"mean_people": [people]}},
+            },
+        )
+        return f"{checksum(path)}:{window}"
+
+    original_identity = publish(1)
+    pass_method = "_plan" if hasattr(routing.RegionalPlanner, "_plan") else "plan"
+    original_plan = getattr(routing.RegionalPlanner, pass_method)
+    identities = []
+
+    def publish_between_passes(planner, *args, **controls):
+        result = original_plan(planner, *args, **controls)
+        assert result["status"] == "success", result
+        identities.append(result["pedestrian_exposure"]["layer_identity"])
+        if len(identities) == 1:
+            publish(2)
+            check = planner.check
+
+            def recheck(*args, **options):
+                monkeypatch.setattr(planner, "check", check)
+                return {"state": "blocked"}
+
+            monkeypatch.setattr(planner, "check", recheck)
+        return result
+
+    monkeypatch.setattr(routing.RegionalPlanner, pass_method, publish_between_passes)
+    result = run(directory=study, end_id="a", objective="pedestrian_exposure")
+    assert result["status"] == "success", result
+    assert identities == [original_identity, original_identity]
+    assert result["pedestrian_exposure"]["layer_identity"] == original_identity
+
+    next_result = run(directory=study, end_id="a", objective="pedestrian_exposure")
+    assert next_result["pedestrian_exposure"]["layer_identity"] == f"{checksum(path)}:{window}"
 
 
 def test_actual_detour_expands_interval_without_reloading_or_second_search(automatic):

@@ -1,11 +1,13 @@
 """Prepare and serve local, precomputed Hannover pedestrian layers."""
 
 import json
-from functools import lru_cache
+from collections import OrderedDict
+from hashlib import sha256
 from math import fsum, isfinite
 from os import environ
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from threading import Lock
 
 from pyproj import Transformer
 from shapely.geometry import mapping
@@ -43,6 +45,9 @@ from uas_planner.core.pedestrian_exposure import (
 from uas_planner.core.population_costs import prepare_population_surface
 
 MAX_BYTES = 50_000_000
+_PRODUCT_CACHE_SIZE = 2
+_product_cache = OrderedDict()
+_product_cache_lock = Lock()
 
 
 def write_product(path, value):
@@ -323,9 +328,14 @@ def _prepare_product(
     }
 
 
-@lru_cache(maxsize=2)
-def _load_product(path, metadata_key):
-    return read_json(path)
+def _load_product(payload, identity):
+    with _product_cache_lock:
+        if identity not in _product_cache:
+            _product_cache[identity] = json.loads(payload.decode("utf-8"))
+            if len(_product_cache) > _PRODUCT_CACHE_SIZE:
+                _product_cache.popitem(last=False)
+        _product_cache.move_to_end(identity)
+        return _product_cache[identity]
 
 
 class PedestrianProductUnavailable(ValueError):
@@ -338,13 +348,14 @@ def read_pedestrian_product(directory):
     if not path.is_file():
         raise PedestrianProductUnavailable("No prepared pedestrian layer for this study.")
     try:
-        stat = path.stat()
+        with path.open("rb") as stream:
+            payload = stream.read(MAX_BYTES + 1)
     except FileNotFoundError as exc:
         raise PedestrianProductUnavailable("No prepared pedestrian layer for this study.") from exc
-    if stat.st_size > MAX_BYTES:
+    if len(payload) > MAX_BYTES:
         raise ValueError("Pedestrian product exceeds the supported size.")
-    identity = (stat.st_mtime_ns, stat.st_size)
-    snapshot = _load_product(path, identity)
+    identity = sha256(payload).hexdigest()
+    snapshot = _load_product(payload, identity)
     if snapshot["version"] != MODEL_VERSION:
         raise PedestrianProductUnavailable("Prepare this study with the current pedestrian model.")
     if snapshot["study_sha256"] != checksum(safe_file(directory, "study.json")):
@@ -352,7 +363,7 @@ def read_pedestrian_product(directory):
     maximum = snapshot["display_max_people"]
     if snapshot["input_kind"] != "mid-public" or not isfinite(maximum) or maximum < 0:
         raise ValueError("Invalid pedestrian product metadata.")
-    return snapshot, f"{identity[0]}:{identity[1]}"
+    return snapshot, identity
 
 
 def display_product(directory, scenario):
