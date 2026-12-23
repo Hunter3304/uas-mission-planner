@@ -271,7 +271,7 @@ def build_grid(directory, manifest, cell_m=DEFAULT_CELL_M, endpoints=None):
             for source in manifest["sources"].values()
         ):
             raise ValueError("Synthetic routing model requires exclusively synthetic sources.")
-        from uas_planner.core.routing import constraint_checker
+        from uas_planner.flight.routing import constraint_checker
 
         result["validation"] = {
             "boundary": mapping(box(*area.as_tuple())),
@@ -316,6 +316,6 @@ def build_grid(directory, manifest, cell_m=DEFAULT_CELL_M, endpoints=None):
                 if permitted
                 else [{"source": "synthetic", "reason": "Obstacle or diagonal corner exclusion."}]
             )
-    from uas_planner.core.routing import connect_endpoints
+    from uas_planner.flight.routing import connect_endpoints
 
     return connect_endpoints(result, selected)

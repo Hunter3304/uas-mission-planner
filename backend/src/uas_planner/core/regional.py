@@ -22,7 +22,6 @@ from shapely.strtree import STRtree
 
 from uas_planner.acquisition.study import finite_number, inspect_study
 from uas_planner.core.costs import RULES, classify_layer
-from uas_planner.core.flight_graph import nominal_flight_parameters
 from uas_planner.core.geodata import checksum, read_json, safe_file, signature
 from uas_planner.core.restrictions import (
     RULES_VERSION,
@@ -36,6 +35,7 @@ from uas_planner.core.restrictions import (
 from uas_planner.core.restrictions import (
     decision as zone_decision,
 )
+from uas_planner.flight.flight_graph import nominal_flight_parameters
 from uas_planner.storage.dataset import load_dataset
 
 VERSION = "regional-constraints-v3"

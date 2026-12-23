@@ -9,8 +9,8 @@ from pathlib import Path
 
 from uas_planner import __version__
 from uas_planner.core.area import BoundingBox
-from uas_planner.core.pedestrian_candidates import DEFAULT_SEED, STRATEGIES
-from uas_planner.core.pedestrian_exposure import DESTINATION_LIMIT, WALK_LIMIT_M
+from uas_planner.pedestrian.destinations.paths import DESTINATION_LIMIT, WALK_LIMIT_M
+from uas_planner.pedestrian.destinations.selection import DEFAULT_SEED, STRATEGIES
 from uas_planner.storage.dataset import load_dataset, save_dataset
 from uas_planner.storage.logbook import RouteLogbook, export_batch
 
@@ -438,8 +438,8 @@ def main(argv=None):
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "study-pedestrian-demand":
-            from uas_planner.acquisition.pedestrian_demand import prepare_demand
-            from uas_planner.core.pedestrian_demand import ScaledDemand
+            from uas_planner.pedestrian.demand.adjustment import ScaledDemand
+            from uas_planner.pedestrian.demand.estimation import prepare_demand
 
             result = prepare_demand(
                 args.directory,
@@ -464,7 +464,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0 if result["status"] == "common_h0" else 1
         if args.command == "study-pedestrian-assign":
-            from uas_planner.acquisition.pedestrian_assignment import prepare_assignment
+            from uas_planner.pedestrian.destinations.assignment import prepare_assignment
 
             result = prepare_assignment(
                 args.directory,
@@ -477,7 +477,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-candidates":
-            from uas_planner.acquisition.pedestrian_candidate_paths import prepare_candidates
+            from uas_planner.pedestrian.destinations.candidates import prepare_candidates
 
             result = prepare_candidates(
                 args.directory,
@@ -494,7 +494,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-attractiveness":
-            from uas_planner.acquisition.pedestrian_attractiveness import prepare_attractiveness
+            from uas_planner.pedestrian.destinations.attractiveness import prepare_attractiveness
 
             result = prepare_attractiveness(
                 args.a1_bundle,
@@ -508,7 +508,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2))
             return 0
         if args.command == "study-pedestrian-rescore-a1":
-            from uas_planner.acquisition.pedestrian_candidate_paths import rescore_candidates
+            from uas_planner.pedestrian.destinations.weighting import rescore_candidates
 
             result = rescore_candidates(
                 args.a1_bundle, args.attractiveness_bundle, output_root=args.output_root
@@ -516,7 +516,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-weight":
-            from uas_planner.acquisition.pedestrian_candidate_paths import weight_candidates
+            from uas_planner.pedestrian.destinations.weighting import weight_candidates
 
             result = weight_candidates(
                 args.a1_bundle,
@@ -529,7 +529,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-exposure":
-            from uas_planner.acquisition.pedestrian_exposure import prepare_exposure
+            from uas_planner.pedestrian.exposure.estimation import prepare_exposure
 
             result = prepare_exposure(
                 args.assignment_bundle, model=args.model, profile_package=args.profile_package
@@ -537,8 +537,8 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-arrival-aware":
-            from uas_planner.acquisition.arrival_aware_replay import solve_saved_graph
             from uas_planner.core.geodata import read_json
+            from uas_planner.flight.arrival_aware_replay import solve_saved_graph
 
             result = solve_saved_graph(
                 args.flight_graph,
@@ -558,11 +558,11 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-score-route":
-            from uas_planner.acquisition.route_exposure_replay import (
+            from uas_planner.core.geodata import read_json
+            from uas_planner.flight.route_exposure_replay import (
                 publish_route_score,
                 score_saved_route,
             )
-            from uas_planner.core.geodata import read_json
 
             result = (
                 score_saved_route(
@@ -580,11 +580,11 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         if args.command == "study-pedestrian-optimize":
-            from uas_planner.acquisition.pedestrian_optimization import (
+            from uas_planner.core.geodata import read_json
+            from uas_planner.flight.optimization import (
                 FlightDomain,
                 prepare_optimization,
             )
-            from uas_planner.core.geodata import read_json
 
             request = {
                 name: value
@@ -616,7 +616,7 @@ def main(argv=None):
             return 0
         if args.command == "study-pedestrian-prepare":
             from uas_planner.acquisition.pedestrian import prepare_product
-            from uas_planner.core.pedestrian_demand import ScaledDemand
+            from uas_planner.pedestrian.demand.adjustment import ScaledDemand
 
             result = prepare_product(
                 args.directory,
@@ -659,8 +659,8 @@ def main(argv=None):
             return 0
         if args.command == "study-route":
             from uas_planner.core.geodata import read_json
-            from uas_planner.core.regional_routing import plan_regional_route
-            from uas_planner.core.routing import route_geojson
+            from uas_planner.flight.regional_routing import plan_regional_route
+            from uas_planner.flight.routing import route_geojson
 
             controls = {
                 name: getattr(args, name)
@@ -850,7 +850,7 @@ def main(argv=None):
             print(json.dumps(result, indent=2, allow_nan=False))
             return 0 if result["status"] == "complete" else 2
         if args.command == "experiment-route":
-            from uas_planner.core.routing import route_geojson
+            from uas_planner.flight.routing import route_geojson
             from uas_planner.legacy.experiment import load_experiment
             from uas_planner.legacy.planning import plan_saved_route
 
