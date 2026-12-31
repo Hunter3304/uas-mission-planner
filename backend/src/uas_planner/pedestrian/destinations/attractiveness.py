@@ -369,11 +369,18 @@ def summarize(rows, *, full=False):
 
 
 def score_destinations(
-    expected, graph, features, rules, coefficients, mode, crs, *, full_rules=None
+    expected,
+    graph,
+    features,
+    rules,
+    coefficients,
+    mode,
+    crs,
+    *,
+    full_rules=None,
+    directed_locations=None,
 ):
-    """Score historical A1 ordinal destinations using its undirected coordinate graph."""
-    nodes, snap = surface_node_snapper(graph)
-    indices = {node: str(index) for index, node in enumerate(nodes)}
+    """Score the selected A1 destinations with the original facility rules."""
     matches = {
         key: found
         for key, (_, tags, _) in features.items()
@@ -385,19 +392,32 @@ def score_destinations(
     legacy_counts = Counter()
     legacy_types = defaultdict(set)
     details = defaultdict(list)
+    if directed_locations is None:
+        nodes, snap = surface_node_snapper(graph)
+        indices = {node: str(index) for index, node in enumerate(nodes)}
+        directed_locations = {}
+        for key, (geom, _, uses) in features.items():
+            if not uses and key not in matches:
+                continue
+            point = geom.representative_point()
+            node = snap(point)
+            if node is not None:
+                directed_locations[key] = (
+                    indices[node],
+                    point,
+                    hypot(point.x - node[0], point.y - node[1]),
+                    node[:2],
+                )
+    coordinates = {}
     locations = {}
-    for key, feature in features.items():
-        geom, _, uses = feature
-        if not uses and key not in matches:
+    for key, (destination_id, point, distance, xy) in directed_locations.items():
+        if destination_id not in expected:
             continue
-        point = geom.representative_point()
-        node = snap(point)
-        if node is None or indices[node] not in expected:
-            continue
-        destination_id = indices[node]
+        uses = features[key][2]
         legacy_counts[destination_id] += len(uses)
         legacy_types[destination_id].update(uses)
-        locations[key] = (destination_id, point, hypot(point.x - node[0], point.y - node[1]))
+        locations[key] = (destination_id, point, distance)
+        coordinates[destination_id] = xy
 
     full = full_rules is not None
     assignments = {}
@@ -436,7 +456,12 @@ def score_destinations(
         details[location[0]].append(row)
     totals, types = [], []
     score_unit = ARRIVALS if full else SCORE_UNIT
-    for destination_id, (old, purposes) in sorted(expected.items(), key=lambda item: int(item[0])):
+
+    def destination_order(item):
+        key = item[0]
+        return (0, int(key)) if key.isdecimal() else (1, key)
+
+    for destination_id, (old, purposes) in sorted(expected.items(), key=destination_order):
         if legacy_counts[destination_id] != old or sorted(legacy_types[destination_id]) != purposes:
             raise ValueError(f"Legacy A1 parity failed for destination {destination_id}")
         rows = details[destination_id]
@@ -470,7 +495,7 @@ def score_destinations(
             )
         total = subtotal(rows, "score_contribution")
         summary = summarize(rows, full=full)
-        x, y, _ = nodes[int(destination_id)]
+        x, y = coordinates[destination_id]
         totals.append(
             {
                 **summary,
@@ -502,9 +527,17 @@ def score_destinations(
 
 
 def prepare_attractiveness(
-    a1_bundle, study, mapping, rates, output_root, *, mode="legacy", full_rate_table=None
+    a1_bundle,
+    study,
+    mapping,
+    rates,
+    output_root,
+    *,
+    mode="legacy",
+    full_rate_table=None,
+    walking_network=None,
 ):
-    """Replay scoring for the fixed historical A1; directed anchor IDs are unsupported."""
+    """Score a historical A1 or a directed A1 with its exact walking network."""
     out = Path(output_root).resolve()
     with artifact_run(out, "study-pedestrian-attractiveness") as run:
         return _prepare_attractiveness(
@@ -515,13 +548,16 @@ def prepare_attractiveness(
             out,
             mode=mode,
             full_rate_table=full_rate_table,
+            walking_network=walking_network,
             run=run,
         )
 
 
-def _prepare_attractiveness(a1_bundle, study, mapping, rates, out, *, mode, full_rate_table, run):
+def _prepare_attractiveness(
+    a1_bundle, study, mapping, rates, out, *, mode, full_rate_table, walking_network, run
+):
     manifest, tables = load_candidates(a1_bundle, run=run)
-    if manifest["version"] != A1_VERSION:
+    if walking_network is None and manifest["version"] != A1_VERSION:
         raise ValueError("This iteration requires the fixed Hannover stratified K20 5 km A1.")
     provenance = manifest["provenance"]
     study = Path(study)
@@ -542,8 +578,28 @@ def _prepare_attractiveness(a1_bundle, study, mapping, rates, out, *, mode, full
     )
     rules, coefficients = read_rules(mapping, rates)
     full_rules = load_full_rules(full_rate_table) if full_rate_table else None
-    features = {}
-    graph, _, source = study_osm(study, read_json(study_file), evidence=features)
+    study_manifest = read_json(study_file)
+    locations = None
+    if walking_network is None:
+        features = {}
+        graph, _, source = study_osm(study, study_manifest, evidence=features)
+    else:
+        from uas_planner.pedestrian.artifacts.network import load_walking_network
+        from uas_planner.pedestrian.network.attachments import attach_walking_endpoints
+        from uas_planner.pedestrian.network.inputs import study_osm_features
+
+        graph, access, evidence, network = load_walking_network(
+            walking_network, provenance["study_sha256"], study_manifest
+        )
+        if network != provenance.get("walking_network"):
+            raise ValueError("Facility scoring requires the exact directed network of the A1.")
+        run.add(evidence)
+        features = {}
+        _, facilities, source = study_osm_features(
+            study, study_manifest, evidence=features, include_roads=False, legacy_access=False
+        )
+        locations = {}
+        attach_walking_endpoints(graph, access, facilities, facility_locations=locations)
     if source["sha256"] != provenance["source"]["sha256"]:
         raise ValueError("OSM source does not match the fixed spatial A1.")
     run.add(
@@ -561,6 +617,7 @@ def _prepare_attractiveness(a1_bundle, study, mapping, rates, out, *, mode, full
         mode,
         provenance["crs"],
         full_rules=full_rules,
+        directed_locations=locations,
     )
     if any(checksum(path) != input_hashes[path.name] for path in input_files):
         raise ValueError("An attractiveness configuration changed during scoring.")
@@ -614,7 +671,7 @@ def _prepare_attractiveness(a1_bundle, study, mapping, rates, out, *, mode, full
                 "type": COLLECTION,
                 "a1_version": manifest["version"],
                 "stage": "D.1",
-                "implementation_version": 2,
+                "implementation_version": 2 if walking_network is None else 3,
                 "study_sha256": provenance["study_sha256"],
                 "osm_sha256": source["sha256"],
                 "profile": FULL_PROFILE if full_rules is not None else PURPOSE,

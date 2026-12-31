@@ -127,6 +127,9 @@ GeoJSON, including its exposure metadata.
 
 ## Optional workflows
 
+- Select **Artifact-based pedestrian planning** for the directed Hannover A1,
+  M4 assignment, four selectable exposure models and persisted planning runs.
+  [Register planning inputs](doc/setup.md#artifact-based-pedestrian-planning).
 - Windows x64 native ABIT*, custom data directories and ports, and the
   independent OFM page. [Advanced setup](doc/setup.md)
 - Older `risk` and `distance` routing via the **Existing planning** selector.

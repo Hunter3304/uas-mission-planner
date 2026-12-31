@@ -1,0 +1,46 @@
+# Iteration 031 — Implementation and verification
+
+## Delivered on the feature branch
+
+- The artifact planning API and Hannover regional panel support preparation
+  previews, compatible artifact reuse, source builds, persisted progress,
+  checkpoint retry and result GeoJSON.
+- Directed facilities use the existing full facility rules with the
+  destination identities of their exact A1 network. D uses M4 with the
+  packaged exponent 1.297. E0 (MiT) is the default and the three B2 profiles
+  are selectable when their registered inputs are available.
+- O0 reads the same verified exposure bundle as the map. Qualified
+  arrival-aware missions use the existing graph compatibility checks and
+  report alternative routes, per-window distance and exposure, and the
+  same within-edge transition times and positions used for scoring.
+- The existing snapshot planning mode and unversioned layer API remain
+  available. [Local setup](../../doc/setup.md#artifact-based-pedestrian-planning).
+
+## Verified
+
+| Check | Result |
+| --- | --- |
+| Fixed A1 import | Verified the archived ZIP and its extracted bundle at `81d2878d…`, containing 200,024 candidate paths and 23,639,180 segments. |
+| Local timing inputs | Loaded E0 MiT and the three verified model-specific packages from the local `B2_selected_v1.1` delivery. |
+| Source preparation | The Hannover H0 replay produced 445,017.119894626 daily walking trips. The WP1 builder published verified local graph `cdc10049…`. These inputs identify a local source reproduction. |
+| Directed score integration | A compact directed study produced A1, positive full facility scores, a conserving M4 assignment and a verified E output. All 28 existing WP1 A1 tests passed in isolation. |
+| Source orchestration | The web worker built H, network, A1, facility scores, M4 and E from a compact study, persisted each checkpoint and dispatched O0. The optimizer was substituted only at the API boundary for this test. |
+| Real Hannover route | Reused local directed A1 `36c5ac55…` and its matching network `b9ff681d…`. Facility scoring covered all 12,134 selected destinations. M4 assigned 425,926.7364 daily trips and recorded 19,090.3835 unassigned. MiT E0 `ca84b4f8…` and O0 A* produced a 3,999.7467 m route with 2,122.6974 m of normalized exposure. |
+| Reuse and retry | A web planning test reused E with embedded matching lineage while upstream bundles were absent, captured a failed O0 dispatch, then resumed and exported the run. |
+| Within-edge scoring | A 3,600 m fixture crossing 16:00 gives 900 m and 2,700 m in the respective windows. The test checks the exact score, edge-endpoint behavior, the search preferring a different route under traversal costs, and the reported transition. |
+| Flight graph adapter | Registered a schema 3 synthetic graph with its pinned acceptance receipt and ran prospective replay through the web adapter's selected graph. A changed AGL was rejected. |
+| Backend | The complete suite passed 725 tests with one skip. Later focused checks also passed for source orchestration, the pinned exposure layer, precise window splitting and graph registration. |
+| Frontend | Production build and ESLint passed. Chrome passed 70 browser regressions, 14 real-stack smoke tests and a final 12-case check for regional planning, map exposure and ETA. |
+
+## Data-dependent verification
+
+The original directed network `1f43ec1c…` required to rescore the reference
+A1 is still unavailable in the checked local sources. The web preview
+reports this when no compatible D or E can be reused. Local source builds
+use a separately identified network and emit a new A1. The archived
+reference remains fixed.
+
+The phase requiring a researcher-approved Hannover arrival-aware mission
+remains open. Synthetic search, flight-graph validation and browser tests
+exercise the implementation while the Hannover graph and acceptance inputs
+remain pending. See the [planning scope and acceptance criteria](../../doc/plan/iteration-031.md).

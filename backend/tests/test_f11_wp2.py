@@ -562,6 +562,111 @@ def test_substituted_h0_is_partial_and_cannot_certify_directed_a1(saved_study, m
     assert "H input needs a recorded H0 producer" in capsys.readouterr().err
 
 
+def test_directed_facility_scores_feed_m4_and_exposure(saved_study, tmp_path, capsys):
+    from fastapi.testclient import TestClient
+
+    from uas_planner.api.app import create_app
+    from uas_planner.pedestrian.destinations.attractiveness import prepare_attractiveness
+    from uas_planner.pedestrian.destinations.weighting import weight_candidates
+    from uas_planner.pedestrian.exposure.estimation import prepare_exposure
+    from uas_planner.planning.inputs import rate_tables
+
+    command, network, _ = saved_study
+    assert main([*command, "--walking-network", str(network), "--strategy", "stratified"]) == 0
+    a1 = json.loads(capsys.readouterr().out)["artifact_path"]
+    mapping, rates, full = rate_tables()
+    scores = prepare_attractiveness(
+        a1,
+        command[1],
+        mapping,
+        rates,
+        tmp_path / ".logbuch",
+        mode="facility-based",
+        full_rate_table=full,
+        walking_network=network,
+    )
+    assert scores["numeric_destinations"] == scores["destinations"] > 0
+    d = weight_candidates(
+        a1, model="M4", attractiveness_bundle=scores["artifact_path"], output_root=tmp_path
+    )
+    assert d["assigned_daily_trips"] > 0
+    assert d["provenance"]["model_history"][-1]["model"] == "M4"
+    e = prepare_exposure(d["artifact_path"], output_root=tmp_path)
+    assert e["cell_count"] > 0
+    with TestClient(create_app(tmp_path)) as client:
+        responses = [
+            client.get(
+                "/api/datasets/study/study/pedestrian-exposure",
+                params={"scenario": window, "artifact_version": e["artifact_version"]},
+            )
+            for window in ("13-16", "16-19")
+        ]
+    assert all(response.status_code == 200 for response in responses)
+    early, late = (response.json() for response in responses)
+    assert early["identity"] == f"{e['artifact_version']}:13-16"
+    assert late["identity"] == f"{e['artifact_version']}:16-19"
+    assert early["display_max_people"] == late["display_max_people"]
+    assert len(early["layer"]["features"]) == e["cell_count"]
+
+
+def test_planning_source_workflow_checkpoints_all_pedestrian_stages(
+    saved_study, tmp_path, monkeypatch
+):
+    from fastapi.testclient import TestClient
+
+    from uas_planner.api.app import create_app
+    from uas_planner.planning import workflow
+
+    command, _, _ = saved_study
+    study = Path(command[1])
+    boundaries = tmp_path / "municipal.geojson"
+    municipalities = gpd.read_file(boundaries)
+    municipalities["ags"] = "03241001"
+    municipalities.to_file(boundaries)
+    config = tmp_path / ".regional-planning" / "study"
+    config.mkdir(parents=True)
+    write_json(
+        config / "inputs.json", {"boundaries": boundaries.name, "boundary_release": "fixture"}
+    )
+    (tmp_path / "terrain").mkdir()
+
+    def optimize(exposure, domain, mission, *, solver):
+        assert exposure.manifest["provenance"]["model_history"][-2]["model"] == "M4"
+        assert domain.directory == study and solver == "astar"
+        return {"status": "no_path", "message": "Flight constraints are covered by separate tests."}
+
+    monkeypatch.setattr(workflow, "optimize_routes", optimize)
+    monkeypatch.setattr(workflow, "save_optimization", lambda *_: tmp_path / ("f" * 64))
+    with TestClient(create_app(tmp_path)) as client:
+        import time
+
+        base = "/api/datasets/study/study/planning"
+        request = {
+            "preparation": "source",
+            "mission": {
+                "start_id": "start",
+                "end_id": "end",
+                "terrain_id": "terrain",
+                "scenario": {"mission_start": "2026-10-07T15:59:30+02:00", "speed_m_s": 30},
+            },
+        }
+        response = client.post(base + "/runs", json=request)
+        assert response.status_code == 202, response.text
+        url = base + "/runs/" + response.json()["id"]
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            run = client.get(url).json()
+            if run["state"] in {"complete", "failed"}:
+                break
+            time.sleep(0.1)
+        assert run["state"] == "complete", run
+        assert all(stage["state"] == "complete" for stage in run["stages"].values())
+        assert (
+            run["stages"]["A1"]["artifact_version"]
+            != "81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212"
+        )
+
+
 def test_fresh_process_replay_with_real_compact_h0(saved_study, tmp_path):
     command, network, _ = saved_study
     root = Path(command[-1])

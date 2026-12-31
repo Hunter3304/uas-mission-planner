@@ -1,6 +1,6 @@
 """Replay a saved flight graph with explicit mission and scoring compatibility."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
@@ -16,7 +16,7 @@ from shapely.ops import transform
 from uas_planner.core.geodata import safe_file
 from uas_planner.flight.flight_graph_compatibility import verify_graph_mission
 from uas_planner.flight.flight_interval import stored_rational
-from uas_planner.legacy.yao_o.arrival_aware import Arc
+from uas_planner.legacy.yao_o.arrival_aware import Arc, edge_window_slices
 from uas_planner.legacy.yao_o.arrival_aware import search as reference_search
 from uas_planner.legacy.yao_o.monotone_arrival_aware import MissionContract, applicability, search
 from uas_planner.legacy.yao_o.route_exposure import ordered_pieces
@@ -86,6 +86,7 @@ def _arcs(artifact, bundle):
     ids = [cell["cell_id"] for cell in cells]
     to_crs = Transformer.from_crs(crs, bundle.manifest["provenance"]["crs"], always_xy=True)
     arcs = {}
+    lines = {}
     for key, u, v, direction, geometry, certified_length in rows:
         line = transform(to_crs.transform, geometry)
         if certified_length is not None and (
@@ -114,6 +115,7 @@ def _arcs(artifact, bundle):
             arc = Arc(name, tail, head, slices)
             graph[tail].append(arc)
             arcs[name] = arc
+            lines[name] = (key, line if tail == u else line.reverse())
     if artifact.scope != SEARCH_SNAPSHOT:
         pending, reachable = [source], {source}
         while pending:
@@ -123,7 +125,64 @@ def _arcs(artifact, bundle):
                     pending.append(arc.head)
         if target not in reachable:
             raise ValueError("The endpoints are disconnected after exposure screening.")
-    return graph, source, target, arcs
+    return graph, source, target, arcs, lines
+
+
+def _route_report(path, arcs, lines, clock, local, speed, density, project):
+    coordinates, crossings, windows = [], [], []
+    elapsed = distance = Fraction(0)
+    for name in path:
+        arc = arcs[name]
+        key, line = lines[name]
+        length = sum((length for _, length in arc.pieces), Fraction(0))
+        route_points = [project(x, y) for x, y in line.coords]
+        coordinates.extend(route_points[1:] if coordinates else route_points)
+        entry = clock + elapsed
+        for cell, window, start, end in edge_window_slices(arc, entry, speed, WINDOWS):
+            metres = (end - start) * speed
+            exposure = metres * density[cell][window]
+            if not windows or windows[-1]["window_id"] != window:
+                if windows:
+                    offset = (start - entry) * speed
+                    point = line.interpolate(float(offset / length), normalized=True)
+                    instant = local.astimezone(timezone.utc) + timedelta(
+                        seconds=float(start - clock)
+                    )
+                    crossings.append(
+                        {
+                            "at": instant.astimezone(local.tzinfo).isoformat(),
+                            "edge_id": key,
+                            "edge_offset_m": float(offset),
+                            "route_offset_m": float(distance + offset),
+                            "position": project(point.x, point.y),
+                            "from_window": windows[-1]["window_id"],
+                            "to_window": window,
+                        }
+                    )
+                windows.append(
+                    {
+                        "window_id": window,
+                        "distance_m": Fraction(0),
+                        "exposure_people_m_per_km2": Fraction(0),
+                    }
+                )
+            windows[-1]["distance_m"] += metres
+            windows[-1]["exposure_people_m_per_km2"] += exposure
+        elapsed += length / speed
+        distance += length
+    return {
+        "geometry": {"type": "LineString", "coordinates": coordinates}
+        if len(coordinates) >= 2
+        else None,
+        "window_crossings": crossings,
+        "traversed_windows": [
+            {
+                key: float(value) if isinstance(value, Fraction) else value
+                for key, value in row.items()
+            }
+            for row in windows
+        ],
+    }
 
 
 def solve_saved_graph(
@@ -188,7 +247,7 @@ def solve_saved_graph(
     clock = Fraction((local.hour * 60 + local.minute) * 60 + local.second)
     clock += Fraction(local.microsecond, 1_000_000)
 
-    graph, source, target, arcs = _arcs(artifact, bundle)
+    graph, source, target, arcs, lines = _arcs(artifact, bundle)
     density = {}
     used_cells = {cell for arc in arcs.values() for cell, _ in arc.pieces}
     for row in _exposure_rows(
@@ -224,6 +283,9 @@ def solve_saved_graph(
     else:
         front, stats = search(*arguments, contract=contract, label_limit=label_limit)
 
+    project = Transformer.from_crs(
+        bundle.manifest["provenance"]["crs"], "EPSG:4326", always_xy=True
+    ).transform
     return {
         "graph_version": manifest["version"],
         "exposure_version": bundle.manifest["version"],
@@ -244,6 +306,7 @@ def solve_saved_graph(
                 "distance_m": float(distance),
                 "exposure_people_m_per_km2": float(exposure),
                 "exact_objectives": [str(distance), str(exposure)],
+                **_route_report(path, arcs, lines, clock, local, speed, density, project),
             }
             for (distance, exposure), path in sorted(front.items())
         ],

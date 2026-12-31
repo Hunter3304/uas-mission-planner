@@ -23,8 +23,8 @@ const thresholds = [.05, .2, .5, 1]
 const unavailable = '#9297a0'
 const owner = 'pedestrian-exposure'
 
-export default function PedestrianExposureOverlay({ map, datasetId, departureWindow, routeLayerIdentity }: {
-  map: L.Map; datasetId: string; departureWindow?: PedestrianWindowId | null; routeLayerIdentity?: string
+export default function PedestrianExposureOverlay({ map, datasetId, departureWindow, routeLayerIdentity, exposureVersion }: {
+  map: L.Map; datasetId: string; departureWindow?: PedestrianWindowId | null; routeLayerIdentity?: string; exposureVersion?: string
 }) {
   const followsDeparture = departureWindow !== undefined
   const [manualEnabled, setManualEnabled] = useState(false)
@@ -34,7 +34,7 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
   const scenario = followsDeparture ? departureWindow : manualWindow
   const [revision, setRevision] = useState(0)
   const [request, setRequest] = useState<{ key: string; data?: PedestrianLayer; error?: string }>()
-  const requestKey = [datasetId, scenario, revision, routeLayerIdentity].join(':')
+  const requestKey = [datasetId, scenario, revision, routeLayerIdentity, exposureVersion].join(':')
   const current = request?.key === requestKey ? request : undefined
   const changed = current?.data?.state === 'ready' && routeLayerIdentity !== undefined && current.data.identity !== routeLayerIdentity
   const data = enabled && !changed ? current?.data : undefined
@@ -44,7 +44,9 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
   useEffect(() => {
     if (!enabled || !scenario) return
     const active = new AbortController()
-    const endpoint = '/api/datasets/' + encodeURIComponent(datasetId) + '/study/pedestrian-exposure?scenario=' + scenario
+    const query = new URLSearchParams({ scenario })
+    if (exposureVersion) query.set('artifact_version', exposureVersion)
+    const endpoint = '/api/datasets/' + encodeURIComponent(datasetId) + '/study/pedestrian-exposure?' + query
     getJson<PedestrianLayer>(endpoint, active.signal)
       .then(response => {
         if (active.signal.aborted) return
@@ -58,7 +60,7 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
         if (!active.signal.aborted) setRequest({ key: requestKey, error: error.message })
       })
     return () => active.abort()
-  }, [datasetId, enabled, requestKey, scenario])
+  }, [datasetId, enabled, exposureVersion, requestKey, scenario])
 
   useEffect(() => {
     reconcile(owner, data?.layer.features ?? null, data?.identity)
@@ -106,7 +108,9 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
   return <>
     <label className="map-layer-choice"><input type="checkbox" checked={enabled} onChange={event => (followsDeparture ? setShowDeparture : setManualEnabled)(event.target.checked)} />Show outdoor pedestrian estimates</label>
     {enabled && <>
-      {followsDeparture ? <p className="layer-help">{scenario ? `Departure window ${pedestrianWindows.find(([key]) => key === scenario)?.[1]}` : 'Enter a valid departure time to show its exposure window.'}</p> : <div className="osm-selectors">
+      {followsDeparture ? <p className="layer-help">{scenario
+        ? `${exposureVersion ? 'Route exposure window' : 'Departure window'} ${pedestrianWindows.find(([key]) => key === scenario)?.[1]}`
+        : exposureVersion ? 'Select a route exposure window.' : 'Enter a valid departure time to show its exposure window.'}</p> : <div className="osm-selectors">
         <label>Pedestrian time window <select value={manualWindow} onChange={event => setManualWindow(event.target.value as PedestrianWindowId)}>
           {pedestrianWindows.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
@@ -125,7 +129,9 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
           <span><i style={{ background: unavailable }} />Unavailable</span>
         </div>
       </>}
-      <p className="layer-help">Resident walking estimate · MiD 2023 municipal estimates and Niedersachsen profiles · all survey days pooled. Times use Europe/Berlin. All windows share one colour scale.</p>
+      <p className="layer-help">{exposureVersion
+        ? `Route exposure artifact ${exposureVersion.slice(0, 8)}. Times use Europe/Berlin. All windows share one colour scale.`
+        : 'Resident walking estimate · MiD 2023 municipal estimates and Niedersachsen profiles · all survey days pooled. Times use Europe/Berlin. All windows share one colour scale.'}</p>
     </>}
   </>
 }

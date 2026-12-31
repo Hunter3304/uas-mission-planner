@@ -43,10 +43,9 @@ def pareto(routes):
     return result
 
 
-def edge_exposure(arc, entry_time, speed, windows, density):
-    """Integrate ordered pieces with exact half-open cyclic clock arithmetic."""
+def edge_window_slices(arc, entry_time, speed, windows):
+    """Split ordered cell pieces at exact, half-open time window boundaries."""
     cursor = entry_time
-    total = Fraction(0)
     for cell, length in arc.pieces:
         end = cursor + length / speed
         while cursor < end:
@@ -59,9 +58,19 @@ def edge_exposure(arc, entry_time, speed, windows, density):
             else:
                 raise ValueError("Clock is outside the configured windows.")
             next_clock = min(end, interval_end)
-            total += (next_clock - cursor) * speed * density[cell][key]
+            yield cell, key, cursor, next_clock
             cursor = next_clock
-    return total
+
+
+def edge_exposure(arc, entry_time, speed, windows, density):
+    """Integrate the same ordered slices used by the route report."""
+    return sum(
+        (
+            (end - start) * speed * density[cell][key]
+            for cell, key, start, end in edge_window_slices(arc, entry_time, speed, windows)
+        ),
+        Fraction(0),
+    )
 
 
 def reconstruct(label):

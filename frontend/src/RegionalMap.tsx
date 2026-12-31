@@ -12,6 +12,8 @@ import { MapSelectionProvider, SelectionOverlay } from './RegionalSelection'
 import { selectionFeatureId, useMapSelection, type MapSelection } from './mapSelection'
 import { asRecord } from './sourcePresentation'
 import type { PedestrianWindowId } from './pedestrianTime'
+import type { WindowCrossing } from './usePlanningRun'
+import { berlinDisplay } from './scenarioTime'
 
 export interface Site {
   id: string
@@ -72,10 +74,14 @@ function RegionalMapContent({
   layerState,
   pedestrianWindow,
   routeLayerIdentity,
+  exposureVersion,
+  windowCrossings,
 }: {
   datasetId: string
   pedestrianWindow?: PedestrianWindowId | null
   routeLayerIdentity?: string
+  exposureVersion?: string
+  windowCrossings?: WindowCrossing[]
   study: Study | null
   startId: string
   endId: string
@@ -191,11 +197,18 @@ function RegionalMapContent({
       interactive: false,
       style: { renderer, color: '#12664f', weight: 5 },
     }).addTo(readyMap)
+    const markers = L.layerGroup((windowCrossings ?? []).map(crossing => {
+      const [lon, lat] = crossing.position
+      return L.circleMarker([lat, lon], {
+        pane: 'regional-route', renderer, radius: 5, color: '#304ab2', fillOpacity: 1,
+      }).bindTooltip(`${berlinDisplay(crossing.at)} · ${crossing.from_window} → ${crossing.to_window}`)
+    })).addTo(readyMap)
     return () => {
+      markers.remove()
       route.remove()
       renderer.remove()
     }
-  }, [readyMap, visible.route, geometry])
+  }, [readyMap, visible.route, geometry, windowCrossings])
   function scenarioControls(source: LayerSource, decisions: readonly DecisionKey[]) {
     const enabled = decisions.some(key => layerVisibility[`${source}:${key}`])
     const count = decisions.reduce((total, key) => total + grouped[`${source}:${key}`].features.length, 0)
@@ -234,7 +247,7 @@ function RegionalMapContent({
             {scenarioControls('osm', ['blocked', 'unknown'])}
           </CollapsiblePanel>
           {study?.region_id === 'hannover-lehrte-5km' && <CollapsiblePanel className="map-layer-group" title="Outdoor pedestrians">
-            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} />}
+            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} exposureVersion={exposureVersion} />}
           </CollapsiblePanel>}
           <CollapsiblePanel className="map-layer-group" title="DIPUL restrictions">
             {scenarioControls('dipul', decisionKeys)}

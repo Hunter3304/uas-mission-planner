@@ -139,6 +139,7 @@ def prepare_demand(
     model="H0",
     demand_adjustment=None,
     walking_rates=None,
+    output_root=None,
 ):
     """Prepare and publish only H from the saved study inputs."""
     directory = Path(directory).resolve()
@@ -149,7 +150,7 @@ def prepare_demand(
     validate_rate_source(sae_data, walking_rates)
     if boundaries is None:
         raise ValueError("Municipal boundaries are required to prepare walking demand.")
-    root = data_root(environ.get("UAS_DATA_DIR") or directory.parent)
+    root = data_root(output_root or environ.get("UAS_DATA_DIR") or directory.parent)
     command = ()
     builtin_bindings = _h0_bindings() == _BUILTIN_H0_BINDINGS
     if builtin_bindings and (demand_adjustment is None or type(demand_adjustment) is ScaledDemand):

@@ -484,14 +484,26 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         finally:
             population_cost_slot.release()
 
+    from uas_planner.api.planning import router as planning_router
+
+    api.include_router(planning_router(root, dataset_path, restriction_scenario))
+
     @api.get("/api/datasets/{dataset_id}/study/pedestrian-exposure")
-    def regional_pedestrian_exposure(dataset_id: str, scenario: str):
+    def regional_pedestrian_exposure(
+        dataset_id: str, scenario: str, artifact_version: str | None = None
+    ):
         from uas_planner.acquisition.pedestrian import display_product
         from uas_planner.pedestrian.exposure.mit import WINDOWS
 
         if scenario not in WINDOWS:
             raise HTTPException(422, "Unknown pedestrian time window.")
         try:
+            if artifact_version is not None:
+                from uas_planner.api.planning import versioned_exposure_layer
+
+                return versioned_exposure_layer(
+                    root, dataset_path(dataset_id), artifact_version, scenario
+                )
             return display_product(dataset_path(dataset_id), scenario)
         except (ValueError, OSError, KeyError, TypeError) as exc:
             raise HTTPException(422, "Cannot read the prepared pedestrian layer.") from exc

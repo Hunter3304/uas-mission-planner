@@ -20,6 +20,9 @@ from uas_planner.core.full_horizon_graph import build_full_horizon_graph
 from uas_planner.core.geodata import checksum, read_json, signature, write_json
 from uas_planner.core.mid_profiles import window_metadata
 from uas_planner.core.pedestrian_routing import PedestrianRouteCost
+from uas_planner.flight.optimization import FlightDomain
+from uas_planner.planning.inputs import PlanningInputs
+from uas_planner.planning.workflow import PlanningWorkflow
 from uas_planner.storage.artifacts import bundle_reference
 from uas_planner.storage.flight_graph_bundle import (
     COMPLETE_ROUTE,
@@ -47,6 +50,10 @@ def artifacts(tmp_path, monkeypatch):
     study_manifest = {**template.manifest, "test_fixture": "WP1.4 synthetic regional inputs"}
     write_json(directory / "study.json", study_manifest)
     study_sha = checksum(directory / "study.json")
+    terrain = tmp_path / "synthetic-terrain"
+    terrain.mkdir()
+    terrain_manifest = {"fixture": "synthetic terrain"}
+    write_json(terrain / "terrain.json", terrain_manifest)
 
     active_records = []
 
@@ -59,7 +66,7 @@ def artifacts(tmp_path, monkeypatch):
         model.manifest = study_manifest
         model.provenance = {
             "study_signature": signature(study_manifest),
-            "terrain_signature": "synthetic-terrain-signature",
+            "terrain_signature": signature(terrain_manifest),
             "restrictions_rules_version": "synthetic-restrictions",
             "restriction_coverage": model.restriction_coverage,
             "scenario": config,
@@ -150,6 +157,7 @@ def artifacts(tmp_path, monkeypatch):
         "exposure": exposure,
         "snapshot": snapshot,
         "study": directory,
+        "terrain": terrain,
         "build": build,
         "records": active_records,
         "template": template,
@@ -236,6 +244,45 @@ def test_versioned_export_reload_and_exact_budget(artifacts, tmp_path):
         write_json(target / "expected-mission.json", receipt)
         (target / "acceptance-pin.txt").write_text(signature(receipt) + "\n")
         write_json(target / "prospective-result.json", outcome)
+
+
+def test_web_graph_registration_consumes_real_schema3_receipt(artifacts, tmp_path):
+    artifact = load_flight_artifact(artifacts["full"])
+    expected = expectations(artifact)
+    receipt = tmp_path / "accepted-mission.json"
+    write_json(receipt, expected)
+    inputs = PlanningInputs(tmp_path, artifacts["study"])
+    inputs.config["flight_graphs"] = [
+        {
+            "path": str(artifacts["full"].relative_to(tmp_path)),
+            "acceptance": receipt.name,
+            "acceptance_sha256": signature(expected),
+        }
+    ]
+    adapter = PlanningWorkflow(inputs, None, None)
+    domain = FlightDomain(artifacts["study"], artifacts["terrain"])
+    scenario = artifact.manifest["mission"]["assessments"][0]["constraint_provenance"]["scenario"]
+    mission = {
+        "start_id": "a",
+        "end_id": "b",
+        "planning_mode": "conservative",
+        "scenario": scenario,
+    }
+    path, approved, digest = adapter._accepted_graph(mission, domain)
+    result = replay.solve_saved_graph(
+        path,
+        artifacts["known"],
+        DEPARTURE,
+        30,
+        "600",
+        expected_mission=approved,
+        acceptance_sha256=digest,
+    )
+    assert result["modeled_constraint_coverage"]["verified"]
+    assert result["routes"][0]["geometry"]["type"] == "LineString"
+    mission["scenario"] = {**scenario, "agl_m": 120}
+    with pytest.raises(ValueError, match="No accepted flight graph"):
+        adapter._accepted_graph(mission, domain)
 
 
 def test_snapshot_route_and_unmarked_legacy_remain_distinct(artifacts, tmp_path):

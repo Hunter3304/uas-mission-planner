@@ -158,6 +158,73 @@ Saved vectors, terrain, planning and OFM work from local files. OFM uses no onli
 street tiles. Its **Download offline preview** exports a standalone HTML view
 that also works without running the backend.
 
+## Artifact-based pedestrian planning
+
+Select **Artifact-based pedestrian planning** in the Hannover regional panel.
+Use **Check available artifacts** to preview which steps can be reused, then
+submit the route. **Use existing artifacts** starts from the closest
+compatible E, D or reference A1. **Build from source** generates a separately
+versioned H0–B2, directed network and A1 before running the downstream stages.
+The source build uses the repository checkout and its WP1 network builder.
+
+The default reference is `A1_Hannover_K20_S50_directed_v1.zip` with version
+`81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212`.
+Place the verified archive in
+`<data-root>/.regional-planning/hannover-part1-v4/` or specify it in that
+directory's `inputs.json`. All registration paths are relative to the data
+root. The workflow discovers compatible Parquet artifact bundles by type
+and version in `<data-root>/.logbuch/artifacts/`. A compatible self-contained
+D or E can be used without installing its upstream A1 ZIP. The stored
+lineage must identify the fixed A1 and the configured full facility and
+M4 settings.
+
+For source builds, register the boundary data and release. The application
+uses the packaged H0–B2 rate CSV by default and validates any supplied rate
+CSV against the archived B2 identity. To score facilities directly from the
+reference A1, register its exact directed network bundle. A local
+replacement network is usable for a newly generated A1. It cannot provide
+attachment evidence for the original A1.
+
+Use this layout for the registration file.
+
+```json
+{
+  "reference_archive": ".regional-planning/hannover-part1-v4/A1_Hannover_K20_S50_directed_v1.zip",
+  "boundaries": "research/municipal-boundaries.gml",
+  "boundary_release": "Release ID from the boundary receipt",
+  "profiles": {
+    "E0-B2": {
+      "path": "research/B2_selected_v1.1/E0",
+      "manifest_sha256": "<approved E0 package manifest SHA-256>"
+    },
+    "E1-B2": {
+      "path": "research/B2_selected_v1.1/E1",
+      "manifest_sha256": "<approved E1 package manifest SHA-256>"
+    },
+    "E2-B2": {
+      "path": "research/B2_selected_v1.1/E2",
+      "manifest_sha256": "<approved E2 package manifest SHA-256>"
+    }
+  },
+  "flight_graphs": []
+}
+```
+
+The B2 package paths refer to the directories containing their manifests.
+The default E0 uses the packaged MiT data and needs no B2 timing package.
+For arrival-aware optimization, register each independently accepted schema
+3 graph with `path`, `acceptance` and `acceptance_sha256` under
+`flight_graphs`. Its mission and exposure screen must cover the selected
+inputs. For reference scoring, `walking_network` may point to a verified
+bundle directory. A missing input is reported by the planning preview.
+[Flight graph compatibility](flight-graph-interface.md).
+
+Run the local API with one server process for the planning queue. Completed
+stages survive a page reload or API restart. Retry an interrupted run to
+resume from its recorded artifacts. The GeoJSON export includes run and
+artifact identities and, for arrival-aware routes, window transition times
+and positions.
+
 ## Configuration and troubleshooting
 
 The backend reads `data/` by default. To use another location, set this in the
