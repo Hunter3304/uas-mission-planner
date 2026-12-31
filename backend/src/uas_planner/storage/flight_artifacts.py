@@ -2,8 +2,8 @@
 
 from shapely import LineString
 
-from uas_planner.core.flight_graph import edge_id as edge_id
-from uas_planner.core.flight_graph import nominal_flight_parameters, nominal_traversal
+from uas_planner.flight.flight_graph import edge_id as edge_id
+from uas_planner.flight.flight_graph import nominal_flight_parameters, nominal_traversal
 from uas_planner.storage.artifacts import (
     ParquetRows,
     bundle_reference,

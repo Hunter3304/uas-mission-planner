@@ -5,9 +5,9 @@ from math import fsum, isclose, isfinite
 
 import pyarrow.parquet as pq
 
-from uas_planner.acquisition.pedestrian_assignment import ORIGIN_FILE, load_assignment
-from uas_planner.acquisition.pedestrian_exposure import load_exposure
 from uas_planner.core.geodata import checksum, safe_file
+from uas_planner.pedestrian.artifacts.assignment import ORIGIN_FILE, load_assignment
+from uas_planner.pedestrian.artifacts.exposure import load_exposure
 from uas_planner.storage.provenance import read_manifest
 
 _ABS_TOL = 1e-9

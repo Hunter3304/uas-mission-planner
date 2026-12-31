@@ -7,8 +7,9 @@ from hashlib import sha256
 from math import hypot, isclose
 from pathlib import Path
 
-from uas_planner.core.flight_graph import edge_id
-from uas_planner.core.flight_interval import (
+from uas_planner.core.geodata import safe_file, signature, write_json
+from uas_planner.flight.flight_graph import edge_id
+from uas_planner.flight.flight_interval import (
     admissible_duration,
     interval_contains,
     measured_route_length,
@@ -17,8 +18,7 @@ from uas_planner.core.flight_interval import (
     route_interval,
     utc_instant,
 )
-from uas_planner.core.full_horizon_graph import evaluation_identity, restriction_evidence_identity
-from uas_planner.core.geodata import safe_file, signature, write_json
+from uas_planner.flight.full_horizon_graph import evaluation_identity, restriction_evidence_identity
 from uas_planner.storage.artifacts import publish_bundle, staging_directory
 from uas_planner.storage.logbook import code_version
 

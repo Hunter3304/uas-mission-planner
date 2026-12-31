@@ -9,6 +9,7 @@ from uas_planner.acquisition.pedestrian_assignment import prepare_assignment
 from uas_planner.acquisition.pedestrian_candidate_paths import prepare_candidates
 from uas_planner.cli import main
 from uas_planner.core import pedestrian_exposure as exposure
+from uas_planner.pedestrian.destinations import paths
 
 
 @pytest.mark.parametrize(
@@ -73,7 +74,7 @@ def test_directed_assignment_bypasses_legacy_snapper(monkeypatch):
     def forbidden(*args):
         pytest.fail("Directed assignment called the legacy surface snapper")
 
-    monkeypatch.setattr(exposure, "surface_node_snapper", forbidden)
+    monkeypatch.setattr(paths, "surface_node_snapper", forbidden)
     origin = (0, 0, "1", "0", "0")
     destination = (10, 0, "2", "0", "0")
     graph = nx.MultiDiGraph()

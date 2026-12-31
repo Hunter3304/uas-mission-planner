@@ -12,8 +12,8 @@ from shapely.strtree import STRtree
 
 from uas_planner.core.costs import RULES, analyze_feature
 from uas_planner.core.geodata import safe_file, signature
-from uas_planner.core.routing import RISK_VERSION
 from uas_planner.core.validation import nonnegative
+from uas_planner.flight.routing import RISK_VERSION
 from uas_planner.storage.dataset import load_dataset
 
 

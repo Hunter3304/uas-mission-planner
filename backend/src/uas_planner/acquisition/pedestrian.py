@@ -13,24 +13,8 @@ from pyproj import Transformer
 from shapely.geometry import mapping
 from shapely.ops import transform
 
-from uas_planner.acquisition.pedestrian_demand import harmonize_demand
-from uas_planner.acquisition.pedestrian_network import study_osm
-from uas_planner.core.exposure_provider import (
-    WindowProfile,
-    distance_decay_sensitivity,
-    exposure_windows,
-    mit_timing_sensitivity,
-)
 from uas_planner.core.geodata import checksum, read_json, safe_file, signature
-from uas_planner.core.mid_profiles import (
-    WINDOWS,
-    expected_minutes,
-    source_metadata,
-    window_metadata,
-)
-from uas_planner.core.pedestrian_demand import DemandAdjustment
 from uas_planner.core.pedestrian_exposure import (
-    ALTERNATE_DECAY_M,
     CANDIDATE_SELECTION_STRATEGY,
     DESTINATION_ATTRACTIVENESS_RULE,
     DESTINATION_LIMIT,
@@ -39,10 +23,25 @@ from uas_planner.core.pedestrian_exposure import (
     MODEL_VERSION,
     SNAP_LIMIT_M,
     WALK_LIMIT_M,
-    allocate,
     validate_destination_limit,
 )
 from uas_planner.core.population_costs import prepare_population_surface
+from uas_planner.pedestrian.demand.adjustment import DemandAdjustment
+from uas_planner.pedestrian.demand.estimation import harmonize_demand
+from uas_planner.pedestrian.exposure.legacy_spatial import ALTERNATE_DECAY_M, allocate
+from uas_planner.pedestrian.exposure.mit import (
+    WINDOWS,
+    expected_minutes,
+    source_metadata,
+    window_metadata,
+)
+from uas_planner.pedestrian.exposure.profiles import (
+    WindowProfile,
+    distance_decay_sensitivity,
+    exposure_windows,
+    mit_timing_sensitivity,
+)
+from uas_planner.pedestrian.network.inputs import study_osm
 
 MAX_BYTES = 50_000_000
 _PRODUCT_CACHE_SIZE = 2

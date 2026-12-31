@@ -4,7 +4,7 @@ from copy import deepcopy
 
 from shapely.geometry import LineString, shape
 
-from uas_planner.core.routing import connect_endpoints, constraint_checker
+from uas_planner.flight.routing import connect_endpoints, constraint_checker
 
 RESEARCH_ASSUMPTION = (
     "Research only: unresolved DIPUL time, height and scenario applicability and "

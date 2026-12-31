@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from uas_planner import __version__
 from uas_planner.core.geodata import signature
-from uas_planner.core.mid_profiles import departure_window
+from uas_planner.pedestrian.exposure.mit import departure_window
 
 IDENTIFIER_PATTERN = r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$"
 

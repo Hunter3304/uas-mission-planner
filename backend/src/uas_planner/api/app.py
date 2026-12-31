@@ -18,7 +18,7 @@ from uas_planner.core.area import dataset_area
 from uas_planner.core.costs import analyze_all_layers, analyze_collection
 from uas_planner.core.geodata import checksum, read_json, safe_file
 from uas_planner.core.osm_display import MAX_BYTES, MAX_FEATURES, DisplayStore, context, encode
-from uas_planner.core.routing import route_geojson
+from uas_planner.flight.routing import route_geojson
 from uas_planner.legacy.experiment import (
     inspect_location,
     load_experiment,
@@ -296,7 +296,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             if request.get("duration_mode", "explicit") not in {"explicit", "automatic"}:
                 raise ValueError("Unknown flight duration mode.")
             if automatic:
-                from uas_planner.core.flight_interval import provisional_scenario
+                from uas_planner.flight.flight_interval import provisional_scenario
 
                 original = scenario
                 endpoints = {
@@ -316,7 +316,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             )
             try:
                 if automatic:
-                    from uas_planner.core.flight_interval import seed_interval
+                    from uas_planner.flight.flight_interval import seed_interval
 
                     verified = seed_interval(
                         original,
@@ -353,7 +353,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         x_uas_experiment_id: str | None = Header(default=None, pattern=IDENTIFIER_PATTERN),
         x_uas_case_id: str | None = Header(default=None, pattern=IDENTIFIER_PATTERN),
     ):
-        from uas_planner.core.regional_routing import plan_regional_route
+        from uas_planner.flight.regional_routing import plan_regional_route
 
         allowed = {
             "scenario",
@@ -487,7 +487,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     @api.get("/api/datasets/{dataset_id}/study/pedestrian-exposure")
     def regional_pedestrian_exposure(dataset_id: str, scenario: str):
         from uas_planner.acquisition.pedestrian import display_product
-        from uas_planner.core.mid_profiles import WINDOWS
+        from uas_planner.pedestrian.exposure.mit import WINDOWS
 
         if scenario not in WINDOWS:
             raise HTTPException(422, "Unknown pedestrian time window.")

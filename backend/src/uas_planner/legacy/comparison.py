@@ -8,8 +8,8 @@ from statistics import mean, median
 from time import perf_counter
 from uuid import uuid4
 
-from uas_planner.core.routing import constraint_checker
 from uas_planner.core.validation import nonnegative
+from uas_planner.flight.routing import constraint_checker
 from uas_planner.legacy.grid import build_grid
 from uas_planner.legacy.planning import plan_saved_route
 from uas_planner.legacy.risk import prepare_risk_model

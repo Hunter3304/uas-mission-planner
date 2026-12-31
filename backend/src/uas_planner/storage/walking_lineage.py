@@ -5,14 +5,29 @@ from hashlib import sha256
 from json import dumps
 from math import isfinite
 
-from uas_planner.core.pedestrian_access import WP1_ENDPOINT_POLICY, WP1_POLICY
-from uas_planner.core.pedestrian_candidates import DEFAULT_SEED, candidate_parameters
-from uas_planner.core.pedestrian_exposure import DESTINATION_ATTRACTIVENESS_RULE, SNAP_LIMIT_M
+from uas_planner.pedestrian.destinations.paths import DESTINATION_ATTRACTIVENESS_RULE
+from uas_planner.pedestrian.destinations.selection import DEFAULT_SEED, candidate_parameters
+from uas_planner.pedestrian.network.access import WP1_ENDPOINT_POLICY, WP1_POLICY
+from uas_planner.pedestrian.network.attachments import SNAP_LIMIT_M
 
 NETWORK_CONTRACT = "wp3-walking-network-v1"
 A1_CONTRACT = "wp3-directed-a1-v1"
 NETWORK_TYPE = "pedestrian-walking-network"
-H0_BINDING_CHECK = "built-in-h0-v1"
+WALKING_NETWORK_LAYOUT = "pedestrian-network-v1"
+DESTINATION_LAYOUT = "pedestrian-destinations-v1"
+H0_BINDING_CHECK = "built-in-h0-v2"
+_H0_MODULES = {
+    "built-in-h0-v1": {
+        "acquisition/pedestrian_demand.py",
+        "acquisition/pedestrian_inputs.py",
+    },
+    H0_BINDING_CHECK: {
+        "pedestrian/artifacts/demand.py",
+        "pedestrian/demand/adjustment.py",
+        "pedestrian/demand/estimation.py",
+        "pedestrian/demand/inputs.py",
+    },
+}
 GRAPH_FILE = "walking_network.json"
 TOPOLOGY_FILE = "decoded_topology.json"
 VALIDATION_FILE = "validation.json"
@@ -129,6 +144,13 @@ def required_execution(record):
     producer, execution = record["producer"], record["execution"]
     code = "uas_planner/"
     scripts = "doc/experiments/iteration-027/"
+    layout = execution.get("walking_network_layout")
+    require(layout in (None, WALKING_NETWORK_LAYOUT), "unsupported walking network source layout")
+    relocated = layout == WALKING_NETWORK_LAYOUT
+    destination_layout = execution.get("destination_layout")
+    require(
+        destination_layout in (None, DESTINATION_LAYOUT), "unsupported destination source layout"
+    )
     required = {
         "build-wp1-walking-network": {
             scripts + item
@@ -136,29 +158,55 @@ def required_execution(record):
                 "v3/build_network.py",
                 "v3/source_topology.py",
                 "v3/facility_refs.py",
-                "v3/wp1_access.py",
                 "reconstruct.py",
                 "v2/reconstruct.py",
             )
         }
-        | {code + "core/pedestrian_access.py"},
-        "study-pedestrian-candidates": {
-            code + item
-            for item in (
-                "acquisition/pedestrian_candidate_paths.py",
-                "acquisition/pedestrian_directed.py",
-                "core/pedestrian_exposure.py",
-                "core/pedestrian_candidates.py",
-            )
-        },
-        "study-pedestrian-demand": {
-            code + "acquisition/pedestrian_demand.py",
-            code + "acquisition/pedestrian_inputs.py",
-            code + "core/population_costs.py",
-        },
+        | (
+            {
+                code + "pedestrian/network/access.py",
+                code + "pedestrian/network/directed.py",
+                code + "pedestrian/network/physical.py",
+            }
+            if relocated
+            else {code + "core/pedestrian_access.py", scripts + "v3/wp1_access.py"}
+        ),
+        "study-pedestrian-candidates": {code + "core/pedestrian_exposure.py"}
+        | (
+            {
+                code + "pedestrian/artifacts/candidates.py",
+                code + "pedestrian/destinations/candidates.py",
+                code + "pedestrian/destinations/paths.py",
+                code + "pedestrian/destinations/selection.py",
+                code + "pedestrian/destinations/weights.py",
+            }
+            if destination_layout == DESTINATION_LAYOUT
+            else {
+                code + "acquisition/pedestrian_candidate_paths.py",
+                code + "core/pedestrian_candidates.py",
+            }
+        )
+        | (
+            {
+                code + "pedestrian/artifacts/network.py",
+                code + "pedestrian/network/access.py",
+                code + "pedestrian/network/attachments.py",
+                code + "pedestrian/network/directed.py",
+                code + "pedestrian/network/inputs.py",
+            }
+            if relocated
+            else {code + "acquisition/pedestrian_directed.py"}
+        ),
     }
+    stage = record["stage"]
+    if stage == "study-pedestrian-demand":
+        modules = _H0_MODULES.get(execution.get("h0_bindings"))
+        require(modules is not None, "H0 built-in producer binding check is missing")
+        required_modules = {code + path for path in modules | {"core/population_costs.py"}}
+    else:
+        required_modules = required[stage]
     require(
-        required[record["stage"]] <= producer.get("loaded_modules", {}).keys(),
+        required_modules <= producer.get("loaded_modules", {}).keys(),
         "required loaded producer modules are missing",
     )
     commit = producer.get("git_commit")
@@ -258,10 +306,6 @@ def validate_h(item, source_study, parse_manifest):
         "H0 source receipts or producer identity are incomplete or inconsistent",
     )
     required_execution(record)
-    require(
-        record["execution"].get("h0_bindings") == H0_BINDING_CHECK,
-        "H0 built-in producer binding check is missing",
-    )
     demand_params = settings["model_history"][-1]["parameters"]
     adjustment = demand_params.get("demand_adjustment")
     factor = (

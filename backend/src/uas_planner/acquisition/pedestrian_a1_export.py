@@ -7,8 +7,8 @@ from shutil import copyfile
 import pyarrow as pa
 
 from uas_planner.acquisition.pedestrian_artifacts import CELLS, validate_segment_tables
-from uas_planner.acquisition.pedestrian_demand import load_demand
-from uas_planner.acquisition.pedestrian_exposure import PATH_SCORE_STORAGE, load_exposure
+from uas_planner.pedestrian.artifacts.demand import load_demand
+from uas_planner.pedestrian.artifacts.exposure import PATH_SCORE_STORAGE, load_exposure
 from uas_planner.storage.artifacts import (
     publish_bundle,
     staging_directory,

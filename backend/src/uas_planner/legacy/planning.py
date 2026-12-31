@@ -2,8 +2,8 @@
 
 from time import perf_counter
 
-from uas_planner.core.routing import plan_route, route_context
 from uas_planner.core.validation import nonnegative
+from uas_planner.flight.routing import plan_route, route_context
 from uas_planner.legacy.grid import build_grid
 from uas_planner.legacy.research import (
     RESEARCH_ASSUMPTION,
@@ -15,7 +15,7 @@ from uas_planner.legacy.risk import RiskModel, prepare_risk_model
 
 
 def plan_saved_route(directory, manifest, *, random_seed=None, **controls):
-    from uas_planner.core import abitstar_seed
+    from uas_planner.flight import abitstar_seed
 
     algorithm = controls.get("algorithm", "astar")
     with abitstar_seed.request_seed(algorithm, random_seed):
@@ -131,7 +131,7 @@ def _plan_saved_route(
                 else "Building-risk support unassessed; inspect missing scores and supply an explicit background score for unassessed space."
             )
     elif algorithm == "abitstar":
-        from uas_planner.core.abitstar import plan_abitstar
+        from uas_planner.flight.abitstar import plan_abitstar
 
         options = {"time_budget_s": time_budget_s}
         if cancel is not None:

@@ -2,24 +2,22 @@
 
 import argparse
 import json
-import re
 import sys
-from collections import Counter, defaultdict
-from decimal import Decimal
+from collections import Counter
 from importlib import import_module
-from itertools import product
 from pathlib import Path
 
 import facility_refs
 import networkx as nx
 import source_topology
 import wp1_access
-from uas_planner.acquisition.pedestrian_directed import (
+from uas_planner.core.geodata import checksum, safe_file
+from uas_planner.pedestrian.network import access as pedestrian_access
+from uas_planner.pedestrian.network import directed
+from uas_planner.pedestrian.network.directed import (
     decode_walking_graph,
     validate_graph_topology,
 )
-from uas_planner.core import pedestrian_access
-from uas_planner.core.geodata import checksum, safe_file
 from uas_planner.storage.artifacts import staging_directory
 from uas_planner.storage.provenance import artifact_run, file_evidence
 from uas_planner.storage.walking_execution import callable_bindings, remember_source
@@ -29,6 +27,7 @@ from uas_planner.storage.walking_lineage import (
     NETWORK_TYPE,
     TOPOLOGY_FILE,
     VALIDATION_FILE,
+    WALKING_NETWORK_LAYOUT,
     replay_command,
 )
 
@@ -44,194 +43,20 @@ POLICY = "f11-public-pedestrian-v3"
 V1_BUILDER = V2_SCRIPTS.parent / "reconstruct.py"
 
 
-def incline_direction(value, *, wp1):
-    if value in ("up", "down"):
-        return value
-    if wp1 and value and re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?[%°]", value):
-        slope = Decimal(value[:-1])
-        if slope:
-            return "up" if slope > 0 else "down"
-    return None
-
-
-def vertical_way(tags, *, wp1=False):
-    connector = (
-        pedestrian_access.vertical_connector(tags)
-        if wp1
-        else tags.get("highway") == "steps" or tags.get("ramp") == "yes"
-    )
-    return ";" in tags.get("level", "") and connector
-
-
-def endpoint_floor(node, refs, tags, node_tags, *, wp1=False):
-    """Infer a landing only at an endpoint, with consistent source evidence."""
-    values = v2.floors(tags.get("level"))
-    if not values or refs[0] == refs[-1] or int(node) not in (refs[0], refs[-1]):
-        return None
-    if wp1 and refs.count(int(node)) != 1:
-        return None
-    explicit = v2.floors(node_tags.get("level"))
-    inferred = None
-    incline = incline_direction(tags.get("incline"), wp1=wp1)
-    if len(values) == 2 and max(values) - min(values) == 1 and incline is not None:
-        upper = (int(node) == refs[-1]) == (incline == "up")
-        inferred = max(values) if upper else min(values)
-    if node_tags.get("level") is not None:
-        if not explicit or len(explicit) != 1 or not explicit <= values:
-            return None
-        floor = next(iter(explicit))
-        return floor if inferred is None or inferred == floor else None
-    return inferred
-
-
 def approach_floor(state, ways, nodes, *, wp1=False):
-    node, raw, _, way = state[:4]
-    refs, tags = ways[way]
-    if vertical_way(tags, wp1=wp1):
-        return endpoint_floor(node, refs, tags, nodes[node][2], wp1=wp1)
-    return ordinary_floor(raw, nodes[node][2])
-
-
-def ordinary_floor(raw, node_tags):
-    values = v2.floors(raw)
-    tag = node_tags.get("level")
-    if tag is not None:
-        explicit = v2.floors(tag)
-        if not explicit or len(explicit) != 1 or (values is not None and not explicit <= values):
-            return None
-        return next(iter(explicit))
-    return next(iter(values)) if values and len(values) == 1 else None
-
-
-def movement(left, right, ways, nodes, portals, *, wp1=False):
-    a_way, b_way = left[3], right[3]
-    vertical = tuple(vertical_way(ways[way][1], wp1=wp1) for way in (a_way, b_way))
-    if a_way == b_way:
-        return v2.decision(left, right, ways, portals)
-    if not any(vertical):
-        if (
-            wp1
-            and "level" in nodes[left[0]][2]
-            and any(approach_floor(state, ways, nodes, wp1=True) is None for state in (left, right))
-        ):
-            return "review_conflicting_node_floor"
-        return v2.decision(left, right, ways, portals)
-    a, b = (approach_floor(state, ways, nodes, wp1=wp1) for state in (left, right))
-    if a is None or b is None:
-        return "review_unresolved_landing"
-    if a != b:
-        return "blocked_different_landings"
-    if left[2] != right[2]:
-        if (left[:3], right[:3]) in portals:
-            return "retained_v1_portal"
-        return "review_different_layer"
-    if all(vertical):
-        return "same_vertical_landing"
-    return "matched_vertical_landing" if wp1 else "incline_supported_stair_landing"
-
-
-def attachment_floor(state, way, ways, nodes, incident_ways):
-    """Retain a source-supported floor for each endpoint approach."""
-    node, raw, layer = state
-    floor = approach_floor((*state, way), ways, nodes, wp1=True)
-    if floor is not None:
-        return str(floor.normalize()) if floor else "0"
-    if (
-        not raw
-        and layer == "0"
-        and "level" not in nodes[node][2]
-        and all(
-            ways[other][1].get("indoor") in pedestrian_access.INACTIVE for other in incident_ways
-        )
-    ):
-        return "0"
-    return None
+    return directed.approach_floor(state, ways, nodes, policy=v2, wp1=wp1)
 
 
 def build(v1):
     """Build the historical v3 comparison graph and movement ledger."""
-    return build_movements(v1, v1["graph"])
+    return directed.build_movements(v1, v1["graph"], policy=v2)
 
 
 def build_wp1(v1):
     """Reevaluate original source tags before building physical arcs and movements."""
     physical_graph, access = wp1_access.rebuild_physical(v1, v1_builder_path=V1_BUILDER)
-    graph, movements = build_movements(v1, physical_graph, wp1=True)
+    graph, movements = directed.build_movements(v1, physical_graph, policy=v2, wp1=True)
     return graph, movements, access
-
-
-def build_movements(v1, physical_graph, *, wp1=False):
-    states = {tuple(row["id"]): row for row in physical_graph["nodes"]}
-    split = {node for node, count in Counter(state[0] for state in states).items() if count > 1}
-    ways, nodes = v1["source_ways"], v1["source_nodes"]
-    physical = [edge for edge in physical_graph["edges"] if "way" in edge]
-    incident = defaultdict(set)
-    vertical = {way for way, (_, tags) in ways.items() if vertical_way(tags, wp1=wp1)}
-    for edge in physical:
-        incident[edge["source"][0]].add(edge["way"])
-        incident[edge["target"][0]].add(edge["way"])
-    split.update(
-        node
-        for node, incident_ways in incident.items()
-        if len(incident_ways) > 1
-        and (
-            incident_ways & vertical
-            or wp1
-            and "level" in nodes[node][2]
-            and any(
-                ordinary_floor(ways[way][1].get("level"), nodes[node][2]) is None
-                for way in incident_ways
-            )
-        )
-    )
-    portals = {
-        (tuple(edge["source"]), tuple(edge["target"]))
-        for edge in physical_graph["edges"]
-        if "transfer" in edge
-    }
-    incoming, outgoing = defaultdict(set), defaultdict(set)
-    graph = nx.MultiDiGraph()
-    for edge in physical:
-        original_a, original_b = tuple(edge["source"]), tuple(edge["target"])
-        way = edge["way"]
-        endpoints = []
-        for state, direction, inventory in (
-            (original_a, "out", outgoing),
-            (original_b, "in", incoming),
-        ):
-            key = state
-            if state[0] in split:
-                key = (*state, way, direction)
-                inventory[state[0]].add(key)
-            if key not in graph:
-                attrs = {axis: states[state][axis] for axis in ("x", "y")}
-                if len(key) == 5 and way in vertical:
-                    floor = approach_floor(key, ways, nodes, wp1=wp1)
-                    attrs["landing_floor"] = None if floor is None else str(floor)
-                if wp1:
-                    attrs["endpoint_floor"] = attachment_floor(
-                        state,
-                        way,
-                        ways,
-                        nodes,
-                        {way} if len(key) == 5 else incident[state[0]],
-                    )
-                graph.add_node(key, **attrs)
-            endpoints.append(key)
-        attrs = {
-            key: value for key, value in edge.items() if key not in {"key", "source", "target"}
-        }
-        graph.add_edge(*endpoints, key=edge["key"], **attrs)
-
-    ledger = []
-    for node in sorted(split, key=int):
-        for a, b in product(sorted(incoming[node]), sorted(outgoing[node])):
-            reason = movement(a, b, ways, nodes, portals, wp1=wp1)
-            allowed = not reason.startswith(("review_", "blocked_"))
-            ledger.append((a, b, reason, allowed))
-            if allowed:
-                graph.add_edge(a, b, key="movement", length=0.0, transfer=reason)
-    return graph, ledger
 
 
 def write_payload(path, payload):
@@ -247,7 +72,9 @@ def _network_bindings():
         source_topology.decode_ways,
         build_wp1,
         wp1_access.rebuild_physical,
-        build_movements,
+        directed.build_movements,
+        v2.floors,
+        v2.decision,
         validate_graph_topology,
         decode_walking_graph,
     )
@@ -265,7 +92,6 @@ def prospective_network(study, output_root):
         Path(__file__),
         Path(v2.__file__),
         V1_BUILDER,
-        Path(wp1_access.__file__),
         Path(source_topology.__file__),
         Path(facility_refs.__file__),
     )
@@ -277,6 +103,7 @@ def prospective_network(study, output_root):
         command=command,
         source_paths=producer_sources,
     ) as run:
+        run.execution["walking_network_layout"] = WALKING_NETWORK_LAYOUT
         study_path = safe_file(study, "study.json")
         study_input = file_evidence("study", study_path)
         manifest = json.loads(study_path.read_bytes())
