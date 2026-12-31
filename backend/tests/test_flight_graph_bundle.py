@@ -268,7 +268,7 @@ def test_web_graph_registration_consumes_real_schema3_receipt(artifacts, tmp_pat
         "planning_mode": "conservative",
         "scenario": scenario,
     }
-    path, approved, digest = adapter._accepted_graph(mission, domain)
+    path, approved, digest = adapter._accepted_graph(mission, domain, artifacts["known"].name)
     result = replay.solve_saved_graph(
         path,
         artifacts["known"],
@@ -280,6 +280,11 @@ def test_web_graph_registration_consumes_real_schema3_receipt(artifacts, tmp_pat
     )
     assert result["modeled_constraint_coverage"]["verified"]
     assert result["routes"][0]["geometry"]["type"] == "LineString"
+    with pytest.raises(ValueError, match="exposure version"):
+        adapter._accepted_graph(mission, domain, "f" * 64)
+    mission["scenario"] = {**scenario, "research_geometry": "derived"}
+    with pytest.raises(ValueError, match="No accepted flight graph"):
+        adapter._accepted_graph(mission, domain)
     mission["scenario"] = {**scenario, "agl_m": 120}
     with pytest.raises(ValueError, match="No accepted flight graph"):
         adapter._accepted_graph(mission, domain)

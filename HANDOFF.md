@@ -8,12 +8,15 @@
   Hannover directed A1, full facility attractiveness and M4. [Issue #187](https://github.com/Hunter3304/uas-mission-planner/issues/187)
   is assigned to the Iteration 31 milestone. The integration branch is
   `iteration/031` and implementation is on `feature/187-regional-planning-artifacts`.
+  [Draft PR #188](https://github.com/Hunter3304/uas-mission-planner/pull/188) targets the integration branch.
 - The artifact planning panel supports reuse, source preparation, resumable
   runs, explicit E versions, O0 and qualified arrival-aware search. The
   arrival-aware result reports within-edge window transition times and
   positions from the same slicing function used by search.
 - The reference archive and three B2 profiles are registered locally and
-  their identities were verified. Direct facility rescoring of the reference
+  their identities were verified. A local directed A1 replay produced all
+  four E versions from the same facility-based M4 assignment and an O0
+  Hannover route. Direct facility rescoring of the reference
   still requires its original directed network `1f43ec1c…` or compatible
   downstream artifacts. No independently accepted Hannover arrival-aware
   mission is registered locally.

@@ -26,11 +26,13 @@
 | Directed score integration | A compact directed study produced A1, positive full facility scores, a conserving M4 assignment and a verified E output. All 28 existing WP1 A1 tests passed in isolation. |
 | Source orchestration | The web worker built H, network, A1, facility scores, M4 and E from a compact study, persisted each checkpoint and dispatched O0. The optimizer was substituted only at the API boundary for this test. |
 | Real Hannover route | Reused local directed A1 `36c5ac55…` and its matching network `b9ff681d…`. Facility scoring covered all 12,134 selected destinations. M4 assigned 425,926.7364 daily trips and recorded 19,090.3835 unassigned. MiT E0 `ca84b4f8…` and O0 A* produced a 3,999.7467 m route with 2,122.6974 m of normalized exposure. |
+| Real Hannover exposure | The same M4 assignment `fdb21bd3…` also produced E0-B2 `dcadbff1…`, E1-B2 `afa491f2…` and E2-B2 `d2666f80…`, each with 18,574 cells. |
 | Reuse and retry | A web planning test reused E with embedded matching lineage while upstream bundles were absent, captured a failed O0 dispatch, then resumed and exported the run. |
 | Within-edge scoring | A 3,600 m fixture crossing 16:00 gives 900 m and 2,700 m in the respective windows. The test checks the exact score, edge-endpoint behavior, the search preferring a different route under traversal costs, and the reported transition. |
-| Flight graph adapter | Registered a schema 3 synthetic graph with its pinned acceptance receipt and ran prospective replay through the web adapter's selected graph. A changed AGL was rejected. |
-| Backend | The complete suite passed 725 tests with one skip. Later focused checks also passed for source orchestration, the pinned exposure layer, precise window splitting and graph registration. |
+| Flight graph adapter | Registered a schema 3 synthetic graph with its pinned acceptance receipt and ran prospective replay through the web adapter's selected graph. Changed flight assumptions and an unscreened E version were rejected. |
+| Backend | The complete suite passed 725 tests with one skip. Later focused checks covered source orchestration and the pinned exposure layer. The final flight-graph, planning API and arrival-aware regression passed all 39 tests. |
 | Frontend | Production build and ESLint passed. Chrome passed 70 browser regressions, 14 real-stack smoke tests and a final 12-case check for regional planning, map exposure and ETA. |
+| Local Hannover browser and API | Verified the four enabled E choices, MiT default, the exact-network prerequisite for reference reuse and an unblocked source-build preview against locally registered inputs. |
 
 ## Data-dependent verification
 

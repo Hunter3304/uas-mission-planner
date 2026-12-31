@@ -22,6 +22,7 @@ from uas_planner.pedestrian.destinations.candidates import prepare_candidates
 from uas_planner.pedestrian.destinations.weighting import weight_candidates
 from uas_planner.pedestrian.exposure.estimation import prepare_exposure
 from uas_planner.planning.inputs import E_MODELS, PROJECT, REFERENCE_A1, rate_tables
+from uas_planner.storage.flight_graph_bundle import load_flight_artifact
 from uas_planner.storage.provenance import verify_artifact
 from uas_planner.storage.walking_lineage import NETWORK_TYPE
 
@@ -34,6 +35,31 @@ COLLECTIONS = {
     "E": EXPOSURES,
 }
 B2_RATES = "c7c3353dae5d0d24662791b9e000683dc66075d3e3bbfc1504c0ed622b896deb"
+SCENARIO_DEFAULTS = {
+    "timezone": "Europe/Berlin",
+    "clearance_m": 0,
+    "vertical_clearance_m": 0,
+    "vertical_reference_policy": "source",
+    "nhn_msl_offset_m": 0,
+    "nhn_msl_uncertainty_m": 0,
+    "building_unknown_height": "unresolved",
+    "research_geometry": "original",
+    "research_geometry_buffer_m": 20,
+    "zone_assessments": {},
+    "restriction_notices": [],
+    "max_source_age_days": 7,
+}
+
+
+def assessment_assumptions(scenario):
+    return {
+        **SCENARIO_DEFAULTS,
+        **{
+            key: value
+            for key, value in scenario.items()
+            if key not in {"mission_start", "mission_end"}
+        },
+    }
 
 
 class PlanningWorkflow:
@@ -75,10 +101,9 @@ class PlanningWorkflow:
         solver = options.pop("algorithm", "astar")
         return domain, options, solver
 
-    def _accepted_graph(self, mission, domain):
+    def _accepted_graph(self, mission, domain, exposure_version=None):
         scenario = mission["scenario"]
         departure = utc_instant(scenario["mission_start"])
-        projected = ("agl_m", "clearance_m", "vertical_clearance_m", "timezone")
         for graph in self.inputs.config.get("flight_graphs", ()):
             path = self.inputs.local(graph["path"])
             acceptance = self.inputs.local(graph["acceptance"])
@@ -123,21 +148,20 @@ class PlanningWorkflow:
             ]
             if not matching:
                 continue
-            recorded = matching[0]
-            if any(recorded.get(name) != scenario.get(name) for name in projected):
+            if assessment_assumptions(matching[0]) != assessment_assumptions(scenario):
                 continue
-            if any(
-                recorded.get(name, default) != scenario.get(name, default)
-                for name, default in (
-                    ("zone_assessments", {}),
-                    ("restriction_notices", []),
-                    ("restriction_profile", None),
-                )
-            ):
-                continue
+            if exposure_version:
+                screened = load_flight_artifact(path).receipt.get("exposure") or {}
+                if not any(
+                    receipt["artifact_version"] == exposure_version
+                    for receipt in screened.get("scorer_provenance", {}).values()
+                ):
+                    continue
             return path, expected, graph["acceptance_sha256"]
+        suffix = " and exposure version." if exposure_version else "."
         raise ValueError(
-            "No accepted flight graph matches this departure, endpoints and flight settings."
+            "No accepted flight graph matches this departure, endpoints and flight settings"
+            + suffix
         )
 
     def preview(self, request):
@@ -163,7 +187,7 @@ class PlanningWorkflow:
         try:
             domain, mission, _ = self._flight_inputs(request)
             if request["approach"] == "arrival-aware":
-                self._accepted_graph(mission, domain)
+                self._accepted_graph(mission, domain, artifacts.get("E"))
         except (ValueError, KeyError, OSError) as exc:
             problems.append(str(exc))
         return {"artifacts": artifacts, "problems": problems, "reference_a1": REFERENCE_A1}
@@ -337,7 +361,9 @@ class PlanningWorkflow:
             result = optimize_routes(exposure, domain, mission, solver=solver)
             stage = {"artifact_version": save_optimization(result, self.inputs.logbook).name}
         else:
-            graph, expected, digest = self._accepted_graph(mission, domain)
+            graph, expected, digest = self._accepted_graph(
+                mission, domain, exposure.manifest["version"]
+            )
             scenario = mission["scenario"]
             result = solve_saved_graph(
                 graph,

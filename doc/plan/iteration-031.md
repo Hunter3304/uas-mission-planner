@@ -1,6 +1,6 @@
 # Iteration 031 — Regional planning with H–D–E–O artifacts
 
-Status: proposed implementation plan.
+Status: feature implementation in review.
 
 ## Goal and scope
 
