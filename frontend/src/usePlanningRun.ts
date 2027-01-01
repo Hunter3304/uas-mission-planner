@@ -30,6 +30,9 @@ interface PlanningResult {
   pedestrian_exposure?: { window: { id: PedestrianWindowId }; layer_identity: string }
   routes?: RouteAlternative[]
   complete?: boolean
+  graph_version?: string
+  exposure_version?: string
+  independent_mission_acceptance?: boolean
   timing?: FlightTiming
   departure?: string
   speed_m_s?: number
@@ -46,6 +49,7 @@ interface RunOptions {
 export interface Preview {
   artifacts: Record<string, string>
   problems: string[]
+  flight_graph?: { action: 'reuse' | 'prepare' | 'screen'; interval: FlightInterval; windows: PedestrianWindowId[] } | null
 }
 export interface PlanningRun {
   id: string

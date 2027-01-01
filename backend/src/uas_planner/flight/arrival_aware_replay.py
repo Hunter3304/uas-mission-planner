@@ -14,7 +14,10 @@ from shapely.geometry import LineString
 from shapely.ops import transform
 
 from uas_planner.core.geodata import safe_file
-from uas_planner.flight.flight_graph_compatibility import verify_graph_mission
+from uas_planner.flight.flight_graph_compatibility import (
+    verify_generated_graph_mission,
+    verify_graph_mission,
+)
 from uas_planner.flight.flight_interval import stored_rational
 from uas_planner.legacy.yao_o.arrival_aware import Arc, edge_window_slices
 from uas_planner.legacy.yao_o.arrival_aware import search as reference_search
@@ -238,9 +241,43 @@ def solve_saved_graph(
         study = manifest["mission"]["source_identities"]["study_manifest_sha256"]
 
     bundle = load_exposure(exposure_directory, study_sha256=study)
+    return _search_verified_graph(
+        artifact, bundle, instant, speed, budget, constraint_coverage, mode, method, label_limit
+    )
+
+
+def solve_generated_graph(
+    artifact, bundle, departure, speed_m_s, distance_budget_m, *, label_limit
+):
+    """Run local research on a server-generated, validated and screened graph."""
+    speed, budget = stored_rational(speed_m_s), stored_rational(distance_budget_m)
+    if speed <= 0 or budget <= 0 or label_limit < 1:
+        raise ValueError("Require positive speed, distance budget and label limit.")
+    coverage = verify_generated_graph_mission(artifact, departure, speed, budget)
+    study = artifact.manifest["mission"]["source_identities"]["study_manifest_sha256"]
+    if bundle.manifest["provenance"]["study_sha256"] != study:
+        raise ValueError("The generated graph and E bundle belong to different studies.")
+    result = _search_verified_graph(
+        artifact,
+        bundle,
+        datetime.fromisoformat(departure),
+        speed,
+        budget,
+        coverage,
+        "local_research",
+        "monotone",
+        label_limit,
+    )
+    return {**result, "independent_mission_acceptance": False}
+
+
+def _search_verified_graph(
+    artifact, bundle, instant, speed, budget, constraint_coverage, mode, method, label_limit
+):
+    manifest = artifact.manifest
     timezone = ZoneInfo(bundle.manifest["provenance"]["timezone"])
     local = instant.astimezone(timezone)
-    if mode == "prospective":
+    if mode != "legacy":
         arrival = datetime.fromisoformat(constraint_coverage["required_interval"]["mission_end"])
         if local.utcoffset() != arrival.astimezone(timezone).utcoffset():
             raise ValueError("Prospective arrival-aware search does not support a DST transition.")
@@ -265,7 +302,7 @@ def solve_saved_graph(
     gate = applicability(graph, clock, speed, WINDOWS, density, budget, contract)
     if gate["invalid_cell_windows"]:
         raise ValueError("Exposure values are unavailable in the requested flight horizon.")
-    if mode == "prospective":
+    if mode != "legacy":
         exposure = artifact.receipt["exposure"]
         recorded_windows = {
             entry["window"]["id"]

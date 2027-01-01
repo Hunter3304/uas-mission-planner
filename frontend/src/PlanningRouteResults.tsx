@@ -8,7 +8,14 @@ const stages: Record<string, string> = {
   attractiveness: 'Facility attractiveness',
   D: 'M4 assignment',
   E: 'Pedestrian exposure',
+  A2: 'Flight graph assessment',
+  screen: 'Flight graph exposure screening',
   O: 'Flight optimization',
+}
+const graphActions = {
+  reuse: 'Compatible flight graph available.',
+  prepare: 'Prepare a flight graph for this mission.',
+  screen: 'Reuse the physical graph and prepare its E screen.',
 }
 
 export function PlanningRunProgress({ run, preview, failure, onRetry }: {
@@ -17,6 +24,10 @@ export function PlanningRunProgress({ run, preview, failure, onRetry }: {
   return <>
     {failure && <p role="alert">{failure}</p>}
     {preview?.problems.map(problem => <p role="alert" key={problem}>{problem}</p>)}
+    {preview?.flight_graph && !run && <p>
+      {graphActions[preview.flight_graph.action]}
+      {' '}Assessment through {berlinDisplay(preview.flight_graph.interval.mission_end)} · Exposure windows {preview.flight_graph.windows.join(', ')}
+    </p>}
     {preview && !run && Object.keys(preview.artifacts).length > 0 &&
       <p>Reusable stages: {Object.keys(preview.artifacts).map(stage => stages[stage]).join(', ')}</p>}
     {preview && !run && !preview.problems.length && !Object.keys(preview.artifacts).length &&
@@ -43,6 +54,11 @@ export default function PlanningRouteResults({ run, routeIndex, onRoute, exportU
   return <section aria-label="Artifact planning result">
     {result.routes ? <>
       <p>{result.routes.length} route alternatives · {result.complete ? 'Search complete' : 'Search limit reached'}</p>
+      {result.independent_mission_acceptance !== undefined && <p>
+        {result.independent_mission_acceptance ? 'Independently accepted mission' : 'Local research assessment · independent acceptance pending'}
+        {result.graph_version && <> · Graph <code title={result.graph_version}>{result.graph_version.slice(0, 8)}</code></>}
+        {result.exposure_version && <> · E <code title={result.exposure_version}>{result.exposure_version.slice(0, 8)}</code></>}
+      </p>}
       {result.routes.length > 0 && <label>Route alternative<select value={routeIndex} onChange={event => onRoute(Number(event.target.value))}>
         {result.routes.map((route, index) => <option value={index} key={index}>
           {route.distance_m.toFixed(1)} m · exposure {route.exposure_people_m_per_km2.toFixed(2)} people·m/km²

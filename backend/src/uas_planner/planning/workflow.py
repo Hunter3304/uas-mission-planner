@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 
 from uas_planner.core.geodata import checksum, read_json, signature
-from uas_planner.flight.arrival_aware_replay import solve_saved_graph
-from uas_planner.flight.flight_interval import utc_instant
+from uas_planner.flight.arrival_aware_replay import solve_generated_graph, solve_saved_graph
+from uas_planner.flight.flight_graph_compatibility import verify_graph_mission
+from uas_planner.flight.flight_interval import stored_rational, utc_instant
 from uas_planner.flight.optimization import FlightDomain, optimize_routes, save_optimization
 from uas_planner.flight.routing import route_geojson
 from uas_planner.pedestrian.artifacts.assignment import COLLECTION as ASSIGNMENTS
@@ -22,6 +23,11 @@ from uas_planner.pedestrian.destinations.candidates import prepare_candidates
 from uas_planner.pedestrian.destinations.weighting import weight_candidates
 from uas_planner.pedestrian.exposure.estimation import prepare_exposure
 from uas_planner.planning.inputs import E_MODELS, PROJECT, REFERENCE_A1, rate_tables
+from uas_planner.planning.mission_graph import (
+    assessment_horizon,
+    graph_preparation_action,
+    prepare_mission_graph,
+)
 from uas_planner.storage.flight_graph_bundle import load_flight_artifact
 from uas_planner.storage.provenance import verify_artifact
 from uas_planner.storage.walking_lineage import NETWORK_TYPE
@@ -101,7 +107,7 @@ class PlanningWorkflow:
         solver = options.pop("algorithm", "astar")
         return domain, options, solver
 
-    def _accepted_graph(self, mission, domain, exposure_version=None):
+    def _accepted_graph(self, mission, domain, exposure_version=None, distance_budget=None):
         scenario = mission["scenario"]
         departure = utc_instant(scenario["mission_start"])
         for graph in self.inputs.config.get("flight_graphs", ()):
@@ -150,12 +156,35 @@ class PlanningWorkflow:
                 continue
             if assessment_assumptions(matching[0]) != assessment_assumptions(scenario):
                 continue
-            if exposure_version:
-                screened = load_flight_artifact(path).receipt.get("exposure") or {}
-                if not any(
-                    receipt["artifact_version"] == exposure_version
-                    for receipt in screened.get("scorer_provenance", {}).values()
-                ):
+            if exposure_version or distance_budget is not None:
+                artifact = load_flight_artifact(path)
+                screened = artifact.receipt.get("exposure") or {}
+                if exposure_version:
+                    windows = {
+                        item["window"]["id"]
+                        for item in screened.get("scorer_provenance", {}).values()
+                        if item["artifact_version"] == exposure_version
+                    }
+                    required = (
+                        assessment_horizon(domain, mission, distance_budget)[1]
+                        if distance_budget is not None
+                        else ()
+                    )
+                    if not windows or not set(required) <= windows:
+                        continue
+                if distance_budget is None:
+                    return path, expected, graph["acceptance_sha256"]
+                try:
+                    verify_graph_mission(
+                        artifact,
+                        scenario["mission_start"],
+                        stored_rational(scenario["speed_m_s"]),
+                        stored_rational(distance_budget),
+                        duration_limit_s=None,
+                        expected=expected,
+                        acceptance_sha256=graph["acceptance_sha256"],
+                    )
+                except ValueError:
                     continue
             return path, expected, graph["acceptance_sha256"]
         suffix = " and exposure version." if exposure_version else "."
@@ -166,6 +195,7 @@ class PlanningWorkflow:
 
     def preview(self, request):
         problems, artifacts = [], {}
+        flight_graph = None
         build = request["preparation"] == "source"
         try:
             artifacts = self.inputs.resolve(request["exposure_model"], reuse=not build)
@@ -187,10 +217,25 @@ class PlanningWorkflow:
         try:
             domain, mission, _ = self._flight_inputs(request)
             if request["approach"] == "arrival-aware":
-                self._accepted_graph(mission, domain, artifacts.get("E"))
+                budget = request["distance_budget_m"]
+                horizon, windows = assessment_horizon(domain, mission, budget)
+                try:
+                    self._accepted_graph(mission, domain, artifacts.get("E"), budget)
+                except (ValueError, KeyError, OSError):
+                    action = graph_preparation_action(
+                        self.inputs.logbook, domain, mission, budget, artifacts.get("E"), windows
+                    )
+                else:
+                    action = "reuse"
+                flight_graph = {"action": action, "interval": horizon, "windows": windows}
         except (ValueError, KeyError, OSError) as exc:
             problems.append(str(exc))
-        return {"artifacts": artifacts, "problems": problems, "reference_a1": REFERENCE_A1}
+        return {
+            "artifacts": artifacts,
+            "problems": problems,
+            "reference_a1": REFERENCE_A1,
+            "flight_graph": flight_graph,
+        }
 
     def _network_for_a1(self, version):
         if version is not None:
@@ -352,29 +397,60 @@ class PlanningWorkflow:
                     run["stages"][kind] = {"state": "reused", "artifact_version": version}
             store.save(run)
 
-        run["active_stage"] = "O"
-        run["stages"]["O"] = {"state": "running"}
-        store.save(run)
+        def stage_progress(name, state, version=None):
+            run["active_stage"] = name
+            run["stages"][name] = {
+                "state": state,
+                **({"artifact_version": version} if version else {}),
+            }
+            store.save(run)
+
         exposure = load_exposure(paths["E"], study_sha256=self.inputs.study_hash)
         domain, mission, solver = self._flight_inputs(request)
         if request["approach"] == "O0":
+            stage_progress("O", "running")
             result = optimize_routes(exposure, domain, mission, solver=solver)
             stage = {"artifact_version": save_optimization(result, self.inputs.logbook).name}
         else:
-            graph, expected, digest = self._accepted_graph(
-                mission, domain, exposure.manifest["version"]
-            )
             scenario = mission["scenario"]
-            result = solve_saved_graph(
-                graph,
-                exposure.directory,
-                scenario["mission_start"],
-                scenario["speed_m_s"],
-                request["distance_budget_m"],
-                label_limit=request["label_limit"],
-                expected_mission=expected,
-                acceptance_sha256=digest,
-            )
+            budget = request["distance_budget_m"]
+            try:
+                graph, expected, digest = self._accepted_graph(
+                    mission, domain, exposure.manifest["version"], budget
+                )
+            except (ValueError, KeyError, OSError):
+                prepared = prepare_mission_graph(
+                    self.inputs.logbook,
+                    domain,
+                    mission,
+                    budget,
+                    exposure,
+                    stage_progress,
+                )
+                stage_progress("O", "running")
+                result = solve_generated_graph(
+                    prepared,
+                    exposure,
+                    scenario["mission_start"],
+                    scenario["speed_m_s"],
+                    budget,
+                    label_limit=request["label_limit"],
+                )
+            else:
+                stage_progress("A2", "reused", expected["graph_version"])
+                stage_progress("screen", "reused", expected["graph_version"])
+                stage_progress("O", "running")
+                result = solve_saved_graph(
+                    graph,
+                    exposure.directory,
+                    scenario["mission_start"],
+                    scenario["speed_m_s"],
+                    budget,
+                    label_limit=request["label_limit"],
+                    expected_mission=expected,
+                    acceptance_sha256=digest,
+                )
+                result["independent_mission_acceptance"] = True
             stage = {}
         run.update(state="complete", active_stage=None, result=result)
         run["stages"]["O"] = {"state": "complete", **stage}

@@ -16,6 +16,14 @@
 - The departure-window overlay now displays a labeled saved-snapshot
   preview before the selected E artifact is available. It switches to
   the exact artifact when preflight or a planning run resolves that E.
+- Arrival-aware web runs now build a missing schema 3 flight graph in the
+  local planning cache, validate its mission horizon and screen all active
+  E windows before search. The independently accepted and historical
+  replay entry points retain their existing contract.
+- Real Hannover Chrome verification resumed from a saved E with an empty
+  flight graph cache. It returned three cross-window candidates before the
+  40,000-label limit. The shortest displayed route switched at 16:00
+  Berlin time, 1,500 m after departure and inside a flight edge.
 - The reference archive and three B2 profiles are registered locally and
   their identities were verified. A local directed A1 replay produced all
   four E versions from the same facility-based M4 assignment and an O0

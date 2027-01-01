@@ -426,7 +426,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
       </div>
       {controls.objective === 'risk' && <p data-testid="risk-fusion-weights">Fixed weights: building 0.15 + land use 0.15 + roads 0.15 + population 0.45 + distance 0.10. OSM layers contribute equally; OSM and population each contribute half of fused risk. Total objective = 0.9 × fused risk + 0.1 × length. Cost grid: 150 m; population is always included. Background 0 is an explicit assumption for unscored OSM cells.</p>}
       {pedestrian ? <p className="layer-help">{staged && approach === 'arrival-aware'
-        ? 'Arrival-aware planning uses the exposure window at traversal time and requires an accepted flight graph for the selected mission.'
+        ? 'Arrival-aware planning uses the exposure window at traversal time. A matching flight graph is reused or prepared for this mission.'
         : 'Route cost = distance weight × length + exposure weight × pedestrian exposure. Research planning uses the departure window throughout the route, a 30 m estimate for missing building heights and NHN + AGL for MSL comparison.'}</p> : <>
       <p className="layer-help">Grid spacing applies to A*/Dijkstra search, independently of the 150 m risk cost grid and 250 m population display. ABIT* searches continuous space.</p>
       <label><input type="checkbox" checked={controls.planning_mode !== 'strict' && controls.vertical_reference_policy === 'nhn_as_msl_assumption'} disabled={controls.planning_mode === 'strict'} onChange={event => update('vertical_reference_policy', event.target.checked ? 'nhn_as_msl_assumption' : 'source')} />Compare MSL zones using NHN + AGL (engineering assumption)</label>

@@ -83,6 +83,9 @@ and impedance settings, and the E model and timing package. Treat invalid
 bundles as unavailable and report the validation reason. Changing only
 aircraft endpoints or departure within the supported study can reuse H,
 A1, D and the selected E. Changing the E choice can reuse H, A1 and D.
+For arrival-aware runs, resolve the flight graph independently. A missing
+matching graph should trigger on-demand mission assessment when the source
+inputs are available.
 
 ### Build from source
 
@@ -127,6 +130,11 @@ Extend the existing regional routing panel and map.
   A user can reload the page to recover progress and retry a failed run
   from its last valid checkpoint. Show the failed stage and what is missing
   or invalid.
+- For arrival-aware runs, show the calculated assessment horizon and whether
+  the graph will be reused or generated. Show separate progress for physical
+  graph assessment, screening against the selected E, and route search.
+  Label locally generated results with their research status and show
+  independent acceptance only when a matching receipt exists.
 - For O0, show the route, distance, exposure, weighted objective and the
   departure window used throughout the route. For arrival-aware search,
   show the route alternatives, distance and exposure for each, and the
@@ -170,16 +178,73 @@ informational, and starting or resuming a run rechecks the input identities.
 but load the run's explicit E version. Its exposure is evaluated with the
 departure window along the entire route.
 
-**Arrival-aware** should use the existing saved-graph search. It evaluates
-each route portion at traversal time. Enable it when a verified schema 3
-full-horizon physical graph, its mission acceptance evidence and the
-selected E support the requested endpoints, departure, speed, budget and
-assessment interval. Where a graph is missing or incompatible, return its
-specific prerequisite and let the user choose a compatible mission or
-select O0. A source build can prepare E independently, and preparing a
-flight graph does not confer mission acceptance. Keep the existing
-restriction on the replacement Hannover A2 approval.
+**Arrival-aware** uses the existing search and evaluates each route portion
+at traversal time. Reuse an existing compatible graph when available and
+build one for the requested mission when needed. The pedestrian preparation
+choice determines the H–D–E inputs. Both choices can build a missing flight
+graph if the mission sources are available.
+
+#### Build and validate a flight graph for the selected mission
+
+1. **Resolve the mission and assessment horizon.** Use the chosen departure,
+   endpoints or coordinate overrides, terrain, altitude, speed, clearances,
+   physical distance budget, restriction profile and planning assumptions.
+   At constant cruise speed, the distance budget divided by speed gives the
+   required assessment duration unless a supported stricter physical limit
+   also applies. Derive time in UTC and use Europe/Berlin for exposure
+   windows. Preserve precise decimal inputs for budget checks. Keep
+   computation budgets independent from physical flight limits.
+2. **Prepare physical A2.** Reuse the current `build_full_horizon_graph`
+   and schema 3 publisher. Assess terrain, building obstacles, restrictions,
+   nodes, edges and endpoint connectors for the entire required interval.
+   Save the graph as a versioned checkpoint. Reject an incompatible cached
+   graph, an invalid endpoint, missing physical evidence or a horizon outside
+   the supported contract with a stage-specific diagnostic.
+3. **Screen with E.** Verify the selected E version, then screen the graph
+   with `screen_flight_graph` for every exposure window intersecting the
+   assessment interval. Keep physical eligibility, E coverage and E values
+   visible in diagnostics. Preserve a reusable physical graph when only
+   the E model changes. Publish and reload the screened graph and check its
+   bindings to the exact mission, physical assessment and E version.
+4. **Run dynamic O and validate its results.** Invoke the existing
+   arrival-aware search with the verified graph, speed and budget. Check
+   route continuity, endpoint and interval coverage, precise budget limits
+   and traversal exposure. Use the existing within-edge splitting and the
+   same E version for the map and GeoJSON. Report incomplete search and
+   distinguish disconnected endpoints from a connected graph with no route
+   within budget.
+
+Implement locally generated **research planning** as an explicit path for
+graphs produced by this run after full validation. Share the existing
+mission, coverage and graph verification logic. Keep the independently
+accepted workflow for qualified missions and its external receipt checks.
+Do not derive an acceptance receipt from the generated graph. Report
+modeled constraint coverage, independent mission acceptance and operational
+authorization as separate fields. A new local graph cannot take the place
+of the pending approval for the replacement Hannover A2.
+
+Use the existing planning API to preview reusable graph stages, queue graph
+preparation, expose checkpoints and retry from the last verified stage.
+Cache physical graph assessment by mission and physical input identities.
+Cache exposure screening by physical graph, E version and window set.
+Changing endpoints, departure or a physical constraint requires a compatible
+assessment for the new mission. Changing only E can reuse the physical
+assessment when its mission still matches. Scope local research results to
+the graph generated and controlled by the job.
 [Flight graph and mission compatibility](../flight-graph-interface.md).
+
+#### Real Hannover integration case
+
+Use Rheumapraxis Hannover–Podbielskistraße to Medizinische Hochschule
+Hannover, 1 January 2027 at 15:59:10 Europe/Berlin, 100 m AGL, 30 m/s,
+zero horizontal and vertical clearance, and a 14,600 m distance budget.
+Use an E artifact available for the test study, with its precise A1 lineage
+recorded. The budget calls for about 8 minutes 6.667 seconds of assessment.
+The screen must include 13:00–16:00 and 16:00–19:00. If a valid candidate
+flies for more than 50 seconds, verify its transition at 16:00, around
+1,500 m of constant-speed cruise from departure. If the selected mission
+cannot produce an eligible route, retain the stage diagnostics and use
+a separate assessable Hannover case for the end-to-end success check.
 
 #### Exposure window changes within an edge
 
@@ -221,8 +286,9 @@ single-edge fixture, O0 should score all 3,600 m with the departure window.
 | 3. Deliver saved-artifact planning and O0 | Add run and map APIs, expose the selectors and connect O0 to the chosen E. | Test starting from E, D and A1. Verify route, overlay and GeoJSON reference the same E version. Changing aircraft departure or endpoints reuses compatible pedestrian artifacts. Existing route API and other datasets still pass their checks. |
 | 4. Deliver source build and resume | Connect H, network, A1, D, E and O to job progress and checkpointing. | Run end to end on a compact directed fixture and verify a Hannover run with available source inputs. Fail a stage, reload and retry. Confirm a generated A1 has its own identity and cannot replace the reference. |
 | 5. Add arrival-aware results | Connect compatible mission validation, saved-graph search and route comparison. | Verify the within-edge split, the route choice affected by the split, and the edge-endpoint boundary cases above. Verify the map and export report the transition at 16:00 and 900 m on the fixture edge. Exercise a qualified graph and a missing or incompatible graph. Display search completion and export each route with its actual graph and E versions. |
+| 6. Build a missing mission graph on demand | Add physical A2 preparation, E screening and local research dispatch to the persisted planning workflow. | Start with E and no flight graph, build and verify the graph, then complete a dynamic search and export. Verify reuse on a repeated mission and physical graph reuse when only E changes. Verify changed mission inputs, missing E window coverage, insufficient assessment, an invalid endpoint, and an over-budget route are handled at the correct step. Exercise the Hannover crossing case above. |
 
-Before implementation, confirm the exact B2 profile archives for release
-and whether a Hannover mission with the required arrival-aware approval
-evidence is available. The approved graph and original walking network
-are separate inputs. Their availability affects different parts of the plan.
+The local B2 profile archives have been registered and verified. The
+reference A1 still requires its original walking network or compatible
+downstream artifacts for reuse. Independent Hannover acceptance remains a
+separate check from locally generated research planning.

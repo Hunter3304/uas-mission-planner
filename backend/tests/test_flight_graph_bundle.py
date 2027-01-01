@@ -2,17 +2,21 @@
 
 import json
 import os
+import time
 from copy import deepcopy
 from pathlib import Path
 from shutil import copytree
+from types import SimpleNamespace
 
 import pytest
 import test_restrictions as restrictions
+from fastapi.testclient import TestClient
 from shapely import STRtree, box
 from test_full_horizon_graph import notice
 
 from uas_planner.acquisition import arrival_aware_replay as replay
 from uas_planner.acquisition.pedestrian_exposure import ExposureResult, load_exposure, save_exposure
+from uas_planner.api.app import create_app
 from uas_planner.cli import main
 from uas_planner.core import regional_routing
 from uas_planner.core.flight_exposure import screen_flight_graph
@@ -21,7 +25,9 @@ from uas_planner.core.geodata import checksum, read_json, signature, write_json
 from uas_planner.core.mid_profiles import window_metadata
 from uas_planner.core.pedestrian_routing import PedestrianRouteCost
 from uas_planner.flight.optimization import FlightDomain
-from uas_planner.planning.inputs import PlanningInputs
+from uas_planner.pedestrian.artifacts.exposure import COLLECTION as EXPOSURES
+from uas_planner.planning import mission_graph
+from uas_planner.planning.inputs import REFERENCE_A1, PlanningInputs
 from uas_planner.planning.workflow import PlanningWorkflow
 from uas_planner.storage.artifacts import bundle_reference
 from uas_planner.storage.flight_graph_bundle import (
@@ -76,7 +82,7 @@ def artifacts(tmp_path, monkeypatch):
 
     monkeypatch.setattr(regional_routing, "RegionalConstraints", prepare)
 
-    def exposure(density):
+    def exposure(density, *, by_window=None):
         model = {
             "stage": "E",
             "model_history": [{"stage": "E", "model": "E0"}],
@@ -96,15 +102,18 @@ def artifacts(tmp_path, monkeypatch):
                 "baseline_coverage_reason": "uncertain_path_shelter" if density is None else None,
             }
         ]
+        estimates = {"10-13": density} if by_window is None else by_window
         windows = {
-            "10-13": {
-                **window_metadata("10-13"),
-                "mean_people": [density],
+            key: {
+                **window_metadata(key),
+                "mean_people": [value],
                 "ledger": {"budget": 0.0, "unallocated": 0.0},
             }
+            for key, value in estimates.items()
         }
         return save_exposure(
-            ExposureResult(model, cells, windows, {}, {"10-13": 0.0}, 0, 0, 0), tmp_path
+            ExposureResult(model, cells, windows, {}, dict.fromkeys(estimates, 0.0), 0, 0, 0),
+            tmp_path,
         )
 
     def build(budget, **overrides):
@@ -288,6 +297,95 @@ def test_web_graph_registration_consumes_real_schema3_receipt(artifacts, tmp_pat
     mission["scenario"] = {**scenario, "agl_m": 120}
     with pytest.raises(ValueError, match="No accepted flight graph"):
         adapter._accepted_graph(mission, domain)
+
+
+def test_web_builds_graph_then_searches_cross_window_without_acceptance(
+    artifacts, tmp_path, monkeypatch
+):
+    study = artifacts["study"]
+    exposure = artifacts["exposure"](0.0, by_window={"13-16": 1.0, "16-19": 2.0})
+    inputs = PlanningInputs(tmp_path, study)
+    copytree(exposure, inputs.collection(EXPOSURES) / exposure.name)
+    monkeypatch.setattr(
+        PlanningInputs,
+        "resolve",
+        lambda *_, **__: {
+            "A1": REFERENCE_A1,
+            "attractiveness": "a" * 64,
+            "D": "d" * 64,
+            "E": exposure.name,
+        },
+    )
+    # These synthetic constraints are provided by the existing graph fixture.
+    # Cache revalidation still goes through the real loader and rechecks the graph evidence.
+    monkeypatch.setattr(mission_graph, "inspect_study", lambda _: read_json(study / "study.json"))
+    monkeypatch.setattr(
+        mission_graph, "TerrainSupport", lambda _: SimpleNamespace(close=lambda: None)
+    )
+    cache = inputs.logbook / "regional-planning-graphs"
+    assert not cache.exists()
+    scenario = restrictions.scenario.__wrapped__()
+    scenario.pop("mission_end")
+    scenario["mission_start"] = "2026-10-07T15:59:59+02:00"
+    payload = {
+        "approach": "arrival-aware",
+        "distance_budget_m": str(BUDGET),
+        "mission": {
+            "start_id": "a",
+            "end_id": "b",
+            "terrain_id": artifacts["terrain"].name,
+            "scenario": scenario,
+            "planning_mode": "conservative",
+            "cell_m": 100,
+        },
+    }
+    with TestClient(create_app(tmp_path)) as client:
+        base = f"/api/datasets/{study.name}/study/planning"
+        preview = client.post(base + "/preview", json=payload).json()
+        assert not preview["problems"]
+        assert preview["flight_graph"]["action"] == "prepare"
+        assert preview["flight_graph"]["windows"] == ["13-16", "16-19"]
+
+        def wait_for_run():
+            response = client.post(base + "/runs", json=payload)
+            assert response.status_code == 202, response.text
+            url = base + "/runs/" + response.json()["id"]
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                run = client.get(url).json()
+                if run["state"] in {"complete", "failed"}:
+                    return run, url
+                time.sleep(0.05)
+            raise AssertionError("The planning job did not finish.")
+
+        run, url = wait_for_run()
+        assert run["state"] == "complete", run
+        assert [run["stages"][key]["state"] for key in ("A2", "screen", "O")] == ["complete"] * 3
+        result = run["result"]
+        assert result["modeled_constraint_coverage"]["verified"]
+        assert not result["independent_mission_acceptance"]
+        assert result["operational_authorization"] == "not_established"
+        route = result["routes"][0]
+        assert [row["window_id"] for row in route["traversed_windows"]] == ["13-16", "16-19"]
+        assert route["traversed_windows"][0]["distance_m"] == 30
+        crossing = route["window_crossings"][0]
+        assert crossing["at"] == "2026-10-07T16:00:00+02:00"
+        graph_dir = cache / "artifacts" / "flight-assessments"
+        graph = load_flight_artifact(graph_dir / result["graph_version"])
+        edge = graph.receipt["candidates"]["edges"][crossing["edge_id"]]
+        assert 0 < crossing["edge_offset_m"] < edge["length_m"]
+        area = artifacts["template"].boundary.buffer(1).area
+        assert route["exposure_people_m_per_km2"] == pytest.approx(
+            (30 + (route["distance_m"] - 30) * 2) * 1_000_000 / area
+        )
+        export = client.get(url + "/result.geojson").json()
+        assert export["features"][0]["properties"]["window_crossings"] == route["window_crossings"]
+        preview = client.post(base + "/preview", json=payload).json()
+        assert preview["flight_graph"]["action"] == "reuse"
+        repeat, _ = wait_for_run()
+        assert repeat["state"] == "complete", repeat
+        assert repeat["stages"]["A2"]["state"] == repeat["stages"]["screen"]["state"] == "reused"
+        assert repeat["result"]["graph_version"] == result["graph_version"]
 
 
 def test_snapshot_route_and_unmarked_legacy_remain_distinct(artifacts, tmp_path):

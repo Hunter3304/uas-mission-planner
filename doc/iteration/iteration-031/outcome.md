@@ -37,13 +37,41 @@
 
 ## Data-dependent verification
 
+### On-demand Hannover flight graph
+
+The real Chrome run resumed at MiT E0 `ca84b4f8…`, already produced from
+the locally generated A1. The isolated web worker started without a flight
+graph, built and validated physical A2, published the screen for 13:00–16:00
+and 16:00–19:00, and ran arrival-aware search on screened graph
+`43e25232…`. The inputs were Rheumapraxis Hannover–Podbielskistraße to
+Medizinische Hochschule Hannover, 1 January 2027 at 15:59:10 Berlin time,
+100 m AGL, 30 m/s, no additional clearance, and a 14,600 m budget.
+
+The search found three candidates before reaching the 40,000-label cap.
+The shortest displayed candidate was 2,615.3469 m. It switched at 16:00
+exactly 1,500 m along the flight and 48.3761 m into the crossing edge.
+Chrome displayed the transition, loaded both window layers by the same
+E version, and exported the same transition in GeoJSON. An independent
+geometry replay agreed with the raw traversal costs of all three
+candidates. Local modeled constraint coverage was verified. Independent
+mission acceptance was absent.
+
+The flight, planning and O0 backend regression passed 96 cases. The final
+graph and planning regression passed 40 cases, and 12 Chrome cases verified
+regional planning, exposure and ETA. A before/after comparison of the
+available historical 30 W graph with the same E2 bundle, departures,
+distance budget and label cap matched all reported fields except measured
+runtime. These two historical comparison replays reached their label cap
+without routes.
+
+### Reference input and independent acceptance
+
 The original directed network `1f43ec1c…` required to rescore the reference
 A1 is still unavailable in the checked local sources. The web preview
 reports this when no compatible D or E can be reused. Local source builds
 use a separately identified network and emit a new A1. The archived
 reference remains fixed.
 
-The phase requiring a researcher-approved Hannover arrival-aware mission
-remains open. Synthetic search, flight-graph validation and browser tests
-exercise the implementation while the Hannover graph and acceptance inputs
-remain pending. See the [planning scope and acceptance criteria](../../doc/plan/iteration-031.md).
+The researcher-approved Hannover arrival-aware mission remains open even
+though a locally verified flight graph now supports the real browser case.
+See the [planning scope and acceptance criteria](../../plan/iteration-031.md).

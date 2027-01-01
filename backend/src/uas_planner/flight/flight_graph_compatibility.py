@@ -8,9 +8,7 @@ from uas_planner.flight.flight_interval import interval_contains, mission_interv
 from uas_planner.storage.flight_graph_bundle import FULL_HORIZON
 
 
-def verify_graph_mission(
-    artifact, departure, speed, budget, *, duration_limit_s, expected, acceptance_sha256=None
-):
+def _full_horizon_mission(artifact):
     if artifact.scope != FULL_HORIZON:
         raise ValueError(
             "Prospective search requires a full-horizon graph. Use legacy mode for a search snapshot."
@@ -18,28 +16,32 @@ def verify_graph_mission(
     manifest = artifact.manifest
     if manifest["schema_version"] != 3:
         raise ValueError("Prospective search requires schema 3 interval-bound evidence.")
+    return manifest["mission"]
+
+
+def _departure_assessment(mission, departure):
+    instant = utc_instant(departure)
+    for entry in mission["assessments"]:
+        if utc_instant(entry["required_interval"]["mission_start"]) == instant:
+            return entry
+    raise ValueError("Departure is outside the graph's declared assessment departures.")
+
+
+def verify_graph_mission(
+    artifact, departure, speed, budget, *, duration_limit_s, expected, acceptance_sha256=None
+):
+    mission = _full_horizon_mission(artifact)
     if not isinstance(expected, dict) or expected.get("acceptance_schema_version") != 1:
         raise ValueError("Prospective search requires a versioned independent acceptance receipt.")
     if not isinstance(acceptance_sha256, str) or not compare_digest(
         signature(expected), acceptance_sha256
     ):
         raise ValueError("Independent acceptance receipt digest missing or mismatched.")
-    mission = manifest["mission"]
-    instant = utc_instant(departure)
-    assessment = next(
-        (
-            entry
-            for entry in mission["assessments"]
-            if utc_instant(entry["required_interval"]["mission_start"]) == instant
-        ),
-        None,
-    )
-    if assessment is None:
-        raise ValueError("Departure is outside the graph's declared assessment departures.")
+    assessment = _departure_assessment(mission, departure)
     if utc_instant(expected.get("approved_departure", "")) != utc_instant(departure):
         raise ValueError("Departure is outside the independently approved mission scope.")
     comparisons = {
-        "graph_version": manifest["version"],
+        "graph_version": artifact.manifest["version"],
         "assessment_identity": mission["assessment_identity"],
         "duration_model": mission["duration_model"],
         "endpoint_ids": mission["endpoint_ids"],
@@ -52,7 +54,21 @@ def verify_graph_mission(
     for key, value in comparisons.items():
         if key not in expected or expected[key] != value:
             raise ValueError(f"Graph mission compatibility mismatch: {key}.")
-    if manifest["graph_status"] != "ready":
+    coverage = _verify_limits(
+        artifact, mission, assessment, departure, speed, budget, duration_limit_s
+    )
+    return {"verified": True, "acceptance_sha256": acceptance_sha256, **coverage}
+
+
+def verify_generated_graph_mission(artifact, departure, speed, budget):
+    """Verify physical coverage for a graph resolved by the local planning worker."""
+    mission = _full_horizon_mission(artifact)
+    assessment = _departure_assessment(mission, departure)
+    return _verify_limits(artifact, mission, assessment, departure, speed, budget, None)
+
+
+def _verify_limits(artifact, mission, assessment, departure, speed, budget, duration_limit_s):
+    if artifact.manifest["graph_status"] != "ready":
         raise ValueError("The full-horizon graph has no route within its declared mission limits.")
     if mission["duration_model"] != "constant_speed_cruise_only":
         raise ValueError("Unsupported graph duration model.")
@@ -86,7 +102,6 @@ def verify_graph_mission(
         )
     return {
         "verified": True,
-        "acceptance_sha256": acceptance_sha256,
         "assessment_identity": mission["assessment_identity"],
         "required_interval": required,
         "assessed_interval": assessment["assessed_interval"],

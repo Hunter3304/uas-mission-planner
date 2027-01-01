@@ -212,10 +212,14 @@ Use this layout for the registration file.
 
 The B2 package paths refer to the directories containing their manifests.
 The default E0 uses the packaged MiT data and needs no B2 timing package.
-For arrival-aware optimization, register each independently accepted schema
-3 graph with `path`, `acceptance` and `acceptance_sha256` under
-`flight_graphs`. Its mission and exposure screen must cover the selected
-inputs. For reference scoring, `walking_network` may point to a verified
+For arrival-aware optimization, the web worker can build and validate a
+local flight graph when a matching graph is unavailable. The preparation
+preview shows the assessment interval and required E windows. The worker
+keeps generated graphs and exposure screens in its own local cache.
+To reuse an independently accepted schema 3 graph, register it with
+`path`, `acceptance` and `acceptance_sha256` under `flight_graphs`.
+Its mission and exposure screen must cover the selected inputs. For
+reference scoring, `walking_network` may point to a verified
 bundle directory. A missing input is reported by the planning preview.
 [Flight graph compatibility](flight-graph-interface.md).
 

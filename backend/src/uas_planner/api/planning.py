@@ -210,7 +210,7 @@ def router(root, dataset_path, restriction_scenario):
             "artifacts": artifacts,
             "problems": issues,
             "exposure_models": profiles,
-            "arrival_aware": bool(inputs.config.get("flight_graphs")),
+            "arrival_aware": True,
         }
 
     @api.post("/preview")
@@ -224,7 +224,10 @@ def router(root, dataset_path, restriction_scenario):
         plan = selected.preview(payload)
         if plan["problems"]:
             raise HTTPException(422, " ".join(plan["problems"]))
-        run = store.create(dataset_id, payload, STAGES)
+        stages = (
+            (*STAGES[:-1], "A2", "screen", "O") if request.approach == "arrival-aware" else STAGES
+        )
+        run = store.create(dataset_id, payload, stages)
         enqueue(run, selected)
         return {"id": run["id"]}
 
