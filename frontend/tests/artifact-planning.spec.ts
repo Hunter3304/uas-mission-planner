@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { bounds, empty, setup } from './fixtures/regionalSelection'
+import { bounds, empty, geometry, setup } from './fixtures/regionalSelection'
 
 test('arrival-aware planning shows the within-edge crossing and loads its exact E window', async ({ page }) => {
   const exposureVersion = 'e'.repeat(64)
   const a1 = 'a'.repeat(64)
   const runId = 'c'.repeat(32)
-  const exposureRequests: string[] = []
+  const exposureRequests: { window: string | null; version: string | null }[] = []
   const locations = [
     { id: 'rheuma-podbi', name: 'Origin', longitude: 9.8, latitude: 52.388 },
     { id: 'mhh', name: 'Destination', longitude: 9.805, latitude: 52.388 },
@@ -46,11 +46,12 @@ test('arrival-aware planning shows the within-edge crossing and loads its exact 
     } else if (path.endsWith('/pedestrian-exposure')) {
       const query = new URL(route.request().url()).searchParams
       const window = query.get('scenario')
-      expect(query.get('artifact_version')).toBe(exposureVersion)
-      exposureRequests.push(window!)
+      const version = query.get('artifact_version')
+      exposureRequests.push({ window, version })
       await route.fulfill({ json: {
         state: 'ready', window: { id: window, label: window, timezone: 'Europe/Berlin' },
-        identity: `${exposureVersion}:${window}`, layer: empty,
+        identity: `${version ?? 'snapshot'}:${window}`, display_max_people: 3,
+        layer: { ...empty, features: [{ type: 'Feature', id: 'cell', geometry, properties: { mean_people: 3 } }] },
       } })
     } else return false
     return true
@@ -60,13 +61,17 @@ test('arrival-aware planning shows the within-edge crossing and loads its exact 
   await page.getByLabel('Exposure model', { exact: true }).selectOption('E2-B2')
   await page.getByLabel('Optimization method').selectOption('arrival-aware')
   await page.getByLabel('Departure time', { exact: true }).fill('2026-10-07T15:59:30')
+  await expect(page.getByText('Saved snapshot preview.', { exact: false })).toBeVisible()
+  await expect(page.getByLabel('Outdoor pedestrian legend')).toBeVisible()
+  await expect.poll(() => exposureRequests).toContainEqual({ window: '13-16', version: null })
   await page.getByRole('button', { name: 'Check available artifacts' }).click()
   await expect(page.getByText('Reusable stages: Spatial A1, Pedestrian exposure')).toBeVisible()
+  await expect.poll(() => exposureRequests).toContainEqual({ window: '13-16', version: exposureVersion })
+  await expect(page.getByText('Saved snapshot preview.', { exact: false })).toHaveCount(0)
   await page.getByRole('button', { name: 'Plan regional route' }).click()
   await expect(page.getByLabel('Artifact planning result')).toContainText('900.0 m along the edge')
-  await expect.poll(() => exposureRequests).toContain('13-16')
   await page.getByLabel('Map exposure window').selectOption('16-19')
-  await expect.poll(() => exposureRequests).toContain('16-19')
+  await expect.poll(() => exposureRequests).toContainEqual({ window: '16-19', version: exposureVersion })
   await expect(page.getByRole('link', { name: 'Export planning result' })).toHaveAttribute('href', new RegExp(`${runId}/result.geojson$`))
   expect(errors).toEqual([])
 })

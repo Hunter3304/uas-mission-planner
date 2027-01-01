@@ -13,6 +13,9 @@
   runs, explicit E versions, O0 and qualified arrival-aware search. The
   arrival-aware result reports within-edge window transition times and
   positions from the same slicing function used by search.
+- The departure-window overlay now displays a labeled saved-snapshot
+  preview before the selected E artifact is available. It switches to
+  the exact artifact when preflight or a planning run resolves that E.
 - The reference archive and three B2 profiles are registered locally and
   their identities were verified. A local directed A1 replay produced all
   four E versions from the same facility-based M4 assignment and an O0

@@ -75,12 +75,14 @@ function RegionalMapContent({
   pedestrianWindow,
   routeLayerIdentity,
   exposureVersion,
+  snapshotPreview,
   windowCrossings,
 }: {
   datasetId: string
   pedestrianWindow?: PedestrianWindowId | null
   routeLayerIdentity?: string
   exposureVersion?: string
+  snapshotPreview?: boolean
   windowCrossings?: WindowCrossing[]
   study: Study | null
   startId: string
@@ -247,7 +249,7 @@ function RegionalMapContent({
             {scenarioControls('osm', ['blocked', 'unknown'])}
           </CollapsiblePanel>
           {study?.region_id === 'hannover-lehrte-5km' && <CollapsiblePanel className="map-layer-group" title="Outdoor pedestrians">
-            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} exposureVersion={exposureVersion} />}
+            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} exposureVersion={exposureVersion} snapshotPreview={snapshotPreview} />}
           </CollapsiblePanel>}
           <CollapsiblePanel className="map-layer-group" title="DIPUL restrictions">
             {scenarioControls('dipul', decisionKeys)}

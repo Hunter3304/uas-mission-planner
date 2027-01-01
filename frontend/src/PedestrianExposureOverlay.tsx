@@ -23,8 +23,8 @@ const thresholds = [.05, .2, .5, 1]
 const unavailable = '#9297a0'
 const owner = 'pedestrian-exposure'
 
-export default function PedestrianExposureOverlay({ map, datasetId, departureWindow, routeLayerIdentity, exposureVersion }: {
-  map: L.Map; datasetId: string; departureWindow?: PedestrianWindowId | null; routeLayerIdentity?: string; exposureVersion?: string
+export default function PedestrianExposureOverlay({ map, datasetId, departureWindow, routeLayerIdentity, exposureVersion, snapshotPreview }: {
+  map: L.Map; datasetId: string; departureWindow?: PedestrianWindowId | null; routeLayerIdentity?: string; exposureVersion?: string; snapshotPreview?: boolean
 }) {
   const followsDeparture = departureWindow !== undefined
   const [manualEnabled, setManualEnabled] = useState(false)
@@ -108,6 +108,7 @@ export default function PedestrianExposureOverlay({ map, datasetId, departureWin
   return <>
     <label className="map-layer-choice"><input type="checkbox" checked={enabled} onChange={event => (followsDeparture ? setShowDeparture : setManualEnabled)(event.target.checked)} />Show outdoor pedestrian estimates</label>
     {enabled && <>
+      {snapshotPreview && <p className="layer-help">Saved snapshot preview. The selected E model will appear when its exposure artifact is available.</p>}
       {followsDeparture ? <p className="layer-help">{scenario
         ? `${exposureVersion ? 'Route exposure window' : 'Departure window'} ${pedestrianWindows.find(([key]) => key === scenario)?.[1]}`
         : exposureVersion ? 'Select a route exposure window.' : 'Enter a valid departure time to show its exposure window.'}</p> : <div className="osm-selectors">

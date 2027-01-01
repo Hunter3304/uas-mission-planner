@@ -84,7 +84,10 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
   const stagedRun = staged ? planning.run : undefined
   const alternative = stagedRun?.result?.routes?.[routeIndex]
   const stagedResult = stagedRun?.result
-  const version = stagedRun?.stages.E?.artifact_version
+  const previewVersion = staged && preparation === 'reuse'
+    ? planning.preview?.artifacts.E ?? (exposureModel === 'E0' ? planning.options?.artifacts?.E : undefined)
+    : undefined
+  const version = stagedRun?.stages.E?.artifact_version ?? previewVersion
   const runBusy = staged && !!planning.id && (!stagedRun || ['running', 'queued'].includes(stagedRun.state))
   const [exposureControls, setExposureControls] = useState({
     algorithm: 'abitstar', searchBudget: String(pedestrianDefaults.time_budget_s), distanceWeight: '0.1', exposureWeight: '0.9',
@@ -291,7 +294,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     : null
   const arrival = timing?.estimated_arrival ?? (dynamicArrival && Number.isFinite(dynamicArrival.getTime()) ? dynamicArrival.toISOString() : null)
   return <CollapsiblePanel title="Regional route planning">
-    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={staged ? alternative?.geometry ?? stagedResult?.geometry ?? null : result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={staged && !version ? null : mapWindow} exposureVersion={version} windowCrossings={alternative?.window_crossings} routeLayerIdentity={version && mapWindow ? `${version}:${mapWindow}` : result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
+    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={staged ? alternative?.geometry ?? stagedResult?.geometry ?? null : result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={mapWindow} exposureVersion={version} snapshotPreview={staged && !version} windowCrossings={alternative?.window_crossings} routeLayerIdentity={version && mapWindow ? `${version}:${mapWindow}` : result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
     {studyError && <p role="alert">Location catalog: {studyError}</p>}
     <p>Select endpoints and departure in Europe/Berlin. Estimated arrival uses the successful route length divided by cruise speed, with no takeoff/landing allowance. Addresses are not verified launch or landing sites.</p>
     {terrainError && <p role="alert">Terrain catalog: {terrainError}</p>}

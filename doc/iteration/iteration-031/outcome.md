@@ -33,6 +33,7 @@
 | Backend | The complete suite passed 725 tests with one skip. Later focused checks covered source orchestration and the pinned exposure layer. The final flight-graph, planning API and arrival-aware regression passed all 39 tests. |
 | Frontend | Production build and ESLint passed. Chrome passed 70 browser regressions, 14 real-stack smoke tests and a final 12-case check for regional planning, map exposure and ETA. |
 | Local Hannover browser and API | Verified the four enabled E choices, MiT default, the exact-network prerequisite for reference reuse and an unblocked source-build preview against locally registered inputs. |
+| Before-route grid preview | Chrome regression covers the saved snapshot at departure, then the exact E artifact after preflight and its next window after an arrival-aware result. The Hannover snapshot API returned 18,574 cells for the 13:00–16:00 window. |
 
 ## Data-dependent verification
 
