@@ -389,9 +389,9 @@ def estimate_exposure(
 
 
 def prepare_exposure(
-    assignment_bundle, *, model="E0", mobility_profiles=None, profile_package=None
+    assignment_bundle, *, model="E0", mobility_profiles=None, profile_package=None, output_root=None
 ):
-    root = data_root() / ".logbuch"
+    root = data_root(output_root) / ".logbuch"
     with artifact_run(root, "study-pedestrian-exposure") as run:
         result = estimate_exposure(
             assignment_bundle,

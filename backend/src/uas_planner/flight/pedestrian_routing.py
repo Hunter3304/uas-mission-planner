@@ -41,7 +41,13 @@ def _saved_exposure_cells(exposure, window):
             or row["coverage_status"] != ("known" if density is not None else "unresolved")
         ):
             raise ValueError("The pedestrian exposure and grid coverage do not agree.")
-        yield from_wkb(cell["geometry"]), cell["cell_id"], cell["area_m2"], density
+        yield (
+            from_wkb(cell["geometry"]),
+            cell["cell_id"],
+            cell["area_m2"],
+            density,
+            row["coverage_reason"],
+        )
 
 
 class PedestrianRouteCost:
@@ -92,7 +98,9 @@ class PedestrianRouteCost:
             study_sha256 = artifact["study_sha256"]
             if study_sha256 != checksum(safe_file(directory, "study.json")):
                 raise ValueError("Pedestrian exposure artifact belongs to a different study.")
-            for polygon, cell_id, area, density in _saved_exposure_cells(exposure_bundle, window):
+            for polygon, cell_id, area, density, _ in _saved_exposure_cells(
+                exposure_bundle, window
+            ):
                 if (
                     polygon.is_empty
                     or not isfinite(area)
