@@ -15,7 +15,7 @@ planning controls and other dataset workflows available.
 | Stage | Iteration 031 setting |
 | --- | --- |
 | H | Fixed H0–B2, with archived H artifact `35e5ce75…`. It applies the B2 municipal rate CSV to GHSL residential population shares. The archived rate is about 0.66736 walking trips per resident per day. |
-| A1 | Fixed reference `NIGHTFAST-Handover/A1/A1_Hannover_K20_S50_directed_v1.zip`, artifact `81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212`. Import and validate the archived bundle once. Register it by artifact identity and retain it as the reference for the saved-artifact workflow. |
+| A1 | The original reference remains `NIGHTFAST-Handover/A1/A1_Hannover_K20_S50_directed_v1.zip`, artifact `81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212`. Configure the verified local A1 `36c5ac55…` for routine planning while the original walking network is unavailable. |
 | D.1 | Read the directed paths and ordered segments in A1. The reference uses stratified K20, a 5,000 m walking-network limit, four equal-width distance bands, five nominal places per band and seed 42. A source build uses the same settings. |
 | D.2 | Apply the Iteration 025 full facility-based attractiveness rules to the directed destinations. Fix distance impedance to Yao Yao's M4 inverse-power model with exponent 1.297. Record the score artifact and the effective M4 configuration independently. |
 | E | Offer E0 (MiT), E0-B2, E1-B2 and E2-B2. Default to E0 (MiT). Resolve all four from the same D assignment in a model comparison. |
@@ -292,3 +292,33 @@ The local B2 profile archives have been registered and verified. The
 reference A1 still requires its original walking network or compatible
 downstream artifacts for reuse. Independent Hannover acceptance remains a
 separate check from locally generated research planning.
+
+## Reusing the local Hannover baseline
+
+Keep the two preparation modes in the regional panel. Configure the default
+A1 in the backend, initially using the verified local directed A1 and its
+matching network, facility scores, M4 and four E bundles. The original
+archive remains the historical baseline and can be selected in configuration
+once its exact network or compatible downstream bundles are available.
+Pin the baseline for each new reuse run and resume from the latest compatible
+artifact. For source runs, preserve a prepared A1 when Windows blocks
+directory publication so a retry can finish that step.
+
+## Dynamic weighted sum
+
+Keep the two preparation modes and offer dynamic weighted sum beside static
+O0. Reuse arrival-aware search and select one budget-feasible candidate by
+distance weight times distance plus exposure weight times traversal exposure
+divided by the existing density reference of 100 people/km². Break score ties
+by shorter distance. A limited search reports the best candidate found.
+Certify a budget-optimal result only when the solver certifies the exact front.
+Return the selected route and its within-edge window changes in both the web
+result and GeoJSON. Replay Hannover at 15:59:10 to verify the split at 16:00.
+
+## Route playback
+
+Include elapsed-time coordinates in new dynamic weighted-sum results. Place
+the drone and select the exposure layer from one playback clock, and preload
+the traversed windows from the run's E version. Keep the two preparation modes.
+In Hannover, start at 15:59:10 and verify continuous play across 16:00, the
+within-edge position at 50 seconds, and a reverse seek to the previous layer.

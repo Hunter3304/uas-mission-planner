@@ -17,6 +17,13 @@ const graphActions = {
   prepare: 'Prepare a flight graph for this mission.',
   screen: 'Reuse the physical graph and prepare its E screen.',
 }
+const weightedSearchStatus = {
+  optimal: 'Lowest weighted score within the distance budget',
+  best_found: 'Lowest weighted score among candidates found',
+  no_feasible_route: 'No feasible route within the distance budget',
+  no_candidate: 'No route found within the distance budget',
+  search_limit_no_route: 'Search limit reached before finding a route',
+}
 
 export function PlanningRunProgress({ run, preview, failure, onRetry }: {
   run?: PlanningRun; preview?: Preview; failure: string; onRetry: () => void
@@ -51,15 +58,20 @@ export default function PlanningRouteResults({ run, routeIndex, onRoute, exportU
   const result = run.result
   if (!result) return null
   const active = result.routes?.[routeIndex]
+  const weighted = result.weighted_sum
   return <section aria-label="Artifact planning result">
     {result.routes ? <>
-      <p>{result.routes.length} route alternatives · {result.complete ? 'Search complete' : 'Search limit reached'}</p>
+      <p>{weighted ? weightedSearchStatus[weighted.status] : <>{result.routes.length} route alternatives · {result.complete ? 'Search complete' : 'Search limit reached'}</>}</p>
       {result.independent_mission_acceptance !== undefined && <p>
         {result.independent_mission_acceptance ? 'Independently accepted mission' : 'Local research assessment · independent acceptance pending'}
         {result.graph_version && <> · Graph <code title={result.graph_version}>{result.graph_version.slice(0, 8)}</code></>}
         {result.exposure_version && <> · E <code title={result.exposure_version}>{result.exposure_version.slice(0, 8)}</code></>}
       </p>}
-      {result.routes.length > 0 && <label>Route alternative<select value={routeIndex} onChange={event => onRoute(Number(event.target.value))}>
+      {weighted && active && <p>
+        {active.distance_m.toFixed(1)} m · exposure {active.exposure_people_m_per_km2.toFixed(2)} people·m/km²
+        {active.weighted_score !== undefined && <> · weighted score {Number.isFinite(Number(active.weighted_score)) ? Number(active.weighted_score).toFixed(2) : active.weighted_score}</>}
+      </p>}
+      {!weighted && result.routes.length > 0 && <label>Route alternative<select value={routeIndex} onChange={event => onRoute(Number(event.target.value))}>
         {result.routes.map((route, index) => <option value={index} key={index}>
           {route.distance_m.toFixed(1)} m · exposure {route.exposure_people_m_per_km2.toFixed(2)} people·m/km²
         </option>)}

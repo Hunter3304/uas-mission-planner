@@ -3,7 +3,7 @@
 from math import fsum, isfinite
 
 from uas_planner.flight.flight_solve import RouteSolution, SolveResult
-from uas_planner.legacy.yao_o.route_optimization import label_setting
+from uas_planner.flight.route_search.route_optimization import label_setting
 
 
 def quantize_scored_graph(graph, scored_graph, *, units_per_m):

@@ -70,20 +70,20 @@ class PlanningRequest(BaseModel):
 
     preparation: Literal["reuse", "source"] = "reuse"
     exposure_model: Literal["E0", "E0-B2", "E1-B2", "E2-B2"] = "E0"
-    approach: Literal["O0", "arrival-aware"] = "O0"
+    approach: Literal["O0", "arrival-aware", "dynamic-weighted-sum"] = "O0"
     distance_budget_m: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)] | None = None
     label_limit: Annotated[int, Field(ge=1, le=1_000_000)] = 40_000
     mission: FlightMission
 
     @model_validator(mode="after")
     def valid_objective(self):
-        if self.approach == "arrival-aware" and self.distance_budget_m is None:
+        if self.approach != "O0" and self.distance_budget_m is None:
             raise ValueError("Arrival-aware planning requires a positive distance budget.")
         if (
-            self.approach == "O0"
-            and self.mission.distance_weight + self.mission.exposure_weight == 0
+            self.approach != "arrival-aware"
+            and self.mission.distance_weight == self.mission.exposure_weight == 0
         ):
-            raise ValueError("At least one O0 weight must be positive.")
+            raise ValueError("At least one route weight must be positive.")
         return self
 
 
@@ -192,20 +192,24 @@ def router(root, dataset_path, restriction_scenario):
     def options(dataset_id: str):
         selected = workflow(dataset_id)
         inputs = selected.inputs
+        a1_version = inputs.a1_version
         profiles = []
         for choice in E_MODELS:
             try:
-                inputs.resolve(choice)
+                inputs.resolve(choice, a1_version=a1_version)
                 profiles.append({"id": choice, "available": True})
             except (ValueError, KeyError, OSError) as exc:
                 profiles.append({"id": choice, "available": False, "reason": str(exc)})
         try:
-            artifacts = inputs.resolve("E0")
+            artifacts = inputs.resolve("E0", a1_version=a1_version)
             issues = []
         except (ValueError, KeyError, OSError) as exc:
             artifacts, issues = {}, [str(exc)]
         return {
-            "reference_a1": {"version": REFERENCE_A1, "archive": REFERENCE_ZIP},
+            "reference_a1": {
+                "version": a1_version,
+                "archive": REFERENCE_ZIP if a1_version == REFERENCE_A1 else None,
+            },
             "configured": bool(inputs.config or artifacts or inputs.reference_archive()),
             "artifacts": artifacts,
             "problems": issues,
@@ -224,10 +228,8 @@ def router(root, dataset_path, restriction_scenario):
         plan = selected.preview(payload)
         if plan["problems"]:
             raise HTTPException(422, " ".join(plan["problems"]))
-        stages = (
-            (*STAGES[:-1], "A2", "screen", "O") if request.approach == "arrival-aware" else STAGES
-        )
-        run = store.create(dataset_id, payload, stages)
+        stages = (*STAGES[:-1], "A2", "screen", "O") if request.approach != "O0" else STAGES
+        run = store.create(dataset_id, payload, stages, a1_version=plan["reference_a1"])
         enqueue(run, selected)
         return {"id": run["id"]}
 

@@ -4,6 +4,33 @@
 
 ### Iteration 031 regional planning
 
+- New dynamic weighted-sum results include route playback. The drone and
+  preloaded E layers use the same flight clock. Live Chrome verified the
+  Hannover 15:59:10 route at the 16:00 within-edge crossing and a reverse
+  seek, with no new planning or exposure requests during playback.
+- The regional map draws saved and exact-coordinate start and destination
+  markers in a dedicated Leaflet pane above route and exposure layers.
+- The web planner offers dynamic weighted sum beside static O0. It keeps
+  both preparation modes and returns one budget-feasible candidate ranked
+  by distance and traversal exposure. Historical arrival-aware requests
+  retain their route sets. The Hannover 15:59:10 run used a 14,600 m budget
+  and weights 0.1/0.9. Its single result crossed 16:00 inside a flight edge,
+  and its GeoJSON score was verified from the two exposure windows. The
+  focused backend regression passed 52 tests.
+- Yao Yao's O adapters now live in `uas_planner.flight.route_search`. The
+  planning and replay code imports them there. Historical imports under
+  `uas_planner.legacy.yao_o` are compatibility aliases to the same modules.
+  The affected regression passed 46 tests. Replaying the saved Hannover
+  graph produced the same three routes, exposure values and window crossings.
+- The local Hannover web dataset now selects directed A1 `36c5ac55…` through
+  `inputs.json`. Its matching `b9ff681d…` network, facility scores, M4 and all
+  four E bundles are registered in the workspace logbook. The panel retains
+  the two preparation modes. Reuse jobs pin their A1 when queued and resume at
+  the latest compatible artifact. The original archive remains selectable in
+  backend configuration. Source jobs retain a prepared A1 when Windows blocks
+  its final directory rename, so retry can continue at publication.
+  The backend regression passed 731 tests with one skip. Live Chrome
+  verified the unchanged two modes and a cached cross-window Hannover route.
 - The [implementation plan](doc/plan/iteration-031.md) pins the accepted
   Hannover directed A1, full facility attractiveness and M4. [Issue #187](https://github.com/Hunter3304/uas-mission-planner/issues/187)
   is assigned to the Iteration 31 milestone. The integration branch is

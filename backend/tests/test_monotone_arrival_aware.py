@@ -6,9 +6,9 @@ import pytest
 from shapely.geometry import LineString
 
 from uas_planner.flight.arrival_aware_replay import _route_report
-from uas_planner.legacy.yao_o.arrival_aware import Arc, edge_exposure
-from uas_planner.legacy.yao_o.arrival_aware import search as reference_search
-from uas_planner.legacy.yao_o.monotone_arrival_aware import MissionContract, search
+from uas_planner.flight.route_search.arrival_aware import Arc, edge_exposure
+from uas_planner.flight.route_search.arrival_aware import search as reference_search
+from uas_planner.flight.route_search.monotone_arrival_aware import MissionContract, search
 from uas_planner.pedestrian.exposure.mit import WINDOWS
 
 
@@ -75,7 +75,13 @@ def test_window_switch_inside_an_edge_changes_the_search_and_route_report():
         speed,
         densities,
         lambda x, y: (x, y),
+        playback=True,
     )
+    assert report["playback_points"] == [
+        {"elapsed_s": 0, "position": (0, 0)},
+        {"elapsed_s": 30, "position": (0, 900)},
+        {"elapsed_s": 120, "position": (0, 3600)},
+    ]
     assert report["window_crossings"] == [
         {
             "at": "2026-10-07T16:00:00+02:00",

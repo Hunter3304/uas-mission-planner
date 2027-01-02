@@ -11,7 +11,9 @@ import { initialScenarioVisibility } from './regionalLayers'
 import { pedestrianWindow, type PedestrianWindow, type PedestrianWindowId } from './pedestrianTime'
 import { hannoverDatasetId } from './types'
 import PlanningRouteResults, { PlanningRunProgress } from './PlanningRouteResults'
+import RoutePlaybackControls from './RoutePlaybackControls'
 import { usePlanningRun, type Approach, type ExposureModel } from './usePlanningRun'
+import { useRoutePlayback } from './useRoutePlayback'
 
 const coordinateText = (value: number) => new Intl.NumberFormat('en', { maximumFractionDigits: 6, useGrouping: false }).format(value)
 const algorithmOptions = [['astar', 'A*'], ['dijkstra', 'Dijkstra'], ['abitstar', 'ABIT*']] as const
@@ -195,10 +197,12 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     setResult(null)
     setError('')
     try {
-      if (pedestrian && (!staged || approach === 'O0') && (!exposureControls.distanceWeight.trim() || !exposureControls.exposureWeight.trim() ||
+      if (pedestrian && (!exposureControls.distanceWeight.trim() || !exposureControls.exposureWeight.trim() ||
         Object.values(exposureWeights).some(weight => !Number.isFinite(weight) || weight < 0) ||
         (exposureWeights.distance_weight === 0 && exposureWeights.exposure_weight === 0)))
         throw new Error('Enter finite, nonnegative weights. At least one weight must be positive.')
+      if (staged && approach !== 'O0' && (!Number.isFinite(Number(distanceBudget)) || Number(distanceBudget) <= 0))
+        throw new Error('Enter a positive distance budget.')
       if (controls.objective === 'distance' && controls.include_population && (!controls.population_weight.trim() || !Number.isFinite(Number(controls.population_weight)) || Number(controls.population_weight) < 0))
         throw new Error('Enter a finite, nonnegative population weight.')
       if (controls.objective === 'risk' && (!controls.background.trim() || !Number.isFinite(Number(controls.background)) || Number(controls.background) < 0))
@@ -211,7 +215,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
           preparation,
           exposure_model: exposureModel,
           approach,
-          ...(approach === 'arrival-aware' ? { distance_budget_m: distanceBudget } : {}),
+          ...(approach !== 'O0' ? { distance_budget_m: distanceBudget } : {}),
           mission: {
             start_id: controls.start_id, end_id: controls.end_id, terrain_id: controls.terrain_id,
             scenario: requestedScenario, planning_mode: controls.planning_mode,
@@ -281,7 +285,13 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
   }
   const mapTarget = document.getElementById('regional-map')
   const windows = alternative?.traversed_windows.map(item => item.window_id) ?? []
-  const mapWindow = selectedWindow ?? windows[0] ?? stagedResult?.pedestrian_exposure?.window.id ?? departureWindow
+  const playback = useRoutePlayback(datasetId, stagedRun?.id,
+    alternative?.playback_points?.length && windows.length && stagedResult?.departure && version ? {
+      points: alternative.playback_points, crossings: alternative.window_crossings,
+      windows, departure: stagedResult.departure, version,
+    } : undefined)
+  const playingWindow = playback?.position ? playback.currentWindow : undefined
+  const mapWindow = playingWindow ?? selectedWindow ?? windows[0] ?? stagedResult?.pedestrian_exposure?.window.id ?? departureWindow
   const assessedInterval = completedInterval ?? constraints?.flight_interval?.assessed_interval
   const timing = staged
     ? stagedResult?.status === 'success' ? stagedResult.timing : undefined
@@ -294,7 +304,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     : null
   const arrival = timing?.estimated_arrival ?? (dynamicArrival && Number.isFinite(dynamicArrival.getTime()) ? dynamicArrival.toISOString() : null)
   return <CollapsiblePanel title="Regional route planning">
-    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={staged ? alternative?.geometry ?? stagedResult?.geometry ?? null : result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={mapWindow} exposureVersion={version} snapshotPreview={staged && !version} windowCrossings={alternative?.window_crossings} routeLayerIdentity={version && mapWindow ? `${version}:${mapWindow}` : result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
+    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={staged ? alternative?.geometry ?? stagedResult?.geometry ?? null : result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={mapWindow} exposureVersion={version} snapshotPreview={staged && !version} windowCrossings={alternative?.window_crossings} playbackPosition={playback?.position} playbackLayers={playback?.layers} routeLayerIdentity={version && mapWindow ? `${version}:${mapWindow}` : result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
     {studyError && <p role="alert">Location catalog: {studyError}</p>}
     <p>Select endpoints and departure in Europe/Berlin. Estimated arrival uses the successful route length divided by cruise speed, with no takeoff/landing allowance. Addresses are not verified launch or landing sites.</p>
     {terrainError && <p role="alert">Terrain catalog: {terrainError}</p>}
@@ -329,14 +339,14 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
           <label>Optimization method<select value={approach} onChange={event => {
             clearResult()
             setApproach(event.target.value as Approach)
-          }}><option value="O0">O0 weighted sum</option><option value="arrival-aware">Arrival-aware exposure</option></select></label>
-          {approach === 'arrival-aware' && <label>Distance budget (m)<input type="number" min="1" step="any" value={distanceBudget} required onChange={event => {
+          }}><option value="O0">O0 weighted sum</option><option value="dynamic-weighted-sum">Dynamic weighted sum</option></select></label>
+          {approach !== 'O0' && <label>Distance budget (m)<input type="number" min="0" step="any" value={distanceBudget} required onChange={event => {
             clearResult()
             setDistanceBudget(event.target.value)
           }} /></label>}
         </div>
         {preparation === 'reuse' && planning.options?.reference_a1 && <p title={planning.options.reference_a1.version}>
-          Reference A1 {planning.options.reference_a1.archive}
+          Reference A1 {planning.options.reference_a1.archive ?? planning.options.reference_a1.version.slice(0, 8)}
         </p>}
       </fieldset>}
       <fieldset className="endpoint-section">
@@ -390,10 +400,10 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
           clearResult()
           setRandomSeed(event.target.value)
         }} /></label>}
-        {pedestrian && (!staged || approach === 'O0') && <>
+        {pedestrian && <>
           <label>Distance weight<input type="number" required min="0" step="any" value={exposureControls.distanceWeight} onChange={event => updateExposure('distanceWeight', event.target.value)} /></label>
           <label>Exposure weight<input type="number" required min="0" step="any" value={exposureControls.exposureWeight} onChange={event => updateExposure('exposureWeight', event.target.value)} /></label>
-          {controls.algorithm === 'abitstar' && <label>Search budget (s)<input type="number" required min="0" max="120" step="any" value={exposureControls.searchBudget} onChange={event => updateExposure('searchBudget', event.target.value)} /></label>}
+          {(!staged || approach === 'O0') && controls.algorithm === 'abitstar' && <label>Search budget (s)<input type="number" required min="0" max="120" step="any" value={exposureControls.searchBudget} onChange={event => updateExposure('searchBudget', event.target.value)} /></label>}
         </>}
         {!pedestrian && (['objective', 'planning_mode'] as const).map(name => {
           const label = name === 'planning_mode' ? 'Planning mode' : 'Objective'
@@ -425,8 +435,8 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
         {controls.objective === 'risk' && <label>Background score assumption<input type="number" required min="0" step="any" value={controls.background} onChange={event => update('background', event.target.value)} /></label>}
       </div>
       {controls.objective === 'risk' && <p data-testid="risk-fusion-weights">Fixed weights: building 0.15 + land use 0.15 + roads 0.15 + population 0.45 + distance 0.10. OSM layers contribute equally; OSM and population each contribute half of fused risk. Total objective = 0.9 × fused risk + 0.1 × length. Cost grid: 150 m; population is always included. Background 0 is an explicit assumption for unscored OSM cells.</p>}
-      {pedestrian ? <p className="layer-help">{staged && approach === 'arrival-aware'
-        ? 'Arrival-aware planning uses the exposure window at traversal time. A matching flight graph is reused or prepared for this mission.'
+      {pedestrian ? <p className="layer-help">{staged && approach !== 'O0'
+        ? 'The weighted score combines route distance and exposure at traversal time. The distance budget caps the route length.'
         : 'Route cost = distance weight × length + exposure weight × pedestrian exposure. Research planning uses the departure window throughout the route, a 30 m estimate for missing building heights and NHN + AGL for MSL comparison.'}</p> : <>
       <p className="layer-help">Grid spacing applies to A*/Dijkstra search, independently of the 150 m risk cost grid and 250 m population display. ABIT* searches continuous space.</p>
       <label><input type="checkbox" checked={controls.planning_mode !== 'strict' && controls.vertical_reference_policy === 'nhn_as_msl_assumption'} disabled={controls.planning_mode === 'strict'} onChange={event => update('vertical_reference_policy', event.target.checked ? 'nhn_as_msl_assumption' : 'source')} />Compare MSL zones using NHN + AGL (engineering assumption)</label>
@@ -447,7 +457,9 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
       setRouteIndex(index)
       setSelectedWindow(undefined)
     }} exportUrl={planning.exportUrl} />}
-    {windows.length > 1 && <label>Map exposure window<select aria-label="Map exposure window" value={mapWindow ?? ''} onChange={event => setSelectedWindow(event.target.value as PedestrianWindowId)}>
+    {playback && <RoutePlaybackControls playback={playback} />}
+    {alternative && alternative.distance_m > 0 && stagedResult?.weighted_sum && !alternative.playback_points && <p>Plan this route again to enable playback.</p>}
+    {windows.length > 1 && <label>Map exposure window<select aria-label="Map exposure window" disabled={Boolean(playback?.position)} value={mapWindow ?? ''} onChange={event => setSelectedWindow(event.target.value as PedestrianWindowId)}>
       {[...new Set(windows)].map(window => <option value={window} key={window}>{window}</option>)}
     </select></label>}
     {result && <div role="status">

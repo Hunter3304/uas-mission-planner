@@ -4,7 +4,8 @@ from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
-from math import isclose
+from itertools import accumulate, pairwise
+from math import hypot, isclose
 from zoneinfo import ZoneInfo
 
 import pyarrow.parquet as pq
@@ -19,10 +20,14 @@ from uas_planner.flight.flight_graph_compatibility import (
     verify_graph_mission,
 )
 from uas_planner.flight.flight_interval import stored_rational
-from uas_planner.legacy.yao_o.arrival_aware import Arc, edge_window_slices
-from uas_planner.legacy.yao_o.arrival_aware import search as reference_search
-from uas_planner.legacy.yao_o.monotone_arrival_aware import MissionContract, applicability, search
-from uas_planner.legacy.yao_o.route_exposure import ordered_pieces
+from uas_planner.flight.route_search.arrival_aware import Arc, edge_window_slices
+from uas_planner.flight.route_search.arrival_aware import search as reference_search
+from uas_planner.flight.route_search.monotone_arrival_aware import (
+    MissionContract,
+    applicability,
+    search,
+)
+from uas_planner.flight.route_search.route_exposure import ordered_pieces
 from uas_planner.pedestrian.artifacts.exposure import CELL_FILE, EXPOSURE_FILE, load_exposure
 from uas_planner.pedestrian.exposure.mit import WINDOWS
 from uas_planner.storage.flight_graph_bundle import SEARCH_SNAPSHOT, load_flight_artifact
@@ -131,8 +136,9 @@ def _arcs(artifact, bundle):
     return graph, source, target, arcs, lines
 
 
-def _route_report(path, arcs, lines, clock, local, speed, density, project):
+def _route_report(path, arcs, lines, clock, local, speed, density, project, *, playback=False):
     coordinates, crossings, windows = [], [], []
+    points = {}
     elapsed = distance = Fraction(0)
     for name in path:
         arc = arcs[name]
@@ -141,6 +147,19 @@ def _route_report(path, arcs, lines, clock, local, speed, density, project):
         route_points = [project(x, y) for x, y in line.coords]
         coordinates.extend(route_points[1:] if coordinates else route_points)
         entry = clock + elapsed
+        if playback:
+            vertices = list(line.coords)
+            offsets = list(
+                accumulate(
+                    (hypot(b[0] - a[0], b[1] - a[1]) for a, b in pairwise(vertices)), initial=0.0
+                )
+            )
+            duration = float(length / speed)
+            points[float(elapsed)] = route_points[0]
+            if offsets[-1]:
+                for offset, position in zip(offsets[1:-1], route_points[1:-1], strict=True):
+                    points[float(elapsed) + duration * offset / offsets[-1]] = position
+            points[float(elapsed + length / speed)] = route_points[-1]
         for cell, window, start, end in edge_window_slices(arc, entry, speed, WINDOWS):
             metres = (end - start) * speed
             exposure = metres * density[cell][window]
@@ -148,6 +167,9 @@ def _route_report(path, arcs, lines, clock, local, speed, density, project):
                 if windows:
                     offset = (start - entry) * speed
                     point = line.interpolate(float(offset / length), normalized=True)
+                    position = project(point.x, point.y)
+                    if playback:
+                        points[float(start - clock)] = position
                     instant = local.astimezone(timezone.utc) + timedelta(
                         seconds=float(start - clock)
                     )
@@ -157,7 +179,7 @@ def _route_report(path, arcs, lines, clock, local, speed, density, project):
                             "edge_id": key,
                             "edge_offset_m": float(offset),
                             "route_offset_m": float(distance + offset),
-                            "position": project(point.x, point.y),
+                            "position": position,
                             "from_window": windows[-1]["window_id"],
                             "to_window": window,
                         }
@@ -178,6 +200,15 @@ def _route_report(path, arcs, lines, clock, local, speed, density, project):
         if len(coordinates) >= 2
         else None,
         "window_crossings": crossings,
+        **(
+            {
+                "playback_points": [
+                    {"elapsed_s": t, "position": p} for t, p in sorted(points.items())
+                ]
+            }
+            if playback
+            else {}
+        ),
         "traversed_windows": [
             {
                 key: float(value) if isinstance(value, Fraction) else value
@@ -201,6 +232,7 @@ def solve_saved_graph(
     duration_limit_s=None,
     expected_mission=None,
     acceptance_sha256=None,
+    playback=False,
 ):
     """Run on a compatible full-horizon graph or explicitly reproduce a snapshot."""
     if mode not in {"prospective", "legacy"} or method not in {"monotone", "reference"}:
@@ -242,12 +274,21 @@ def solve_saved_graph(
 
     bundle = load_exposure(exposure_directory, study_sha256=study)
     return _search_verified_graph(
-        artifact, bundle, instant, speed, budget, constraint_coverage, mode, method, label_limit
+        artifact,
+        bundle,
+        instant,
+        speed,
+        budget,
+        constraint_coverage,
+        mode,
+        method,
+        label_limit,
+        playback=playback,
     )
 
 
 def solve_generated_graph(
-    artifact, bundle, departure, speed_m_s, distance_budget_m, *, label_limit
+    artifact, bundle, departure, speed_m_s, distance_budget_m, *, label_limit, playback=False
 ):
     """Run local research on a server-generated, validated and screened graph."""
     speed, budget = stored_rational(speed_m_s), stored_rational(distance_budget_m)
@@ -267,12 +308,23 @@ def solve_generated_graph(
         "local_research",
         "monotone",
         label_limit,
+        playback=playback,
     )
     return {**result, "independent_mission_acceptance": False}
 
 
 def _search_verified_graph(
-    artifact, bundle, instant, speed, budget, constraint_coverage, mode, method, label_limit
+    artifact,
+    bundle,
+    instant,
+    speed,
+    budget,
+    constraint_coverage,
+    mode,
+    method,
+    label_limit,
+    *,
+    playback=False,
 ):
     manifest = artifact.manifest
     timezone = ZoneInfo(bundle.manifest["provenance"]["timezone"])
@@ -343,7 +395,9 @@ def _search_verified_graph(
                 "distance_m": float(distance),
                 "exposure_people_m_per_km2": float(exposure),
                 "exact_objectives": [str(distance), str(exposure)],
-                **_route_report(path, arcs, lines, clock, local, speed, density, project),
+                **_route_report(
+                    path, arcs, lines, clock, local, speed, density, project, playback=playback
+                ),
             }
             for (distance, exposure), path in sorted(front.items())
         ],

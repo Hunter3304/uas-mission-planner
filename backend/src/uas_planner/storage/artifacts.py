@@ -4,10 +4,39 @@ import json
 from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from shutil import rmtree
+from tempfile import TemporaryDirectory, mkdtemp
+from time import sleep
 
 from uas_planner.core.geodata import checksum, signature
 from uas_planner.storage.logbook import LogbookError, atomic_text
+
+
+class PublicationBlocked(LogbookError):
+    def __init__(self, staging, final, error):
+        super().__init__(f"Artifact publication failed: {error}")
+        self.staging = staging
+        self.version = final.name
+
+
+def publish_staged_directory(staging, final):
+    """Publish a ready directory, allowing short-lived Windows file locks to clear."""
+    for delay in (0, 0.1, 0.3, 0.8):
+        if delay:
+            sleep(delay)
+        if final.exists():
+            return False
+        try:
+            staging.rename(final)
+        except PermissionError as exc:
+            error = exc
+        except OSError:
+            if final.exists():
+                return False
+            raise
+        else:
+            return True
+    raise PublicationBlocked(staging, final, error) from error
 
 
 class ParquetRows:
@@ -54,10 +83,22 @@ def with_model_provenance(schema, provenance):
 
 
 @contextmanager
-def staging_directory(logbook_directory, collection):
+def staging_directory(logbook_directory, collection, *, retain_publication=False):
     root = Path(logbook_directory) / "artifacts" / collection
     try:
         root.mkdir(parents=True, exist_ok=True)
+        if retain_publication:
+            temporary = Path(mkdtemp(prefix=".staging-", dir=root))
+            retain = False
+            try:
+                yield temporary
+            except PublicationBlocked:
+                retain = True
+                raise
+            finally:
+                if not retain and temporary.exists():
+                    rmtree(temporary)
+            return
         with TemporaryDirectory(prefix=".staging-", dir=root) as temporary:
             yield Path(temporary)
     except OSError as exc:
@@ -101,16 +142,10 @@ def publish_bundle(staging, metadata, *, file_names=None, validate=None, verify_
     payload = (json.dumps(manifest, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     (staging / "manifest.json").write_bytes(payload)
     final = staging.parent / version
-    if not final.exists():
-        try:
-            staging.rename(final)
-        except OSError:
-            if not final.exists():
-                raise
-        else:
-            if verify_payloads:
-                _verify_members(final, files, lineage, version)
-            return version
+    if publish_staged_directory(staging, final):
+        if verify_payloads:
+            _verify_members(final, files, lineage, version)
+        return version
 
     manifest_path = final / "manifest.json"
     if not manifest_path.is_file() or manifest_path.read_bytes() != payload:

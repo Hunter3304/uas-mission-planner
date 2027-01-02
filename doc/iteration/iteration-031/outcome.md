@@ -39,6 +39,32 @@
 
 ### On-demand Hannover flight graph
 
+Live Chrome playback of Hannover run `933a13df10584c7db5895aff375c7da1`
+started at 15:59:10 Berlin time. Continuous playback switched the visible E0
+canvas from `13-16` to `16-19`. At exactly 50 seconds, the drone marker and
+the crossing marker coincided, 256.981 m inside edge `15:19 → 16:19`.
+Seeking back to 49.9 seconds restored `13-16`. Playback made no additional
+planning or exposure requests. GeoJSON retained one route and included the
+same coordinate at elapsed time 50 seconds. The focused backend suite passed
+52 tests and the three browser regression cases passed.
+
+The dynamic weighted-sum Chrome run `37324e95ab154b2e8ea97a9d813f5b17`
+used MiT E0, departure 15:59:10, a 14,600 m budget and weights 0.1/0.9.
+It selected a single 2,771.815 m route with weighted score 2,235.1198 from
+the candidates found at the label cap. The 16:00 switch was 256.981 m
+inside the crossing edge. The two exported window segments covered
+1,500.000 m and 1,271.815 m, and their exposure values reproduced the
+exported score. The result and GeoJSON contained one route each.
+
+After configuring the local A1 baseline, the regular planning API resolved
+all four saved E bundles. The MiT E0 reuse run built its first flight graph
+and returned three candidates in 206 seconds. The shortest route switched
+windows at 16:00, 48.376 m into an edge. A repeat with the same mission
+reused both the physical graph and the exposure screen and completed in
+33 seconds through the API. A live Chrome repeat showed the within-edge
+transition and export link in 69 seconds. All three runs reused the ground
+artifacts.
+
 The real Chrome run resumed at MiT E0 `ca84b4f8…`, already produced from
 the locally generated A1. The isolated web worker started without a flight
 graph, built and validated physical A2, published the screen for 13:00–16:00

@@ -2,13 +2,17 @@
 
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
+from shutil import rmtree
+from zipfile import BadZipFile
 
 from uas_planner.core.geodata import checksum, read_json, signature
 from uas_planner.flight.arrival_aware_replay import solve_generated_graph, solve_saved_graph
 from uas_planner.flight.flight_graph_compatibility import verify_graph_mission
 from uas_planner.flight.flight_interval import stored_rational, utc_instant
 from uas_planner.flight.optimization import FlightDomain, optimize_routes, save_optimization
+from uas_planner.flight.pedestrian_routing import REFERENCE_DENSITY
 from uas_planner.flight.routing import route_geojson
 from uas_planner.pedestrian.artifacts.assignment import COLLECTION as ASSIGNMENTS
 from uas_planner.pedestrian.artifacts.candidates import COLLECTION as CANDIDATES
@@ -22,14 +26,15 @@ from uas_planner.pedestrian.destinations.attractiveness import prepare_attractiv
 from uas_planner.pedestrian.destinations.candidates import prepare_candidates
 from uas_planner.pedestrian.destinations.weighting import weight_candidates
 from uas_planner.pedestrian.exposure.estimation import prepare_exposure
-from uas_planner.planning.inputs import E_MODELS, PROJECT, REFERENCE_A1, rate_tables
+from uas_planner.planning.inputs import E_MODELS, PROJECT, REFERENCE_A1, VERSION, rate_tables
 from uas_planner.planning.mission_graph import (
     assessment_horizon,
     graph_preparation_action,
     prepare_mission_graph,
 )
+from uas_planner.storage.artifacts import PublicationBlocked, publish_staged_directory
 from uas_planner.storage.flight_graph_bundle import load_flight_artifact
-from uas_planner.storage.provenance import verify_artifact
+from uas_planner.storage.provenance import read_manifest, verify_artifact
 from uas_planner.storage.walking_lineage import NETWORK_TYPE
 
 COLLECTIONS = {
@@ -197,26 +202,32 @@ class PlanningWorkflow:
         problems, artifacts = [], {}
         flight_graph = None
         build = request["preparation"] == "source"
+        a1_version = self.inputs.a1_version if not build else None
         try:
-            artifacts = self.inputs.resolve(request["exposure_model"], reuse=not build)
+            artifacts = self.inputs.resolve(
+                request["exposure_model"], a1_version=a1_version, reuse=not build
+            )
         except (ValueError, KeyError, OSError) as exc:
             problems.append(str(exc))
         if build:
             problems.extend(self._source_problems())
         else:
-            archive = self.inputs.reference_archive()
+            archive = self.inputs.reference_archive() if a1_version == REFERENCE_A1 else None
             if "A1" not in artifacts and archive is None:
                 problems.append(
-                    "The fixed reference A1 is unavailable. Register it or select Build from source."
+                    f"A1 {a1_version} is unavailable. Register it or select Build from source."
                 )
             if "attractiveness" not in artifacts and (archive or "A1" in artifacts):
                 try:
-                    self._network_for_a1(artifacts.get("network"))
-                except ValueError as exc:
+                    version = artifacts.get("network") or self.inputs.reference_network_version(
+                        archive
+                    )
+                    self._network_for_a1(version)
+                except (ValueError, KeyError, OSError, BadZipFile) as exc:
                     problems.append(str(exc))
         try:
             domain, mission, _ = self._flight_inputs(request)
-            if request["approach"] == "arrival-aware":
+            if request["approach"] != "O0":
                 budget = request["distance_budget_m"]
                 horizon, windows = assessment_horizon(domain, mission, budget)
                 try:
@@ -233,7 +244,7 @@ class PlanningWorkflow:
         return {
             "artifacts": artifacts,
             "problems": problems,
-            "reference_a1": REFERENCE_A1,
+            "reference_a1": a1_version,
             "flight_graph": flight_graph,
         }
 
@@ -244,7 +255,9 @@ class PlanningWorkflow:
                 return bundle[0]
         path = self.inputs.configured("walking_network")
         if path is not None and path.is_dir():
-            return path
+            manifest, _ = read_manifest(path)
+            if manifest.get("type") == NETWORK_TYPE and manifest.get("version") == version:
+                return path
         raise ValueError(
             "Facility scoring requires the archived A1's exact directed walking network."
         )
@@ -278,7 +291,7 @@ class PlanningWorkflow:
 
         return Path(json.loads(output)["artifact_path"])
 
-    def _prepare_stage(self, stage, paths, request):
+    def _prepare_stage(self, stage, paths, request, *, a1_version=None):
         root = self.inputs.root
         if stage == "H":
             return Path(
@@ -294,6 +307,8 @@ class PlanningWorkflow:
             return self._build_network()
         if stage == "A1":
             if request["preparation"] == "reuse":
+                if a1_version != REFERENCE_A1:
+                    raise ValueError(f"The registered A1 {a1_version} is unavailable.")
                 return self.inputs.import_reference()[0]
             return Path(
                 prepare_candidates(
@@ -305,6 +320,7 @@ class PlanningWorkflow:
                     walk_limit_m=5000.0,
                     seed=42,
                     output_root=root,
+                    retain_publication=True,
                 )["artifact_path"]
             )
         if stage == "attractiveness":
@@ -344,16 +360,43 @@ class PlanningWorkflow:
             )["artifact_path"]
         )
 
+    def _resume_a1_publication(self, checkpoint):
+        name, version = checkpoint["staging"], checkpoint["version"]
+        if (
+            not name.startswith(".staging-")
+            or Path(name).name != name
+            or not VERSION.fullmatch(version)
+        ):
+            raise ValueError("Invalid A1 publication checkpoint.")
+        collection = self.inputs.collection(CANDIDATES)
+        staging = self.inputs.local(collection / name)
+        final = collection / version
+        if staging.parent != collection.resolve():
+            raise ValueError("The staged A1 is outside the artifact collection.")
+        if not final.exists():
+            receipt = verify_artifact(staging)
+            manifest, _ = read_manifest(staging)
+            if receipt["version"] != version or manifest["type"] != CANDIDATES:
+                raise ValueError("The staged A1 does not match the publication checkpoint.")
+            publish_staged_directory(staging, final)
+        verify_artifact(final)
+        if staging.is_dir():
+            rmtree(staging)
+        return final
+
     def execute(self, run, store):
         request = run["request"]
         reuse = request["preparation"] == "reuse"
         stage_names = ("A1", "attractiveness", "D", "E") if reuse else tuple(COLLECTIONS)
-        candidates = self.inputs.resolve(request["exposure_model"]) if reuse else {}
+        a1_version = run.get("a1_version", REFERENCE_A1) if reuse else None
+        candidates = (
+            self.inputs.resolve(request["exposure_model"], a1_version=a1_version) if reuse else {}
+        )
         paths = {}
         pin = signature(
             {
                 "study": self.inputs.study_hash,
-                "config": self.inputs.config,
+                "config": {k: v for k, v in self.inputs.config.items() if k != "a1_version"},
                 "facility_rules": [checksum(path) for path in rate_tables()],
             }
         )
@@ -378,11 +421,26 @@ class PlanningWorkflow:
             if saved:
                 path = saved[0]
                 verify_artifact(path)
+            elif stage == "A1" and (checkpoint := run.get("a1_publication")):
+                path = self._resume_a1_publication(checkpoint)
+                run.pop("a1_publication")
             else:
                 if stage == "H":
                     if problems := self._source_problems():
                         raise ValueError(" ".join(problems))
-                path = self._prepare_stage(stage, paths, request)
+                try:
+                    if stage == "A1" and reuse:
+                        path = self._prepare_stage(stage, paths, request, a1_version=a1_version)
+                    else:
+                        path = self._prepare_stage(stage, paths, request)
+                except PublicationBlocked as exc:
+                    if stage == "A1" and not reuse:
+                        run["a1_publication"] = {
+                            "staging": exc.staging.name,
+                            "version": exc.version,
+                        }
+                        store.save(run)
+                    raise
             paths[stage] = path
             run["stages"][stage] = {
                 "state": "reused" if saved else "complete",
@@ -396,6 +454,9 @@ class PlanningWorkflow:
                 ):
                     run["stages"][kind] = {"state": "reused", "artifact_version": version}
             store.save(run)
+
+        if not reuse:
+            self.inputs.remember_source_a1(paths["A1"].name)
 
         def stage_progress(name, state, version=None):
             run["active_stage"] = name
@@ -414,6 +475,7 @@ class PlanningWorkflow:
         else:
             scenario = mission["scenario"]
             budget = request["distance_budget_m"]
+            playback = request["approach"] == "dynamic-weighted-sum"
             try:
                 graph, expected, digest = self._accepted_graph(
                     mission, domain, exposure.manifest["version"], budget
@@ -435,6 +497,7 @@ class PlanningWorkflow:
                     scenario["speed_m_s"],
                     budget,
                     label_limit=request["label_limit"],
+                    playback=playback,
                 )
             else:
                 stage_progress("A2", "reused", expected["graph_version"])
@@ -449,12 +512,56 @@ class PlanningWorkflow:
                     label_limit=request["label_limit"],
                     expected_mission=expected,
                     acceptance_sha256=digest,
+                    playback=playback,
                 )
                 result["independent_mission_acceptance"] = True
+            if playback:
+                result = select_dynamic_weighted_route(result, mission, budget)
             stage = {}
         run.update(state="complete", active_stage=None, result=result)
         run["stages"]["O"] = {"state": "complete", **stage}
         store.save(run)
+
+
+def select_dynamic_weighted_route(result, mission, budget):
+    """Select one budget-feasible route from the arrival-aware search result."""
+    distance_weight = stored_rational(mission["distance_weight"])
+    exposure_weight = stored_rational(mission["exposure_weight"])
+    distance_budget = stored_rational(budget)
+    reference = stored_rational(REFERENCE_DENSITY)
+    ranked = []
+    for route in result["routes"]:
+        distance, exposure = map(stored_rational, route["exact_objectives"])
+        if distance <= distance_budget:
+            score = distance_weight * distance + exposure_weight * exposure / reference
+            ranked.append((score, distance, exposure, route))
+
+    certified = result["optimizer_certified_exact_front"] and len(ranked) == len(result["routes"])
+    if ranked:
+        score, _, _, route = min(ranked, key=lambda item: item[:3])
+        routes = [
+            {**route, "weighted_score": str(Decimal(score.numerator) / Decimal(score.denominator))}
+        ]
+        status = "optimal" if certified else "best_found"
+    else:
+        routes = []
+        if certified:
+            status = "no_feasible_route"
+        elif result["complete"]:
+            status = "no_candidate"
+        else:
+            status = "search_limit_no_route"
+    return {
+        **result,
+        "routes": routes,
+        "weighted_sum": {
+            "status": status,
+            "distance_budget_m": str(budget),
+            "distance_weight": mission["distance_weight"],
+            "exposure_weight": mission["exposure_weight"],
+            "reference_density_people_per_km2": REFERENCE_DENSITY,
+        },
+    }
 
 
 def planning_geojson(run):

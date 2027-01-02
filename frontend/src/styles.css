@@ -1093,3 +1093,17 @@ td {
   .map-controls-grid, .endpoint-row, .endpoint-row-exact { grid-template-columns: minmax(0, 1fr); }
   .regional-map-controls, .endpoint-section { padding: 12px; }
 }
+.regional-aircraft-marker {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #193b78;
+  color: white;
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: 0 1px 5px #26334b66;
+}
+
+.route-playback-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.route-playback input[type="range"] { display: block; width: 100%; }

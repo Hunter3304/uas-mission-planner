@@ -15,6 +15,7 @@ from uas_planner.pedestrian.destinations.attractiveness import COLLECTION as SCO
 from uas_planner.pedestrian.exposure.profile_package import load_profile_package
 from uas_planner.pedestrian.exposure.profiles import MiTTimeProfile, profile_configuration
 from uas_planner.storage.artifacts import staging_directory
+from uas_planner.storage.logbook import atomic_text
 from uas_planner.storage.provenance import read_manifest, verify_artifact
 
 REFERENCE_A1 = "81d2878df96146cb656d016f12169f3d365e2ec2abbbbd7b9a8cd8049f2f5212"
@@ -43,6 +44,29 @@ class PlanningInputs:
         self.config = read_json(config) if config.is_file() else {}
         if not isinstance(self.config, dict):
             raise ValueError("Planning inputs must be a JSON object.")
+        version = self.config.get("a1_version", REFERENCE_A1)
+        if not isinstance(version, str) or not VERSION.fullmatch(version):
+            raise ValueError("The configured A1 version must be a full artifact version.")
+
+    @property
+    def a1_version(self):
+        if "a1_version" in self.config:
+            return self.config["a1_version"]
+        if self.reference_archive() or self.bundle(CANDIDATES, REFERENCE_A1):
+            return REFERENCE_A1
+        latest = self.directory / "source-a1.json"
+        if latest.is_file():
+            record = read_json(latest)
+            if record["study_sha256"] == self.study_hash and self.bundle(
+                CANDIDATES, record["version"]
+            ):
+                return record["version"]
+        return REFERENCE_A1
+
+    def remember_source_a1(self, version):
+        self.directory.mkdir(parents=True, exist_ok=True)
+        with atomic_text(self.directory / "source-a1.json") as stream:
+            json.dump({"study_sha256": self.study_hash, "version": version}, stream)
 
     def local(self, relative):
         path = (self.root / relative).resolve()
@@ -91,11 +115,13 @@ class PlanningInputs:
             raise ValueError(f"The {choice} timing package differs from the registered checksum.")
         return path, package.receipt
 
-    def resolve(self, choice, *, a1_version=REFERENCE_A1, reuse=True):
+    def resolve(self, choice, *, a1_version=None, reuse=True):
         """Return validated identities to inspect or reuse. Payload checks run on use."""
         if not reuse:
             self.profile(choice)
             return {}
+        if a1_version is None:
+            a1_version = self.a1_version
         profile = (
             profile_configuration(MiTTimeProfile())
             if choice == "E0"
@@ -209,6 +235,13 @@ class PlanningInputs:
     def reference_archive(self):
         path = self.configured("reference_archive") or self.directory / REFERENCE_ZIP
         return path if path.is_file() else None
+
+    def reference_network_version(self, archive):
+        with ZipFile(archive) as source:
+            manifest = json.loads(source.read("manifest.json"))
+        if manifest["version"] != REFERENCE_A1:
+            raise ValueError("The configured ZIP is not the fixed Hannover reference A1.")
+        return manifest["provenance"]["walking_network"]["artifact_version"]
 
     def import_reference(self):
         archive = self.reference_archive()

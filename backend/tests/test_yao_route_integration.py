@@ -5,7 +5,7 @@ from uas_planner.core.flight_exposure import ScoredFlightGraph
 from uas_planner.core.flight_graph import FlightGraph
 from uas_planner.core.mid_profiles import WINDOWS
 from uas_planner.core.static_pareto import solve_static_pareto
-from uas_planner.legacy.yao_o.route_exposure import Piece, evaluate
+from uas_planner.flight.route_search.route_exposure import Piece, evaluate
 
 
 def test_reference_exposure_switches_at_window_boundary_and_keeps_missing_coverage():

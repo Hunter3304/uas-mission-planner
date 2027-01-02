@@ -12,7 +12,7 @@ from shapely.ops import transform
 
 from uas_planner.core.geodata import read_json, write_json
 from uas_planner.flight.pedestrian_routing import REFERENCE_DENSITY
-from uas_planner.legacy.yao_o.route_exposure import evaluate, ordered_pieces
+from uas_planner.flight.route_search.route_exposure import evaluate, ordered_pieces
 from uas_planner.pedestrian.artifacts.exposure import CELL_FILE, EXPOSURE_FILE, load_exposure
 from uas_planner.pedestrian.exposure.mit import WINDOWS
 from uas_planner.storage.artifacts import staging_directory

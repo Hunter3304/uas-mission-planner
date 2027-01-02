@@ -5,10 +5,15 @@ import type { PedestrianWindowId } from './pedestrianTime'
 import type { FlightInterval, FlightTiming } from './scenarioTime'
 
 export type ExposureModel = 'E0' | 'E0-B2' | 'E1-B2' | 'E2-B2'
-export type Approach = 'O0' | 'arrival-aware'
+export type Approach = 'O0' | 'arrival-aware' | 'dynamic-weighted-sum'
+export interface PlaybackPoint {
+  elapsed_s: number
+  position: [number, number]
+}
 export interface WindowCrossing {
   at: string
   position: [number, number]
+  edge_id?: string
   edge_offset_m: number
   from_window: PedestrianWindowId
   to_window: PedestrianWindowId
@@ -17,6 +22,8 @@ interface RouteAlternative {
   geometry: Geometry | null
   distance_m: number
   exposure_people_m_per_km2: number
+  weighted_score?: string
+  playback_points?: PlaybackPoint[]
   traversed_windows: { window_id: PedestrianWindowId; distance_m: number }[]
   window_crossings: WindowCrossing[]
 }
@@ -30,6 +37,9 @@ interface PlanningResult {
   pedestrian_exposure?: { window: { id: PedestrianWindowId }; layer_identity: string }
   routes?: RouteAlternative[]
   complete?: boolean
+  weighted_sum?: {
+    status: 'optimal' | 'best_found' | 'no_feasible_route' | 'no_candidate' | 'search_limit_no_route'
+  }
   graph_version?: string
   exposure_version?: string
   independent_mission_acceptance?: boolean
@@ -40,7 +50,7 @@ interface PlanningResult {
 }
 interface RunOptions {
   configured: boolean
-  reference_a1: { version: string; archive: string }
+  reference_a1: { version: string; archive: string | null }
   artifacts: Record<string, string>
   problems: string[]
   exposure_models: { id: ExposureModel; available: boolean; reason?: string }[]

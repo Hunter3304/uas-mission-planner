@@ -18,7 +18,7 @@ class PlanningRunStore:
             raise ValueError("Invalid planning run ID.")
         return self.directory / f"{run_id}.json"
 
-    def create(self, dataset_id, request, stages):
+    def create(self, dataset_id, request, stages, *, a1_version=None):
         run = {
             "id": uuid4().hex,
             "dataset_id": dataset_id,
@@ -26,6 +26,8 @@ class PlanningRunStore:
             "state": "queued",
             "stages": dict.fromkeys(stages),
         }
+        if a1_version is not None:
+            run["a1_version"] = a1_version
         self.save(run)
         return run
 
