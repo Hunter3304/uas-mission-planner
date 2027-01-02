@@ -98,6 +98,15 @@ def _read_facility_scores(directory, a1, paths, *, run):
     return scores, {
         "artifact_version": manifest["version"],
         "sha256": manifest["files"][name]["sha256"],
+        **(
+            {
+                "profile": manifest["profile"],
+                "implementation_version": 3,
+                "inputs": manifest["inputs"],
+            }
+            if manifest.get("implementation_version") == 3
+            else {}
+        ),
     }
 
 

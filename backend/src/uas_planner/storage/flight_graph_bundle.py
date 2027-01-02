@@ -8,7 +8,7 @@ from math import hypot, isclose
 from pathlib import Path
 
 from uas_planner.core.geodata import safe_file, signature, write_json
-from uas_planner.flight.flight_graph import edge_id
+from uas_planner.flight.flight_graph import FlightEdge, FlightGraph, edge_id
 from uas_planner.flight.flight_interval import (
     admissible_duration,
     interval_contains,
@@ -306,6 +306,39 @@ def publish_route_assessment(directory, result):
         },
         result,
     )
+
+
+def physical_graph(artifact):
+    """Recover the verified physical graph for screening another E artifact."""
+    if artifact.scope != FULL_HORIZON or artifact.manifest["schema_version"] != 3:
+        raise ValueError("Exposure screening requires a schema 3 full-horizon graph.")
+    receipt = artifact.receipt
+    candidates = receipt["candidates"]
+    nodes = {
+        node
+        for node, reports in receipt["node_assessments"].items()
+        if all(report["state"] == "permitted" for report in reports)
+    } | {"start", "end"}
+    return FlightGraph(
+        positions={key: value for key, value in candidates["positions"].items() if key in nodes},
+        coordinates={
+            key: value for key, value in candidates["coordinates"].items() if key in nodes
+        },
+        edges=tuple(
+            FlightEdge(**edge)
+            for key, edge in candidates["edges"].items()
+            if receipt["edge_assessments"][key]["eligible"]
+        ),
+        crs=artifact.manifest["node_crs"],
+    )
+
+
+def publish_exposure_screen(directory, artifact, screen):
+    """Publish a new screened version without rewriting the physical assessment."""
+    metadata = {k: v for k, v in artifact.manifest.items() if k not in {"version", "files"}}
+    receipt = {**artifact.receipt, "exposure": asdict(screen)}
+    _check_graph(metadata, receipt)
+    return _publish(directory, metadata, receipt)
 
 
 def load_flight_artifact(directory, *, expected_version=None):

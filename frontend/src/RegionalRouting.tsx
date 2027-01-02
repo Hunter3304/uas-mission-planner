@@ -10,6 +10,10 @@ import useScenarioLayers from './useScenarioLayers'
 import { initialScenarioVisibility } from './regionalLayers'
 import { pedestrianWindow, type PedestrianWindow, type PedestrianWindowId } from './pedestrianTime'
 import { hannoverDatasetId } from './types'
+import PlanningRouteResults, { PlanningRunProgress } from './PlanningRouteResults'
+import RoutePlaybackControls from './RoutePlaybackControls'
+import { usePlanningRun, type Approach, type ExposureModel } from './usePlanningRun'
+import { useRoutePlayback } from './useRoutePlayback'
 
 const coordinateText = (value: number) => new Intl.NumberFormat('en', { maximumFractionDigits: 6, useGrouping: false }).format(value)
 const algorithmOptions = [['astar', 'A*'], ['dijkstra', 'Dijkstra'], ['abitstar', 'ABIT*']] as const
@@ -66,8 +70,27 @@ interface RegionalResult {
 
 export default function RegionalRouting({ datasetId }: { datasetId: string }) {
   const [randomSeed, setRandomSeed] = useState('')
-  const [routeMode, setRouteMode] = useState<'existing' | 'pedestrian'>(datasetId === hannoverDatasetId ? 'pedestrian' : 'existing')
-  const pedestrian = routeMode === 'pedestrian'
+  const hannover = datasetId === hannoverDatasetId
+  const planning = usePlanningRun(datasetId, hannover)
+  const [selectedMode, setRouteMode] = useState<'existing' | 'pedestrian' | 'artifacts'>()
+  const routeMode = selectedMode ?? (planning.id || planning.options?.configured ? 'artifacts' : hannover ? 'pedestrian' : 'existing')
+  const staged = routeMode === 'artifacts'
+  const pedestrian = routeMode !== 'existing'
+  const [preparation, setPreparation] = useState<'reuse' | 'source'>('reuse')
+  const [exposureModel, setExposureModel] = useState<ExposureModel>('E0')
+  const [approach, setApproach] = useState<Approach>('O0')
+  const [distanceBudget, setDistanceBudget] = useState('14600')
+  const [artifactSolver, setArtifactSolver] = useState('astar')
+  const [routeIndex, setRouteIndex] = useState(0)
+  const [selectedWindow, setSelectedWindow] = useState<PedestrianWindowId>()
+  const stagedRun = staged ? planning.run : undefined
+  const alternative = stagedRun?.result?.routes?.[routeIndex]
+  const stagedResult = stagedRun?.result
+  const previewVersion = staged && preparation === 'reuse'
+    ? planning.preview?.artifacts.E ?? (exposureModel === 'E0' ? planning.options?.artifacts?.E : undefined)
+    : undefined
+  const version = stagedRun?.stages.E?.artifact_version ?? previewVersion
+  const runBusy = staged && !!planning.id && (!stagedRun || ['running', 'queued'].includes(stagedRun.state))
   const [exposureControls, setExposureControls] = useState({
     algorithm: 'abitstar', searchBudget: String(pedestrianDefaults.time_budget_s), distanceWeight: '0.1', exposureWeight: '0.9',
   })
@@ -77,8 +100,8 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     mission_start: '', research_height_m: 30, corridor_margin_m: 1000,
     vertical_reference_policy: 'nhn_as_msl_assumption', nhn_msl_offset_m: 0, nhn_msl_uncertainty_m: 0 })
   const controls = pedestrian ? {
-    ...savedControls, ...pedestrianDefaults, algorithm: exposureControls.algorithm,
-    time_budget_s: exposureControls.algorithm === 'abitstar' ? Number(exposureControls.searchBudget) : pedestrianDefaults.time_budget_s,
+    ...savedControls, ...pedestrianDefaults, algorithm: staged ? artifactSolver : exposureControls.algorithm,
+    time_budget_s: (staged ? artifactSolver : exposureControls.algorithm) === 'abitstar' ? Number(exposureControls.searchBudget) : pedestrianDefaults.time_budget_s,
   } : savedControls
   const exposureWeights = { distance_weight: Number(exposureControls.distanceWeight), exposure_weight: Number(exposureControls.exposureWeight) }
   const [terrains, setTerrains] = useState<{ id: string; tiles: number }[]>([])
@@ -126,6 +149,9 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
   let activeStart: [number, number] | undefined
   let activeEnd: [number, number] | undefined
   let departureWindow: PedestrianWindowId | null | undefined = pedestrian ? null : undefined
+  const completedInterval = staged
+    ? (stagedResult?.status === 'success' ? stagedResult.timing?.assessed_interval : stagedResult?.modeled_constraint_coverage?.assessed_interval)
+    : result?.status === 'success' ? result.timing?.assessed_interval : undefined
   try {
     if (pedestrian && controls.mission_start) departureWindow = pedestrianWindow(berlinTimestamp(controls.mission_start))
     if (!study) throw new Error('Waiting for the study bounds and saved sites.')
@@ -140,7 +166,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     if (!terrains.some(terrain => terrain.id === controls.terrain_id)) throw new Error('Choose an available terrain dataset in the planning panel.')
     if (![controls.agl_m, controls.speed_m_s, controls.clearance_m, controls.vertical_clearance_m, controls.research_height_m, controls.nhn_msl_offset_m, controls.nhn_msl_uncertainty_m].every(Number.isFinite)) throw new Error('Complete the scenario height, speed and clearance inputs.')
     if (controls.agl_m < 100 || controls.agl_m > 120 || controls.speed_m_s < 25 || controls.speed_m_s > 35 || controls.clearance_m < 0 || controls.vertical_clearance_m < 0) throw new Error('Check the scenario altitude, speed and clearance ranges.')
-    layerKey = JSON.stringify({ duration_mode: result?.status === 'success' ? 'explicit' : 'automatic', start_id: controls.start_id, end_id: controls.end_id, ...(exact ? { start_coordinate: activeStart, end_coordinate: activeEnd } : {}), scenario: { ...scenario(), ...(result?.status === 'success' ? result.timing?.assessed_interval : {}) }, terrain_id: controls.terrain_id, profile_id: controls.profile_id || undefined, planning_mode: controls.planning_mode })
+    layerKey = JSON.stringify({ duration_mode: completedInterval ? 'explicit' : 'automatic', start_id: controls.start_id, end_id: controls.end_id, ...(exact ? { start_coordinate: activeStart, end_coordinate: activeEnd } : {}), scenario: { ...scenario(), ...completedInterval }, terrain_id: controls.terrain_id, profile_id: controls.profile_id || undefined, planning_mode: controls.planning_mode })
   } catch (failure) { pendingReason = failure instanceof Error ? failure.message : 'Complete the scenario inputs.' }
   const layers = useScenarioLayers(datasetId, layerKey, Object.values(layerVisibility).some(Boolean) && !busy)
   const constraints: ConstraintLayers | null = layers.data
@@ -151,6 +177,9 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     setBusy(false)
     setResult(null)
     setError('')
+    planning.clear()
+    setRouteIndex(0)
+    setSelectedWindow(undefined)
   }
   function update(name: keyof typeof controls, value: string | number | boolean) {
     clearResult()
@@ -160,7 +189,7 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     clearResult()
     setExposureControls(current => ({ ...current, [name]: value }))
   }
-  async function solve() {
+  async function solve(previewOnly = false) {
     controller.current?.abort()
     const active = new AbortController()
     controller.current = active
@@ -172,6 +201,8 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
         Object.values(exposureWeights).some(weight => !Number.isFinite(weight) || weight < 0) ||
         (exposureWeights.distance_weight === 0 && exposureWeights.exposure_weight === 0)))
         throw new Error('Enter finite, nonnegative weights. At least one weight must be positive.')
+      if (staged && approach !== 'O0' && (!Number.isFinite(Number(distanceBudget)) || Number(distanceBudget) <= 0))
+        throw new Error('Enter a positive distance budget.')
       if (controls.objective === 'distance' && controls.include_population && (!controls.population_weight.trim() || !Number.isFinite(Number(controls.population_weight)) || Number(controls.population_weight) < 0))
         throw new Error('Enter a finite, nonnegative population weight.')
       if (controls.objective === 'risk' && (!controls.background.trim() || !Number.isFinite(Number(controls.background)) || Number(controls.background) < 0))
@@ -179,6 +210,28 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
       await layers.waitForIdle()
       if (active.signal.aborted) return
       const requestedScenario = scenario()
+      if (staged) {
+        await planning.submit({
+          preparation,
+          exposure_model: exposureModel,
+          approach,
+          ...(approach !== 'O0' ? { distance_budget_m: distanceBudget } : {}),
+          mission: {
+            start_id: controls.start_id, end_id: controls.end_id, terrain_id: controls.terrain_id,
+            scenario: requestedScenario, planning_mode: controls.planning_mode,
+            profile_id: controls.profile_id || undefined, algorithm: controls.algorithm,
+            cell_m: controls.cell_m, time_budget_s: controls.time_budget_s, corridor_margin_m: controls.corridor_margin_m,
+            ...exposureWeights,
+            ...(controls.algorithm === 'abitstar' && randomSeed ? { random_seed: Number(randomSeed) } : {}),
+            ...(exact ? { start_coordinate: coordinate('start'), end_coordinate: coordinate('end') } : {}),
+          },
+        }, previewOnly, active.signal)
+        if (!previewOnly && !active.signal.aborted) {
+          setRouteIndex(0)
+          setSelectedWindow(undefined)
+        }
+        return
+      }
       const response = await postJson<RegionalResult>(`/api/datasets/${encodeURIComponent(datasetId)}/study/route`, {
         duration_mode: 'automatic', start_id: controls.start_id, end_id: controls.end_id, terrain_id: controls.terrain_id,
         algorithm: controls.algorithm, objective: controls.objective, planning_mode: controls.planning_mode,
@@ -231,20 +284,71 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   const mapTarget = document.getElementById('regional-map')
-  const assessedInterval = result?.status === 'success' ? result.timing?.assessed_interval : constraints?.flight_interval?.assessed_interval
+  const windows = alternative?.traversed_windows.map(item => item.window_id) ?? []
+  const playback = useRoutePlayback(datasetId, stagedRun?.id,
+    alternative?.playback_points?.length && windows.length && stagedResult?.departure && version ? {
+      points: alternative.playback_points, crossings: alternative.window_crossings,
+      windows, departure: stagedResult.departure, version,
+    } : undefined)
+  const playingWindow = playback?.position ? playback.currentWindow : undefined
+  const mapWindow = playingWindow ?? selectedWindow ?? windows[0] ?? stagedResult?.pedestrian_exposure?.window.id ?? departureWindow
+  const assessedInterval = completedInterval ?? constraints?.flight_interval?.assessed_interval
+  const timing = staged
+    ? stagedResult?.status === 'success' ? stagedResult.timing : undefined
+    : result?.status === 'success' ? result.timing : undefined
+  const speed = stagedResult?.speed_m_s ?? controls.speed_m_s
+  const length = staged ? alternative?.distance_m ?? stagedResult?.length_m : result?.length_m
+  const cruiseTime = alternative && speed > 0 ? alternative.distance_m / speed : timing?.cruise_time_s
+  const dynamicArrival = alternative && stagedResult?.departure && cruiseTime != null
+    ? new Date(Date.parse(stagedResult.departure) + cruiseTime * 1000)
+    : null
+  const arrival = timing?.estimated_arrival ?? (dynamicArrival && Number.isFinite(dynamicArrival.getTime()) ? dynamicArrival.toISOString() : null)
   return <CollapsiblePanel title="Regional route planning">
-    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={departureWindow} routeLayerIdentity={result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
+    {mapTarget && createPortal(<RegionalMap datasetId={datasetId} study={study} startId={controls.start_id} endId={controls.end_id} startCoordinate={activeStart} endCoordinate={activeEnd} exactCoordinates={exact} geometry={staged ? alternative?.geometry ?? stagedResult?.geometry ?? null : result?.status === 'success' ? result.geometry : null} constraints={constraints} layerVisibility={layerVisibility} onLayerVisibility={setLayerVisibility} layerState={{ pendingReason, loading: layers.loading, error: layers.error, retry: layers.retry }} pedestrianWindow={mapWindow} exposureVersion={version} snapshotPreview={staged && !version} windowCrossings={alternative?.window_crossings} playbackPosition={playback?.position} playbackLayers={playback?.layers} routeLayerIdentity={version && mapWindow ? `${version}:${mapWindow}` : result?.status === 'success' ? result.pedestrian_exposure?.layer_identity : undefined} />, mapTarget)}
     {studyError && <p role="alert">Location catalog: {studyError}</p>}
     <p>Select endpoints and departure in Europe/Berlin. Estimated arrival uses the successful route length divided by cruise speed, with no takeoff/landing allowance. Addresses are not verified launch or landing sites.</p>
     {terrainError && <p role="alert">Terrain catalog: {terrainError}</p>}
     <form onSubmit={event => { event.preventDefault(); void solve() }}>
       <label>Routing mode<select value={routeMode} onChange={event => {
         clearResult()
-        setRouteMode(event.target.value === 'pedestrian' ? 'pedestrian' : 'existing')
+        setRouteMode(event.target.value as 'existing' | 'pedestrian' | 'artifacts')
       }}>
         <option value="existing">Existing planning</option>
         <option value="pedestrian" disabled={study?.region_id !== 'hannover-lehrte-5km'}>Outdoor pedestrian exposure</option>
+        {hannover && <option value="artifacts">Artifact-based pedestrian planning</option>}
       </select></label>
+      {staged && <fieldset className="endpoint-section">
+        <legend>Planning artifacts</legend>
+        <p>H0–B2 · Hannover directed A1 · Facility attractiveness with M4</p>
+        <div className="endpoint-row">
+          <label>Preparation<select value={preparation} onChange={event => {
+            clearResult()
+            setPreparation(event.target.value === 'source' ? 'source' : 'reuse')
+          }}><option value="reuse">Use existing artifacts</option><option value="source">Build from source</option></select></label>
+          <label>Exposure model<select aria-label="Exposure model" value={exposureModel} onChange={event => {
+            clearResult()
+            setExposureModel(event.target.value as ExposureModel)
+          }}>
+            {(['E0', 'E0-B2', 'E1-B2', 'E2-B2'] as const).map(model => {
+              const availability = planning.options?.exposure_models?.find(item => item.id === model)
+              return <option key={model} value={model} disabled={availability?.available === false}>
+                {model === 'E0' ? 'E0 (MiT)' : model}{availability?.available === false ? ' · unavailable' : ''}
+              </option>
+            })}
+          </select></label>
+          <label>Optimization method<select value={approach} onChange={event => {
+            clearResult()
+            setApproach(event.target.value as Approach)
+          }}><option value="O0">O0 weighted sum</option><option value="dynamic-weighted-sum">Dynamic weighted sum</option></select></label>
+          {approach !== 'O0' && <label>Distance budget (m)<input type="number" min="0" step="any" value={distanceBudget} required onChange={event => {
+            clearResult()
+            setDistanceBudget(event.target.value)
+          }} /></label>}
+        </div>
+        {preparation === 'reuse' && planning.options?.reference_a1 && <p title={planning.options.reference_a1.version}>
+          Reference A1 {planning.options.reference_a1.archive ?? planning.options.reference_a1.version.slice(0, 8)}
+        </p>}
+      </fieldset>}
       <fieldset className="endpoint-section">
         <legend>Origin and destination</legend>
         <div className={`endpoint-row ${exact ? 'endpoint-row-exact' : ''}`}>
@@ -283,20 +387,23 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
           {terrains.map(t => <option key={t.id} value={t.id}>{t.id} ({t.tiles} tiles)</option>)}
         </select></label>
 <label>Departure time<input type="datetime-local" required step="1" value={controls.mission_start} onChange={event => update('mission_start', event.target.value)} /></label>
-        <label>Algorithm<select aria-label="Algorithm" value={controls.algorithm} onChange={event => {
-          if (pedestrian) updateExposure('algorithm', event.target.value)
+        {(!staged || approach === 'O0') && <label>Algorithm<select aria-label="Algorithm" value={controls.algorithm} onChange={event => {
+          if (staged) {
+            clearResult()
+            setArtifactSolver(event.target.value)
+          } else if (pedestrian) updateExposure('algorithm', event.target.value)
           else update('algorithm', event.target.value)
         }}>
           {algorithmOptions.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-        </select></label>
-        {controls.algorithm === 'abitstar' && <label>Random seed<input type="number" min="1" max="4294967295" step="1" placeholder="Automatic" value={randomSeed} onChange={event => {
+        </select></label>}
+        {(!staged || approach === 'O0') && controls.algorithm === 'abitstar' && <label>Random seed<input type="number" min="1" max="4294967295" step="1" placeholder="Automatic" value={randomSeed} onChange={event => {
           clearResult()
           setRandomSeed(event.target.value)
         }} /></label>}
         {pedestrian && <>
           <label>Distance weight<input type="number" required min="0" step="any" value={exposureControls.distanceWeight} onChange={event => updateExposure('distanceWeight', event.target.value)} /></label>
           <label>Exposure weight<input type="number" required min="0" step="any" value={exposureControls.exposureWeight} onChange={event => updateExposure('exposureWeight', event.target.value)} /></label>
-          {controls.algorithm === 'abitstar' && <label>Search budget (s)<input type="number" required min="0" max="120" step="any" value={exposureControls.searchBudget} onChange={event => updateExposure('searchBudget', event.target.value)} /></label>}
+          {(!staged || approach === 'O0') && controls.algorithm === 'abitstar' && <label>Search budget (s)<input type="number" required min="0" max="120" step="any" value={exposureControls.searchBudget} onChange={event => updateExposure('searchBudget', event.target.value)} /></label>}
         </>}
         {!pedestrian && (['objective', 'planning_mode'] as const).map(name => {
           const label = name === 'planning_mode' ? 'Planning mode' : 'Objective'
@@ -328,7 +435,9 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
         {controls.objective === 'risk' && <label>Background score assumption<input type="number" required min="0" step="any" value={controls.background} onChange={event => update('background', event.target.value)} /></label>}
       </div>
       {controls.objective === 'risk' && <p data-testid="risk-fusion-weights">Fixed weights: building 0.15 + land use 0.15 + roads 0.15 + population 0.45 + distance 0.10. OSM layers contribute equally; OSM and population each contribute half of fused risk. Total objective = 0.9 × fused risk + 0.1 × length. Cost grid: 150 m; population is always included. Background 0 is an explicit assumption for unscored OSM cells.</p>}
-      {pedestrian ? <p className="layer-help">Route cost = distance weight × length + exposure weight × pedestrian exposure. Research planning uses the departure window throughout the route, a 30 m estimate for missing building heights and NHN + AGL for MSL comparison.</p> : <>
+      {pedestrian ? <p className="layer-help">{staged && approach !== 'O0'
+        ? 'The weighted score combines route distance and exposure at traversal time. The distance budget caps the route length.'
+        : 'Route cost = distance weight × length + exposure weight × pedestrian exposure. Research planning uses the departure window throughout the route, a 30 m estimate for missing building heights and NHN + AGL for MSL comparison.'}</p> : <>
       <p className="layer-help">Grid spacing applies to A*/Dijkstra search, independently of the 150 m risk cost grid and 250 m population display. ABIT* searches continuous space.</p>
       <label><input type="checkbox" checked={controls.planning_mode !== 'strict' && controls.vertical_reference_policy === 'nhn_as_msl_assumption'} disabled={controls.planning_mode === 'strict'} onChange={event => update('vertical_reference_policy', event.target.checked ? 'nhn_as_msl_assumption' : 'source')} />Compare MSL zones using NHN + AGL (engineering assumption)</label>
       {controls.planning_mode !== 'strict' && controls.vertical_reference_policy === 'nhn_as_msl_assumption' && <p>Comparison height = NHN ground height + AGL + offset. Uncertainty expands both bounds; default offset/uncertainty 0 m is an explicit approximation. Original datums remain unchanged. Whole-motion terrain bounds are checked; overlap still requires zone conditions or permission. Strict mode requires verified reference compatibility.</p>}
@@ -336,12 +445,23 @@ export default function RegionalRouting({ datasetId }: { datasetId: string }) {
       {controls.planning_mode === 'conservative' && <p>Conservative avoidance excludes unresolved zone footprints and confirmed prohibitions. Building geometry repairs and missing-height estimates remain explicit engineering assumptions. Temporary/NOTAM coverage is unverified; a successful candidate is not flight permission.</p>}
       </>}
       {!exact && controls.start_id === controls.end_id && <p>Origin and destination are the same address. A zero-length route still requires endpoint constraint validation.</p>}
-      <button disabled={busy || !study}>{busy ? 'Preparing and planning…' : 'Plan regional route'}</button>
+      {staged && <button type="button" onClick={() => void solve(true)} disabled={busy || runBusy || !study}>Check available artifacts</button>}
+      <button disabled={busy || runBusy || !study}>{busy || runBusy ? 'Preparing and planning…' : 'Plan regional route'}</button>
     </form>
-    <section className="flight-estimate source-card" aria-label="Flight time estimate"><h4>Estimated arrival</h4>{result?.status === 'success' && result.timing?.estimated_arrival ? <><p className="source-main-value">{berlinDisplay(result.timing.estimated_arrival)}</p><p>{result.length_m?.toFixed(1)} m ÷ {controls.speed_m_s} m/s = {result.timing.cruise_time_s?.toFixed(3)} s of cruise. Cruise only; planning computation time is separate.</p><p>Assessed interval: {berlinDisplay(result.timing.assessed_interval.mission_start)} — {berlinDisplay(result.timing.assessed_interval.mission_end)}</p></> : <p>Awaiting route</p>}</section>
-    <p className="layer-help" data-testid="flight-interval-scope" data-assessed-start={assessedInterval?.mission_start} data-assessed-end={assessedInterval?.mission_end}>{result?.status === 'success' ? 'Completed route assessment: enabled layers refresh automatically to the returned assessed interval.' : 'Provisional preview: layers use a straight-line duration seed, not a successful route ETA. The actual flight interval is checked after planning.'}{assessedInterval && <> Inspection interval: {berlinDisplay(assessedInterval.mission_start)} — {berlinDisplay(assessedInterval.mission_end)}.</>}</p>
-    <RestrictionProfiles datasetId={datasetId} report={result?.restriction_report ?? constraints?.restriction_report} interval={assessedInterval} intervalLabel={result?.status === 'success' ? 'Completed route assessment interval' : 'Provisional preview interval'} onSelect={id => update('profile_id', id)} />
+    <section className="flight-estimate source-card" aria-label="Flight time estimate"><h4>Estimated arrival</h4>{arrival ? <><p className="source-main-value">{berlinDisplay(arrival)}</p><p>{length?.toFixed(1)} m ÷ {speed} m/s = {cruiseTime?.toFixed(3)} s of cruise. Cruise only; planning computation time is separate.</p>{completedInterval && <p>Assessed interval: {berlinDisplay(completedInterval.mission_start)} — {berlinDisplay(completedInterval.mission_end)}</p>}</> : <p>Awaiting route</p>}</section>
+    <p className="layer-help" data-testid="flight-interval-scope" data-assessed-start={assessedInterval?.mission_start} data-assessed-end={assessedInterval?.mission_end}>{completedInterval ? 'Completed route assessment: enabled layers refresh automatically to the returned assessed interval.' : 'Provisional preview: layers use a straight-line duration seed, not a successful route ETA. The actual flight interval is checked after planning.'}{assessedInterval && <> Inspection interval: {berlinDisplay(assessedInterval.mission_start)} — {berlinDisplay(assessedInterval.mission_end)}.</>}</p>
+    <RestrictionProfiles datasetId={datasetId} report={result?.restriction_report ?? constraints?.restriction_report} interval={assessedInterval} intervalLabel={completedInterval ? 'Completed route assessment interval' : 'Provisional preview interval'} onSelect={id => update('profile_id', id)} />
     {error && <p role="alert">{error}</p>}
+    {staged && <PlanningRunProgress run={stagedRun} preview={planning.preview} failure={planning.failure} onRetry={() => void planning.retry()} />}
+    {stagedRun?.result && <PlanningRouteResults run={stagedRun} routeIndex={routeIndex} onRoute={index => {
+      setRouteIndex(index)
+      setSelectedWindow(undefined)
+    }} exportUrl={planning.exportUrl} />}
+    {playback && <RoutePlaybackControls playback={playback} />}
+    {alternative && alternative.distance_m > 0 && stagedResult?.weighted_sum && !alternative.playback_points && <p>Plan this route again to enable playback.</p>}
+    {windows.length > 1 && <label>Map exposure window<select aria-label="Map exposure window" disabled={Boolean(playback?.position)} value={mapWindow ?? ''} onChange={event => setSelectedWindow(event.target.value as PedestrianWindowId)}>
+      {[...new Set(windows)].map(window => <option value={window} key={window}>{window}</option>)}
+    </select></label>}
     {result && <div role="status">
       <p>{result.status}: {result.message}</p>
       {result.randomness?.applied_seed != null && <p>Random seed {result.randomness.applied_seed}</p>}

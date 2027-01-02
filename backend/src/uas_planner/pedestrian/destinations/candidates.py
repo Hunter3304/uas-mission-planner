@@ -134,6 +134,7 @@ def prepare_candidates(
     seed=DEFAULT_SEED,
     output_root=None,
     progress=print,
+    retain_publication=False,
 ):
     """Prepare A1 using the selected strategy, without weighting any path."""
     if type(legacy_walking_network) is not bool:
@@ -158,11 +159,28 @@ def prepare_candidates(
             run.execution["walking_network_layout"] = WALKING_NETWORK_LAYOUT
             run.execution["destination_layout"] = DESTINATION_LAYOUT
         return _prepare_candidates(
-            directory, demand_bundle, parameters, root, progress, run, walking_network
+            directory,
+            demand_bundle,
+            parameters,
+            root,
+            progress,
+            run,
+            walking_network,
+            retain_publication=retain_publication,
         )
 
 
-def _prepare_candidates(directory, demand_bundle, parameters, root, progress, run, walking_network):
+def _prepare_candidates(
+    directory,
+    demand_bundle,
+    parameters,
+    root,
+    progress,
+    run,
+    walking_network,
+    *,
+    retain_publication=False,
+):
     study = safe_file(directory, "study.json")
     evidence = file_evidence("study", study)
     run.add(evidence)
@@ -212,7 +230,9 @@ def _prepare_candidates(directory, demand_bundle, parameters, root, progress, ru
         f"Selecting {parameters['strategy']} walking candidates "
         f"on {graph.number_of_edges():,} mapped edges."
     )
-    with staging_directory(root / ".logbuch", COLLECTION) as stage:
+    with staging_directory(
+        root / ".logbuch", COLLECTION, retain_publication=retain_publication
+    ) as stage:
         with ExitStack() as stack:
             paths = stack.enter_context(ParquetRows(stage / PATH_FILE, schemas[PATH_FILE]))
             segments = stack.enter_context(ParquetRows(stage / SEGMENT_FILE, schemas[SEGMENT_FILE]))

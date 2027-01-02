@@ -2,6 +2,64 @@
 
 ## Current status
 
+### Iteration 031 regional planning
+
+- New dynamic weighted-sum results include route playback. The drone and
+  preloaded E layers use the same flight clock. Live Chrome verified the
+  Hannover 15:59:10 route at the 16:00 within-edge crossing and a reverse
+  seek, with no new planning or exposure requests during playback.
+- The regional map draws saved and exact-coordinate start and destination
+  markers in a dedicated Leaflet pane above route and exposure layers.
+- The web planner offers dynamic weighted sum beside static O0. It keeps
+  both preparation modes and returns one budget-feasible candidate ranked
+  by distance and traversal exposure. Historical arrival-aware requests
+  retain their route sets. The Hannover 15:59:10 run used a 14,600 m budget
+  and weights 0.1/0.9. Its single result crossed 16:00 inside a flight edge,
+  and its GeoJSON score was verified from the two exposure windows. The
+  focused backend regression passed 52 tests.
+- Yao Yao's O adapters now live in `uas_planner.flight.route_search`. The
+  planning and replay code imports them there. Historical imports under
+  `uas_planner.legacy.yao_o` are compatibility aliases to the same modules.
+  The affected regression passed 46 tests. Replaying the saved Hannover
+  graph produced the same three routes, exposure values and window crossings.
+- The local Hannover web dataset now selects directed A1 `36c5ac55…` through
+  `inputs.json`. Its matching `b9ff681d…` network, facility scores, M4 and all
+  four E bundles are registered in the workspace logbook. The panel retains
+  the two preparation modes. Reuse jobs pin their A1 when queued and resume at
+  the latest compatible artifact. The original archive remains selectable in
+  backend configuration. Source jobs retain a prepared A1 when Windows blocks
+  its final directory rename, so retry can continue at publication.
+  The backend regression passed 731 tests with one skip. Live Chrome
+  verified the unchanged two modes and a cached cross-window Hannover route.
+- The [implementation plan](doc/plan/iteration-031.md) pins the accepted
+  Hannover directed A1, full facility attractiveness and M4. [Issue #187](https://github.com/Hunter3304/uas-mission-planner/issues/187)
+  is assigned to the Iteration 31 milestone. The integration branch is
+  `iteration/031` and implementation is on `feature/187-regional-planning-artifacts`.
+  [Draft PR #188](https://github.com/Hunter3304/uas-mission-planner/pull/188) targets the integration branch.
+- The artifact planning panel supports reuse, source preparation, resumable
+  runs, explicit E versions, O0 and qualified arrival-aware search. The
+  arrival-aware result reports within-edge window transition times and
+  positions from the same slicing function used by search.
+- The departure-window overlay now displays a labeled saved-snapshot
+  preview before the selected E artifact is available. It switches to
+  the exact artifact when preflight or a planning run resolves that E.
+- Arrival-aware web runs now build a missing schema 3 flight graph in the
+  local planning cache, validate its mission horizon and screen all active
+  E windows before search. The independently accepted and historical
+  replay entry points retain their existing contract.
+- Real Hannover Chrome verification resumed from a saved E with an empty
+  flight graph cache. It returned three cross-window candidates before the
+  40,000-label limit. The shortest displayed route switched at 16:00
+  Berlin time, 1,500 m after departure and inside a flight edge.
+- The reference archive and three B2 profiles are registered locally and
+  their identities were verified. A local directed A1 replay produced all
+  four E versions from the same facility-based M4 assignment and an O0
+  Hannover route. Direct facility rescoring of the reference
+  still requires its original directed network `1f43ec1c…` or compatible
+  downstream artifacts. No independently accepted Hannover arrival-aware
+  mission is registered locally.
+  [Verification and remaining conditions](doc/iteration/iteration-031/outcome.md)
+
 ### Iteration 029 F09 local implementation
 
 - Walking segment writers, weighted D publication, baseline and profiled

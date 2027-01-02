@@ -41,7 +41,7 @@ def terminal(graph, members, key, *, arrival):
     return node
 
 
-def attach_walking_endpoints(graph, access, facilities):
+def attach_walking_endpoints(graph, access, facilities, *, facility_locations=None):
     """Make role-specific terminals without introducing through connections."""
     groups = defaultdict(list)
     for node, data in graph.nodes(data=True):
@@ -117,6 +117,13 @@ def attach_walking_endpoints(graph, access, facilities):
                 continue
         decisions["attached_destinations"] += 1
         attached.append((node, uses))
+        if facility_locations is not None:
+            facility_locations[kind, identifier] = (
+                node_ids[node],
+                point,
+                hypot(point.x - node[0], point.y - node[1]),
+                node[:2],
+            )
     nx.set_node_attributes(graph, node_ids, "anchor_id")
     return node_ids, nearest_ground(origin_nodes), attached, dict(decisions)
 

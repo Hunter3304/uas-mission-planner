@@ -12,6 +12,9 @@ import { MapSelectionProvider, SelectionOverlay } from './RegionalSelection'
 import { selectionFeatureId, useMapSelection, type MapSelection } from './mapSelection'
 import { asRecord } from './sourcePresentation'
 import type { PedestrianWindowId } from './pedestrianTime'
+import type { PedestrianLayer } from './pedestrianExposureLayer'
+import type { WindowCrossing } from './usePlanningRun'
+import { berlinDisplay } from './scenarioTime'
 
 export interface Site {
   id: string
@@ -72,10 +75,20 @@ function RegionalMapContent({
   layerState,
   pedestrianWindow,
   routeLayerIdentity,
+  exposureVersion,
+  snapshotPreview,
+  windowCrossings,
+  playbackPosition,
+  playbackLayers,
 }: {
   datasetId: string
   pedestrianWindow?: PedestrianWindowId | null
   routeLayerIdentity?: string
+  exposureVersion?: string
+  snapshotPreview?: boolean
+  windowCrossings?: WindowCrossing[]
+  playbackPosition?: [number, number]
+  playbackLayers?: PedestrianLayer[]
   study: Study | null
   startId: string
   endId: string
@@ -90,6 +103,7 @@ function RegionalMapContent({
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
+  const aircraft = useRef<L.Marker | null>(null)
   const [readyMap, setReadyMap] = useState<L.Map | null>(null)
   const scenarioContext = useMemo(() => {
     const p = asRecord(constraints?.provenance)
@@ -114,6 +128,8 @@ function RegionalMapContent({
     )
     map.current = instance
     instance.createPane('regional-route').style.zIndex = '450'
+    instance.createPane('regional-endpoints').style.zIndex = '640'
+    instance.createPane('regional-aircraft').style.zIndex = '645'
     setReadyMap(instance)
     L.control.scale({ imperial: false }).addTo(instance)
     const observer = new ResizeObserver(() => instance.invalidateSize())
@@ -153,6 +169,7 @@ function RegionalMapContent({
     const instance = map.current
     if (!instance) return
     const group = L.layerGroup().addTo(instance)
+    const endpointRenderer = L.svg({ pane: 'regional-endpoints' })
     if (study && visible.boundary) {
       const b = study.config.bounds
       L.rectangle(
@@ -165,10 +182,15 @@ function RegionalMapContent({
     }
     if (study && visible.locations)
       for (const site of study.config.locations) {
-        const color = !exactCoordinates && site.id === startId ? '#12664f' : !exactCoordinates && site.id === endId ? '#c15733' : '#305fbc'
+        const origin = !exactCoordinates && site.id === startId
+        const destination = !exactCoordinates && site.id === endId
+        const color = origin ? '#12664f' : destination ? '#c15733' : '#305fbc'
         const label = document.createElement('span')
-        label.textContent = `${site.name} (${site.id})${!exactCoordinates && site.id === startId ? ' · Origin' : ''}${!exactCoordinates && site.id === endId ? ' · Destination' : ''}`
-        L.circleMarker([site.latitude, site.longitude], { color, radius: 7, fillOpacity: 1 })
+        label.textContent = `${site.name} (${site.id})${origin ? ' · Origin' : ''}${destination ? ' · Destination' : ''}`
+        L.circleMarker([site.latitude, site.longitude], {
+          color, radius: 7, fillOpacity: 1,
+          ...(origin || destination ? { pane: 'regional-endpoints', renderer: endpointRenderer } : {}),
+        })
           .bindTooltip(label)
           .addTo(group)
       }
@@ -177,10 +199,13 @@ function RegionalMapContent({
         if (!coordinates) continue
         const label = document.createElement('span')
         label.textContent = `${name} · Exact coordinates (${coordinates[0]}, ${coordinates[1]})`
-        L.circleMarker([coordinates[1], coordinates[0]], { color, radius: 8, fillOpacity: 1 }).bindTooltip(label).addTo(group)
+        L.circleMarker([coordinates[1], coordinates[0]], {
+          pane: 'regional-endpoints', renderer: endpointRenderer, color, radius: 8, fillOpacity: 1,
+        }).bindTooltip(label).addTo(group)
       }
     return () => {
       group.remove()
+      endpointRenderer.remove()
     }
   }, [study, startId, endId, exactCoordinates, startLon, startLat, endLon, endLat, visible.boundary, visible.locations])
   useEffect(() => {
@@ -191,11 +216,32 @@ function RegionalMapContent({
       interactive: false,
       style: { renderer, color: '#12664f', weight: 5 },
     }).addTo(readyMap)
+    const markers = L.layerGroup((windowCrossings ?? []).map(crossing => {
+      const [lon, lat] = crossing.position
+      return L.circleMarker([lat, lon], {
+        pane: 'regional-route', renderer, radius: 5, color: '#304ab2', fillOpacity: 1,
+      }).bindTooltip(`${berlinDisplay(crossing.at)} · ${crossing.from_window} → ${crossing.to_window}`)
+    })).addTo(readyMap)
     return () => {
+      markers.remove()
       route.remove()
       renderer.remove()
     }
-  }, [readyMap, visible.route, geometry])
+  }, [readyMap, visible.route, geometry, windowCrossings])
+  const showAircraft = Boolean(playbackPosition)
+  useEffect(() => {
+    if (!readyMap || !showAircraft) return
+    const marker = L.marker(readyMap.getCenter(), {
+      pane: 'regional-aircraft', interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'regional-aircraft-marker', html: '✈', iconSize: [28, 28] }),
+      title: 'Drone playback position',
+    }).addTo(readyMap)
+    aircraft.current = marker
+    return () => { marker.remove(); aircraft.current = null }
+  }, [readyMap, showAircraft])
+  useEffect(() => {
+    if (playbackPosition) aircraft.current?.setLatLng([playbackPosition[1], playbackPosition[0]])
+  }, [playbackPosition, readyMap])
   function scenarioControls(source: LayerSource, decisions: readonly DecisionKey[]) {
     const enabled = decisions.some(key => layerVisibility[`${source}:${key}`])
     const count = decisions.reduce((total, key) => total + grouped[`${source}:${key}`].features.length, 0)
@@ -234,7 +280,7 @@ function RegionalMapContent({
             {scenarioControls('osm', ['blocked', 'unknown'])}
           </CollapsiblePanel>
           {study?.region_id === 'hannover-lehrte-5km' && <CollapsiblePanel className="map-layer-group" title="Outdoor pedestrians">
-            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} />}
+            {readyMap && <PedestrianExposureOverlay key={datasetId} map={readyMap} datasetId={datasetId} departureWindow={pedestrianWindow} routeLayerIdentity={routeLayerIdentity} exposureVersion={exposureVersion} snapshotPreview={snapshotPreview} playbackLayers={playbackLayers} followingPlayback={showAircraft} />}
           </CollapsiblePanel>}
           <CollapsiblePanel className="map-layer-group" title="DIPUL restrictions">
             {scenarioControls('dipul', decisionKeys)}
